@@ -66,3 +66,39 @@
 .table-empty{padding:20px;text-align:center;color:#91a1a8;font-size:10px}
 .save-feedback{min-height:14px;margin:8px 0 0;color:#16834a;font-size:9px}
 @media(max-width:680px){.numbering-tabs{display:grid;grid-template-columns:1fr;gap:6px}.numbering-tab{text-align:left}.numbering-table-panel{padding:12px}.entry-form{grid-template-columns:1fr 1fr}.entry-form button{min-height:34px}.table-panel-heading h2{font-size:11px}.simple-data-table{min-width:480px}}
+
+/* Arsip Dokumen */
+.archive-headerbar{justify-content:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.archive-tab{height:38px;padding:0 15px;border:0;border-radius:8px;background:transparent;color:#647c87;font:500 10px var(--font-primary);cursor:pointer}
+.archive-tab:hover,.archive-tab.active{background:#eaf8f7;color:#008c91;font-weight:700}
+.archive-workspace{background:#fff;border:1px solid var(--lensa-border);border-radius:13px;padding:17px}
+.archive-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.archive-heading h2{font-size:14px;color:var(--lensa-navy);margin:0 0 4px}
+.archive-heading p{font-size:9px;color:var(--lensa-muted);margin:0}
+.archive-add-toggle,.archive-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:7px;background:#008f91;color:#fff;padding:9px 13px;font:600 10px var(--font-primary);cursor:pointer;white-space:nowrap}
+.archive-add-toggle svg{width:14px;height:14px}
+.archive-entry{padding:14px;background:#f7faf9;border:1px solid #e6efed;border-radius:10px;margin-bottom:15px}
+.archive-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.archive-form-grid label{display:flex;flex-direction:column;gap:5px;color:#607987;font-size:9px;font-weight:600}
+.archive-form-grid input,.archive-form-grid select,.archive-form-grid textarea{width:100%;min-width:0;border:1px solid var(--lensa-border);border-radius:7px;background:#fff;padding:8px 9px;color:var(--lensa-ink);font:10px var(--font-primary);outline:none}
+.archive-form-grid input,.archive-form-grid select{height:34px}
+.archive-form-grid input:focus,.archive-form-grid select:focus,.archive-form-grid textarea:focus{border-color:#00a4a9;box-shadow:0 0 0 2px #00a4a914}
+.archive-file-field,.archive-description{grid-column:span 2}
+.archive-form-grid input[type=file]{padding:6px}
+.archive-form-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.archive-file-hint{font-size:8px;color:#82959e;overflow-wrap:anywhere}
+.archive-form-actions>div{display:flex;gap:7px}
+.archive-cancel{border:0;border-radius:7px;background:#edf2f2;color:#526b77;padding:8px 12px;font:600 10px var(--font-primary);cursor:pointer}
+.archive-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0 12px}
+.archive-search{height:34px;max-width:340px;flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--lensa-border);border-radius:7px;padding:0 10px;color:#8da0a7}
+.archive-search svg{width:14px;height:14px;flex:none}
+.archive-search input{border:0;outline:0;width:100%;min-width:0;font:10px var(--font-primary);color:var(--lensa-ink)}
+.archive-count{font-size:9px;color:#82959e}
+.archive-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:8px;font-weight:700;white-space:nowrap}
+.archive-status.valid{background:#eaf7ee;color:#16834a}
+.archive-status.archived{background:#f0f2f3;color:#687b84}
+.archive-table{min-width:680px}
+.row-action.view{background:#edf5fb;color:#287eaa}
+.archive-storage-note{display:flex;align-items:flex-start;gap:6px;margin:13px 0 0;color:#91a1a8;font-size:8px;line-height:1.6}
+.archive-storage-note svg{width:12px;height:12px;flex:none}
+@media(max-width:680px){.archive-workspace{padding:12px}.archive-headerbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.archive-tab{text-align:center;padding:0 7px}.archive-heading{align-items:flex-start}.archive-heading h2{font-size:12px}.archive-add-toggle{padding:8px 9px;font-size:9px}.archive-form-grid{grid-template-columns:1fr}.archive-file-field,.archive-description{grid-column:span 1}.archive-form-actions{align-items:flex-start;flex-direction:column}.archive-form-actions>div{width:100%}.archive-cancel,.archive-submit{flex:1}.archive-toolbar{align-items:flex-start}}
