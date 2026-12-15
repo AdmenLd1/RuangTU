@@ -150,3 +150,17 @@
 /* Identitas resmi Puskesmas pada brand RUANG TU */
 .brand-mark{background:transparent;width:43px;height:43px;border-radius:0;overflow:visible;flex:none}
 .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+
+
+/* Umum — submenu utama */
+.umum-headerbar{justify-content:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.umum-headerbar .module-tab{border:0;cursor:pointer;font-family:var(--font-primary);font-size:10px;background:transparent;color:#647c87;font-weight:500}
+.umum-headerbar .module-tab:hover,.umum-headerbar .module-tab.active{background:#eaf8f7;color:#008c91;font-weight:700}
+.umum-placeholder{min-height:285px;background:#fff;border:1px solid var(--lensa-border);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+.umum-placeholder-icon{width:52px;height:52px;border-radius:15px;background:#e5f8f6;color:#009b98;display:grid;place-items:center;margin-bottom:15px}
+.umum-placeholder-icon svg{width:24px;height:24px}
+.umum-placeholder h2{font-size:17px;color:var(--lensa-navy);margin:7px 0}
+.umum-placeholder p{font-size:10px;color:var(--lensa-muted);margin:0}
+.umum-placeholder-note{display:flex;align-items:center;gap:6px;margin-top:14px;color:#8799a0;font-size:8px}
+.umum-placeholder-note svg{width:12px;height:12px}
+@media(max-width:680px){.umum-headerbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.umum-headerbar .module-tab{justify-content:center;padding:0 7px}.umum-placeholder{padding:20px 14px}}

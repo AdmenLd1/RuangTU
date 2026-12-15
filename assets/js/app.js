@@ -3,7 +3,7 @@
 const body=document.body,sidebar=document.getElementById("sidebar"),overlay=document.getElementById("mobileOverlay"),toggle=document.getElementById("sidebarToggle"),breadcrumb=document.getElementById("breadcrumbCurrent");
 const names={dashboard:"Dashboard",umum:"Umum",persuratan:"Persuratan",blud:"Keuangan BLUD",bok:"Keuangan BOK",kepegawaian:"Kepegawaian",arsip:"Arsip Dokumen"};
 const numberingItems=[{id:"surat-keluar",title:"Penomoran Surat Keluar"},{id:"pb-blud",title:"Penomoran Pemindahbukuan BLUD"},{id:"pb-bok",title:"Penomoran Pemindahbukuan BOK"}];
-let currentNumbering="surat-keluar",editingId=null,rows=[];const rowsCache={};
+const umumSections=[{id:"penomoran",title:"Penomoran",desc:"Pengelolaan nomor surat keluar dan pemindahbukuan."},{id:"notulen",title:"Notulen",desc:"Ruang pengelolaan notulen rapat dan hasil pembahasan."},{id:"bend26",title:"Bend26",desc:"Ruang administrasi Bend26."},{id:"materi-lokmin",title:"Materi Lokmin",desc:"Ruang pengelolaan materi Lokakarya Mini."}];\nlet currentUmumSection="penomoran",currentNumbering="surat-keluar",editingId=null,rows=[];const rowsCache={};
 function mobile(){return matchMedia("(max-width:680px)").matches}
 function closeNav(){sidebar.classList.remove("mobile-open");overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true")}
 function icons(){if(window.lucide)window.lucide.createIcons()}
@@ -11,13 +11,15 @@ function dates(){const d=new Date(),full=document.getElementById("fullDate"),top
 function storageKey(){return "ruangtu-numbering-"+currentNumbering}
 function loadRows(){if(Object.prototype.hasOwnProperty.call(rowsCache,currentNumbering)){rows=rowsCache[currentNumbering];return}try{const parsed=JSON.parse(localStorage.getItem(storageKey())||"[]");rows=Array.isArray(parsed)?parsed:[]}catch(e){rows=[]}rowsCache[currentNumbering]=rows}
 function renderUmum(){
- const main=document.getElementById("mainContent");
+ const main=document.getElementById("mainContent"),section=umumSections.find(x=>x.id===currentUmumSection)||umumSections[0];
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">AREA KERJA ADMINISTRASI</span><h1>Umum</h1><p>Administrasi umum Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+
  '<nav class="module-headerbar"><span class="module-tab active"><i data-lucide="hash"></i>Penomoran</span></nav>'+
  '<nav class="numbering-tabs" aria-label="Jenis penomoran">'+numberingItems.map(x=>'<button type="button" class="numbering-tab '+(currentNumbering===x.id?'active':'')+'" data-numbering="'+x.id+'">'+x.title+'</button>').join("")+'</nav>'+
  '<section class="numbering-table-panel"><div class="table-panel-heading"><h2 id="numberingTitle"></h2><button type="button" class="save-table-button" id="saveRows"><i data-lucide="save"></i> Simpan</button></div>'+
  '<form class="entry-form" id="entryForm"><input id="entryNumber" type="text" placeholder="Nomor" aria-label="Nomor" required><input id="entrySubject" type="text" placeholder="Perihal" aria-label="Perihal" required><button type="submit" id="entrySubmit"><i data-lucide="plus"></i> Tambah</button><button type="button" class="cancel-edit" id="cancelEdit" hidden>Batal</button></form>'+
- '<div class="table-scroll"><table class="simple-data-table"><thead><tr><th style="width:32%">Nomor</th><th>Perihal</th><th style="width:112px">Aksi</th></tr></thead><tbody id="numberingRows"></tbody></table></div><p class="table-empty" id="tableEmpty" hidden>Belum ada data penomoran.</p><p class="save-feedback" id="saveFeedback" aria-live="polite"></p></section>';
+ '<div class="table-scroll"><table class="simple-data-table"><thead><tr><th style="width:32%">Nomor</th><th>Perihal</th><th style="width:112px">Aksi</th></tr></thead><tbody id="numberingRows"></tbody></table></div><p class="table-empty" id="tableEmpty" hidden>Belum ada data penomoran.</p><p class="save-feedback" id="saveFeedback" aria-live="polite"></p></section>':'<section class="umum-placeholder"><span class="umum-placeholder-icon"><i data-lucide="'+(currentUmumSection==="notulen"?"notebook-text":currentUmumSection==="bend26"?"file-spreadsheet":"presentation")+'"></i></span><span class="workspace-kicker">AREA KERJA UMUM</span><h2>'+section.title+'</h2><p>'+section.desc+'</p><span class="umum-placeholder-note"><i data-lucide="info"></i> Submenu telah disiapkan. Fitur pengelolaan akan dikembangkan pada tahap berikutnya.</span></section>');
+ main.querySelectorAll("[data-umum-section]").forEach(btn=>btn.addEventListener("click",()=>{currentUmumSection=btn.dataset.umumSection;editingId=null;if(currentUmumSection==="penomoran")loadRows();renderUmum()}));
+ if(currentUmumSection!=="penomoran"){icons();dates();return}
  main.querySelectorAll("[data-numbering]").forEach(btn=>btn.addEventListener("click",()=>{currentNumbering=btn.dataset.numbering;editingId=null;loadRows();renderUmum()}));
  document.getElementById("numberingTitle").textContent=numberingItems.find(x=>x.id===currentNumbering).title;
  document.getElementById("entryForm").addEventListener("submit",addOrUpdate);
@@ -113,7 +115,7 @@ function navigate(page,sub){
  document.querySelectorAll("[data-page]").forEach(a=>{const active=a.dataset.page===page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  breadcrumb.textContent=names[page];const main=document.getElementById("mainContent");
  if(page==="dashboard"){location.hash="dashboard";location.reload();return}
- if(page==="umum"){if(sub&&numberingItems.some(x=>x.id===sub))currentNumbering=sub;loadRows();renderUmum()}
+ if(page==="umum"){if(sub&&umumSections.some(x=>x.id===sub))currentUmumSection=sub;if(sub&&numberingItems.some(x=>x.id===sub)){currentUmumSection="penomoran";currentNumbering=sub}if(currentUmumSection==="penomoran")loadRows();renderUmum()}
  else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
  if(mobile())closeNav();
 }
