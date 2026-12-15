@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#007D83">
+  <meta name="description" content="RUANG TU — Website Manajemen Klaster 1">
+  <title>RUANG TU — Manajemen Klaster 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#dashboard" aria-label="RUANG TU beranda">
+        <span class="brand-mark"><i data-lucide="panels-top-left"></i></span>
+        <span class="brand-copy"><strong>RUANG TU</strong><small>Manajemen Klaster 1</small></span>
+      </a>
+      <div class="sidebar-label">MENU UTAMA</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <div class="nav-divider"></div>
+        <div class="sidebar-label">ADMINISTRASI</div>
+        <a class="nav-link" href="#umum" data-page="umum"><i data-lucide="folder"></i><span>Umum</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+        <a class="nav-link" href="#persuratan" data-page="persuratan"><i data-lucide="mail"></i><span>Persuratan</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+        <a class="nav-link" href="#blud" data-page="blud"><i data-lucide="wallet"></i><span>Keuangan BLUD</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+        <a class="nav-link" href="#bok" data-page="bok"><i data-lucide="landmark"></i><span>Keuangan BOK</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+        <a class="nav-link" href="#kepegawaian" data-page="kepegawaian"><i data-lucide="users"></i><span>Kepegawaian</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+        <a class="nav-link" href="#arsip" data-page="arsip"><i data-lucide="archive"></i><span>Arsip Dokumen</span><i class="nav-chevron" data-lucide="chevron-right"></i></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon"><i data-lucide="lightbulb"></i></span><div><strong>Ruang kerja digital</strong><p>Administrasi lebih tertata, pekerjaan lebih mudah dipantau.</p></div></div>
+        <div class="sidebar-version">RUANG TU <span>v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="sidebarToggle" aria-label="Buka atau tutup navigasi"><i data-lucide="panel-left"></i></button>
+          <div class="breadcrumb"><span>RUANG TU</span><i data-lucide="chevron-right"></i><strong id="breadcrumbCurrent">Dashboard</strong></div>
+        </div>
+        <div class="topbar-right">
+          <span class="today-label" id="todayLabel"></span>
+          <span class="topbar-divider"></span>
+          <div class="profile-chip"><span class="profile-avatar">TU</span><span><strong>Manajemen Klaster 1</strong><small>Area administrasi</small></span></div>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent">
+        <section class="page-heading">
+          <div><span class="eyebrow">PUSAT KENDALI ADMINISTRASI</span><h1>Dashboard</h1><p>Selamat datang di ruang kerja digital Manajemen Klaster 1.</p></div>
+          <div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div>
+        </section>
+
+        <section class="hero">
+          <div class="hero-pattern"></div>
+          <div class="hero-content">
+            <span class="hero-kicker"><span class="pulse-dot"></span> WORKSPACE ADMINISTRASI</span>
+            <h2>Semua urusan administrasi,<br><em>dalam satu ruang.</em></h2>
+            <p>Kelola pekerjaan, dokumen, dan informasi administrasi Manajemen Klaster 1 dengan lebih terarah.</p>
+            <a class="hero-action" href="#umum" data-page-link="umum">Jelajahi modul <i data-lucide="arrow-up-right"></i></a>
+          </div>
+          <div class="hero-illustration" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-card hero-card-back"><i data-lucide="file-check-2"></i></div><div class="hero-card hero-card-front"><i data-lucide="folder-kanban"></i><span>RUANG TU</span><small>Administrasi terintegrasi</small></div><div class="hero-spark"><i data-lucide="sparkles"></i></div></div>
+          <div class="hero-caption">MANAJEMEN KLASTER 1 <span>•</span> DIGITAL WORKSPACE</div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><h2>Modul administrasi</h2><p>Pilih area kerja yang ingin kamu kelola.</p></div><span class="section-count">06 MODUL</span></div>
+          <div class="module-grid">
+            <a class="module-card" href="#umum" data-page-link="umum"><span class="module-icon teal"><i data-lucide="folder"></i></span><span class="module-meta"><strong>Umum</strong><small>Administrasi umum dan penomoran</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+            <a class="module-card" href="#persuratan" data-page-link="persuratan"><span class="module-icon blue"><i data-lucide="mail"></i></span><span class="module-meta"><strong>Persuratan</strong><small>Pengelolaan surat masuk dan keluar</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+            <a class="module-card" href="#blud" data-page-link="blud"><span class="module-icon green"><i data-lucide="wallet"></i></span><span class="module-meta"><strong>Keuangan BLUD</strong><small>Administrasi dan dokumen BLUD</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+            <a class="module-card" href="#bok" data-page-link="bok"><span class="module-icon lime"><i data-lucide="landmark"></i></span><span class="module-meta"><strong>Keuangan BOK</strong><small>Administrasi dan dokumen BOK</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+            <a class="module-card" href="#kepegawaian" data-page-link="kepegawaian"><span class="module-icon navy"><i data-lucide="users"></i></span><span class="module-meta"><strong>Kepegawaian</strong><small>Administrasi dan data kepegawaian</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+            <a class="module-card" href="#arsip" data-page-link="arsip"><span class="module-icon violet"><i data-lucide="archive"></i></span><span class="module-meta"><strong>Arsip Dokumen</strong><small>Penyimpanan dan pencarian dokumen</small></span><i class="module-arrow" data-lucide="arrow-up-right"></i></a>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="panel">
+            <div class="panel-heading"><div><span class="panel-overline">PINTASAN</span><h3>Akses cepat</h3></div><i data-lucide="zap"></i></div>
+            <div class="quick-links">
+              <a href="#umum" data-page-link="umum"><span><i data-lucide="hash"></i></span><div><strong>Penomoran</strong><small>Kelola nomor administrasi</small></div><i data-lucide="chevron-right"></i></a>
+              <a href="#persuratan" data-page-link="persuratan"><span><i data-lucide="send"></i></span><div><strong>Catat surat</strong><small>Menuju modul persuratan</small></div><i data-lucide="chevron-right"></i></a>
+              <a href="#arsip" data-page-link="arsip"><span><i data-lucide="folder-search"></i></span><div><strong>Cari arsip</strong><small>Telusuri dokumen tersimpan</small></div><i data-lucide="chevron-right"></i></a>
+            </div>
+          </div>
+          <div class="panel status-panel">
+            <div class="panel-heading"><div><span class="panel-overline">INFORMASI SISTEM</span><h3>Status aplikasi</h3></div><i data-lucide="activity"></i></div>
+            <div class="status-line"><span class="status-indicator"></span><div><strong>Fondasi aplikasi</strong><small>Antarmuka awal RUANG TU tersedia</small></div><span class="status-tag">AKTIF</span></div>
+            <div class="status-line"><span class="status-indicator pending"></span><div><strong>Integrasi backend</strong><small>Menunggu konfigurasi Google Apps Script</small></div><span class="status-tag pending-tag">PERSIAPAN</span></div>
+            <p class="status-footnote"><i data-lucide="info"></i> Data pada tampilan awal ini masih berupa informasi contoh, belum terhubung ke database.</p>
+          </div>
+        </section>
+        <footer class="page-footer"><span>© <span id="yearNow"></span> RUANG TU · Manajemen Klaster 1</span><span>Built for better administration <i data-lucide="heart"></i></span></footer>
+      </main>
+    </div>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <noscript><div class="noscript">Aktifkan JavaScript pada browser untuk menggunakan navigasi RUANG TU.</div></noscript>
+</body>
+</html>
