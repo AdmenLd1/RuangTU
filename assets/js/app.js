@@ -3,13 +3,13 @@
 const body=document.body,sidebar=document.getElementById("sidebar"),overlay=document.getElementById("mobileOverlay"),toggle=document.getElementById("sidebarToggle"),breadcrumb=document.getElementById("breadcrumbCurrent");
 const names={dashboard:"Dashboard",umum:"Umum",persuratan:"Persuratan",blud:"Keuangan BLUD",bok:"Keuangan BOK",kepegawaian:"Kepegawaian",arsip:"Arsip Dokumen"};
 const numberingItems=[{id:"surat-keluar",title:"Penomoran Surat Keluar"},{id:"pb-blud",title:"Penomoran Pemindahbukuan BLUD"},{id:"pb-bok",title:"Penomoran Pemindahbukuan BOK"}];
-let currentNumbering="surat-keluar",editingId=null,rows=[];
+let currentNumbering="surat-keluar",editingId=null,rows=[];const rowsCache={};
 function mobile(){return matchMedia("(max-width:680px)").matches}
 function closeNav(){sidebar.classList.remove("mobile-open");overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true")}
 function icons(){if(window.lucide)window.lucide.createIcons()}
 function dates(){const d=new Date(),full=document.getElementById("fullDate"),top=document.getElementById("todayLabel"),year=document.getElementById("yearNow"),opts={weekday:"long",day:"numeric",month:"long",year:"numeric"};if(full)full.textContent=new Intl.DateTimeFormat("id-ID",opts).format(d);if(top)top.textContent=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric"}).format(d);if(year)year.textContent=d.getFullYear()}
 function storageKey(){return "ruangtu-numbering-"+currentNumbering}
-function loadRows(){try{const parsed=JSON.parse(localStorage.getItem(storageKey())||"[]");rows=Array.isArray(parsed)?parsed:[]}catch(e){rows=[]}}
+function loadRows(){if(Object.prototype.hasOwnProperty.call(rowsCache,currentNumbering)){rows=rowsCache[currentNumbering];return}try{const parsed=JSON.parse(localStorage.getItem(storageKey())||"[]");rows=Array.isArray(parsed)?parsed:[]}catch(e){rows=[]}rowsCache[currentNumbering]=rows}
 function renderUmum(){
  const main=document.getElementById("mainContent");
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">AREA KERJA ADMINISTRASI</span><h1>Umum</h1><p>Administrasi umum Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+
@@ -45,7 +45,7 @@ function addOrUpdate(e){
 function editRow(id){const item=rows.find(x=>x.id===id);if(!item)return;editingId=id;document.getElementById("entryNumber").value=item.number;document.getElementById("entrySubject").value=item.subject;document.getElementById("entrySubmit").innerHTML='<i data-lucide="check"></i> Perbarui';document.getElementById("cancelEdit").hidden=false;icons();document.getElementById("entryNumber").focus()}
 function deleteRow(id){rows=rows.filter(x=>x.id!==id);if(editingId===id)resetForm();renderRows()}
 function resetForm(){editingId=null;document.getElementById("entryForm").reset();document.getElementById("entrySubmit").innerHTML='<i data-lucide="plus"></i> Tambah';document.getElementById("cancelEdit").hidden=true;icons()}
-function saveRows(){try{localStorage.setItem(storageKey(),JSON.stringify(rows));const feedback=document.getElementById("saveFeedback");feedback.textContent="Data berhasil disimpan pada browser ini.";setTimeout(()=>{if(feedback)feedback.textContent=""},3500)}catch(e){document.getElementById("saveFeedback").textContent="Penyimpanan gagal. Periksa ruang penyimpanan browser."}}
+function saveRows(){try{localStorage.setItem(storageKey(),JSON.stringify(rows));rowsCache[currentNumbering]=rows;const feedback=document.getElementById("saveFeedback");feedback.textContent="Data berhasil disimpan pada browser ini.";setTimeout(()=>{if(feedback)feedback.textContent=""},3500)}catch(e){document.getElementById("saveFeedback").textContent="Penyimpanan gagal. Periksa ruang penyimpanan browser."}}
 function navigate(page,sub){
  if(!names[page])page="dashboard";
  document.querySelectorAll("[data-page]").forEach(a=>{const active=a.dataset.page===page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
