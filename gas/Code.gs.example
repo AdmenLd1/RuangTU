@@ -1,0 +1,18 @@
+/**
+ * RUANG TU starter backend example.
+ * Copy this file into a Google Apps Script project as Code.gs.
+ * This example exposes a health check only; no data actions are implemented.
+ */
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) || "health";
+  if (action === "health") {
+    return jsonOutput_({success:true,app:"RUANG TU",service:"Google Apps Script",status:"ready",timestamp:new Date().toISOString()});
+  }
+  return jsonOutput_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi yang diminta belum tersedia."});
+}
+function doPost(e) {
+  return jsonOutput_({success:false,error:"NOT_IMPLEMENTED",message:"Endpoint tulis belum dikonfigurasi."});
+}
+function jsonOutput_(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+}
