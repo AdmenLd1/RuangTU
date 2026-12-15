@@ -3,7 +3,8 @@
 const body=document.body,sidebar=document.getElementById("sidebar"),overlay=document.getElementById("mobileOverlay"),toggle=document.getElementById("sidebarToggle"),breadcrumb=document.getElementById("breadcrumbCurrent");
 const names={dashboard:"Dashboard",umum:"Umum",persuratan:"Persuratan",blud:"Keuangan BLUD",bok:"Keuangan BOK",kepegawaian:"Kepegawaian",arsip:"Arsip Dokumen"};
 const numberingItems=[{id:"surat-keluar",title:"Penomoran Surat Keluar"},{id:"pb-blud",title:"Penomoran Pemindahbukuan BLUD"},{id:"pb-bok",title:"Penomoran Pemindahbukuan BOK"}];
-const umumSections=[{id:"penomoran",title:"Penomoran",desc:"Pengelolaan nomor surat keluar dan pemindahbukuan."},{id:"notulen",title:"Notulen",desc:"Ruang pengelolaan notulen rapat dan hasil pembahasan."},{id:"bend26",title:"Bend26",desc:"Ruang administrasi Bend26."},{id:"materi-lokmin",title:"Materi Lokmin",desc:"Ruang pengelolaan materi Lokakarya Mini."}];\nlet currentUmumSection="penomoran",currentNumbering="surat-keluar",editingId=null,rows=[];const rowsCache={};
+const umumSections=[{id:"penomoran",title:"Penomoran",desc:"Pengelolaan nomor surat keluar dan pemindahbukuan."},{id:"notulen",title:"Notulen",desc:"Ruang pengelolaan notulen rapat dan hasil pembahasan."},{id:"bend26",title:"Bend26",desc:"Ruang administrasi Bend26."},{id:"materi-lokmin",title:"Materi Lokmin",desc:"Ruang pengelolaan materi Lokakarya Mini."}];
+let currentUmumSection="penomoran",currentNumbering="surat-keluar",editingId=null,rows=[];const rowsCache={};
 function mobile(){return matchMedia("(max-width:680px)").matches}
 function closeNav(){sidebar.classList.remove("mobile-open");overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true")}
 function icons(){if(window.lucide)window.lucide.createIcons()}
