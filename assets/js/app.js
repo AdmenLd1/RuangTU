@@ -95,13 +95,26 @@ function resetArchiveForm(){editingArchiveId=null;document.getElementById("archi
 async function removeArchive(id){if(!confirm("Hapus dokumen ini?"))return;await archiveDelete(id);archiveRows=archiveRows.filter(x=>x.id!==id);renderArchiveRows()}
 function openArchiveFile(id){const x=archiveRows.find(v=>v.id===id);if(!x?.file){alert("File dokumen belum tersedia. Silakan edit dan unggah file.");return}const url=URL.createObjectURL(x.file),a=document.createElement("a");a.href=url;a.download=x.fileName||x.name;a.target="_blank";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 
+
+const employeeGroups=[{id:"pns",title:"PNS",desc:"Data dan administrasi pegawai berstatus PNS."},{id:"pppk",title:"PPPK",desc:"Data dan administrasi pegawai berstatus PPPK."},{id:"pppk-paruh-waktu",title:"PPPK PARUH WAKTU",desc:"Data dan administrasi pegawai PPPK Paruh Waktu."},{id:"blud",title:"BLUD",desc:"Data dan administrasi tenaga BLUD."}];
+let currentEmployeeGroup="pns";
+function renderKepegawaian(){
+ const main=document.getElementById("mainContent"),group=employeeGroups.find(x=>x.id===currentEmployeeGroup);
+ main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Kelola informasi dan administrasi pegawai berdasarkan status kepegawaian.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+
+ '<nav class="module-headerbar employee-headerbar" aria-label="Kategori kepegawaian">'+employeeGroups.map(x=>'<button type="button" class="employee-tab '+(x.id===currentEmployeeGroup?'active':'')+'" data-employee="'+x.id+'">'+x.title+'</button>').join("")+'</nav>'+
+ '<section class="employee-workspace"><div class="employee-heading"><div><h2>'+group.title+'</h2><p>'+group.desc+'</p></div></div>'+
+ '<div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="users"></i></span><span class="employee-placeholder-kicker">AREA DATA PEGAWAI</span><h3>'+group.title+'</h3><p>Ruang pengelolaan data '+group.title+'. Struktur tabel dan fitur pengelolaan akan disesuaikan dengan kebutuhan administrasi kategori ini.</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Modul kategori sudah disiapkan; fitur data pegawai akan dikembangkan pada tahap berikutnya.</span></div></section>';
+ main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeGroup=b.dataset.employee;renderKepegawaian()}));
+ icons();dates();
+}
+
 function navigate(page,sub){
  if(!names[page])page="dashboard";
  document.querySelectorAll("[data-page]").forEach(a=>{const active=a.dataset.page===page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  breadcrumb.textContent=names[page];const main=document.getElementById("mainContent");
  if(page==="dashboard"){location.hash="dashboard";location.reload();return}
  if(page==="umum"){if(sub&&numberingItems.some(x=>x.id===sub))currentNumbering=sub;loadRows();renderUmum()}
- else if(page==="arsip"){renderArsip()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
+ else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
  if(mobile())closeNav();
 }
 toggle.addEventListener("click",()=>{if(mobile()){sidebar.classList.toggle("mobile-open");overlay.classList.toggle("show",sidebar.classList.contains("mobile-open"));overlay.setAttribute("aria-hidden",String(!sidebar.classList.contains("mobile-open")))}else body.classList.toggle("nav-collapsed")});

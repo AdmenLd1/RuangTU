@@ -102,3 +102,20 @@
 .archive-storage-note{display:flex;align-items:flex-start;gap:6px;margin:13px 0 0;color:#91a1a8;font-size:8px;line-height:1.6}
 .archive-storage-note svg{width:12px;height:12px;flex:none}
 @media(max-width:680px){.archive-workspace{padding:12px}.archive-headerbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.archive-tab{text-align:center;padding:0 7px}.archive-heading{align-items:flex-start}.archive-heading h2{font-size:12px}.archive-add-toggle{padding:8px 9px;font-size:9px}.archive-form-grid{grid-template-columns:1fr}.archive-file-field,.archive-description{grid-column:span 1}.archive-form-actions{align-items:flex-start;flex-direction:column}.archive-form-actions>div{width:100%}.archive-cancel,.archive-submit{flex:1}.archive-toolbar{align-items:flex-start}}
+
+/* Kepegawaian category headerbar */
+.employee-headerbar{justify-content:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.employee-tab{height:38px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:#647c87;font:500 10px var(--font-primary);cursor:pointer}
+.employee-tab:hover,.employee-tab.active{background:#eaf8f7;color:#008c91;font-weight:700}
+.employee-workspace{background:#fff;border:1px solid var(--lensa-border);border-radius:13px;padding:17px}
+.employee-heading h2{font-size:14px;color:var(--lensa-navy);margin:0 0 4px}
+.employee-heading p{font-size:9px;color:var(--lensa-muted);margin:0}
+.employee-placeholder{min-height:265px;margin-top:16px;border:1px dashed #dce9e7;border-radius:11px;background:#f9fbfa;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px}
+.employee-placeholder-icon{width:48px;height:48px;border-radius:14px;background:#e5f8f6;color:#009b98;display:grid;place-items:center}
+.employee-placeholder-icon svg{width:22px;height:22px}
+.employee-placeholder-kicker{font-size:8px;letter-spacing:1px;color:#00a4a9;font-weight:700;margin-top:15px}
+.employee-placeholder h3{font-size:16px;color:var(--lensa-navy);margin:6px 0}
+.employee-placeholder p{max-width:430px;font-size:10px;line-height:1.8;color:var(--lensa-muted);margin:0}
+.employee-placeholder-note{display:flex;align-items:center;gap:6px;margin-top:15px;color:#8799a0;font-size:8px}
+.employee-placeholder-note svg{width:12px;height:12px}
+@media(max-width:680px){.employee-headerbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.employee-tab{text-align:center;padding:0 7px;font-size:9px}.employee-workspace{padding:12px}.employee-placeholder{padding:20px 14px}}
