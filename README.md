@@ -18,3 +18,41 @@ URL deployment GAS belum ditentukan. Jangan menaruh kredensial rahasia dalam fro
 
 ## Design system
 Mengikuti LENSA UI/UX Design System General v1.0: palet teal/turquoise/green/lime/navy, Poppins, pola sidebar/topbar, dan tampilan responsif.
+
+## Integrasi Kepegawaian — Google Sheets + Apps Script
+
+Menu Kepegawaian → Data Pegawai disiapkan untuk membaca sheet DATA PEGAWAI TERPADU melalui Google Apps Script. Data pribadi tidak disimpan pada repository ini.
+
+### 1. Siapkan Apps Script
+1. Buka script.google.com dan buat project baru.
+2. Salin isi gas/Code.gs.example ke file Code.gs.
+3. Buka Project Settings → Script Properties, lalu tambahkan:
+   - SPREADSHEET_ID: ID spreadsheet induk.
+   - SHEET_NAME: DATA PEGAWAI TERPADU.
+   - HEADER_ROW: 5.
+   - GOOGLE_CLIENT_ID: OAuth 2.0 Web Client ID.
+   - ALLOWED_EMAILS: daftar email petugas yang diizinkan, dipisahkan koma.
+4. Deploy sebagai Web App dengan Execute as: Me dan Who has access: Anyone. Akses data tetap ditolak kecuali token Google valid dan email terdaftar pada ALLOWED_EMAILS.
+5. Salin URL deployment yang berakhiran /exec.
+
+### 2. Siapkan Google Sign-In
+1. Pada Google Cloud Console, buat OAuth Client ID bertipe Web application.
+2. Tambahkan Authorized JavaScript origin: https://admenld1.github.io.
+3. Gunakan Client ID yang sama pada Script Properties GOOGLE_CLIENT_ID dan konfigurasi frontend.
+4. Tambahkan email yang boleh mengakses pada ALLOWED_EMAILS di Script Properties.
+
+### 3. Atur frontend
+Edit assets/js/config.js:
+- GAS_WEB_APP_URL: URL deployment GAS berakhiran /exec.
+- GOOGLE_CLIENT_ID: OAuth Client ID publik (bukan client secret).
+
+File konfigurasi hanya berisi URL endpoint dan Client ID publik. Jangan menaruh password, token, ID spreadsheet privat, atau data pegawai di sana.
+
+### 4. Data yang ditampilkan
+Direktori default menampilkan nomor urut, nama, NIP, jabatan, unit, status bekerja, pangkat, dan golongan. NIK, tanggal/tempat lahir, nomor WhatsApp, STR, dan SIP sengaja tidak dikirim ke tampilan direktori umum.
+
+### Catatan keamanan
+- Repository GitHub RUANG TU bersifat publik. Jangan commit data pegawai, spreadsheet ID privat, email allowlist, client secret, atau token.
+- Endpoint memverifikasi Google ID token dan membatasi akses berdasarkan email allowlist di Script Properties.
+- URL Web App dan Client ID boleh ada pada konfigurasi frontend karena bukan rahasia; akses data tetap dilindungi verifikasi token di server.
+- Setelah perubahan Code.gs, buat deployment versi baru.

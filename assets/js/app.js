@@ -110,6 +110,45 @@ const employeeSections=[
  {id:"cuti-turun-jaga",title:"Cuti dan Turun Jaga",icon:"calendar-days",desc:"Pencatatan cuti dan jadwal turun jaga pegawai."}
 ];
 let currentEmployeeSection="ringkasan";
+
+let employeeRows=[],employeeToken="",employeeGisReady=false;
+function employeeConfig(){return window.RUANGTU_CONFIG||{}}
+function employeeMessage(message,type){const el=document.getElementById("employeeAuthMessage");if(!el)return;el.textContent=message;el.className="employee-auth-message "+(type||"")}
+function employeePanel(){return '<section class="employee-data-panel"><div class="employee-access-card"><div class="employee-access-icon"><i data-lucide="shield-check"></i></div><div class="employee-access-copy"><strong>Akses data pegawai</strong><p>Masuk menggunakan akun Google yang telah diberi izin oleh administrator.</p></div><div id="employeeGoogleButton" class="employee-google-button"></div></div><p id="employeeAuthMessage" class="employee-auth-message" aria-live="polite">Data hanya dapat dibuka oleh akun yang terdaftar.</p><section id="employeeDataContent" class="employee-data-content" hidden><div class="employee-data-toolbar"><label class="employee-search"><i data-lucide="search"></i><input id="employeeSearch" type="search" placeholder="Cari nama, NIP, jabatan, atau status..."></label><button type="button" class="employee-refresh" id="employeeRefresh"><i data-lucide="refresh-cw"></i><span>Muat ulang</span></button><button type="button" class="employee-signout" id="employeeSignout">Keluar</button></div><div class="employee-data-meta"><strong id="employeeCount">0 pegawai</strong><span>Data dibaca langsung dari spreadsheet induk</span></div><div class="table-scroll employee-table-scroll"><table class="simple-data-table employee-data-table"><thead><tr><th>No.</th><th>Nama Pegawai</th><th>NIP</th><th>Jabatan</th><th>Status</th><th>Pangkat / Golongan</th></tr></thead><tbody id="employeeRows"></tbody></table></div><p class="employee-table-empty" id="employeeTableEmpty" hidden>Tidak ada data yang sesuai dengan pencarian.</p></section></section>'}
+function initEmployeeData(){
+ const cfg=employeeConfig(),gasUrl=(cfg.GAS_WEB_APP_URL||"").trim(),clientId=(cfg.GOOGLE_CLIENT_ID||"").trim(),button=document.getElementById("employeeGoogleButton");
+ if(!gasUrl||!clientId){employeeMessage("Integrasi belum dikonfigurasi. Administrator perlu mengisi URL Web App GAS dan Google OAuth Client ID pada assets/js/config.js.","warning");return}
+ if(!button)return;
+ if(window.google&&google.accounts&&google.accounts.id){setupEmployeeGoogleButton();return}
+ let attempts=0;const wait=setInterval(()=>{attempts++;if(window.google&&google.accounts&&google.accounts.id){clearInterval(wait);setupEmployeeGoogleButton()}else if(attempts>=30){clearInterval(wait);employeeMessage("Layanan Google Sign-In belum termuat. Muat ulang halaman dan coba kembali.","error")}},150);
+}
+function setupEmployeeGoogleButton(){
+ const button=document.getElementById("employeeGoogleButton");if(!button)return;
+ if(!employeeGisReady){google.accounts.id.initialize({client_id:employeeConfig().GOOGLE_CLIENT_ID,callback:handleEmployeeCredential,auto_select:false});employeeGisReady=true}
+ button.innerHTML="";google.accounts.id.renderButton(button,{theme:"outline",size:"large",shape:"rectangular",text:"signin_with",width:230});
+}
+function handleEmployeeCredential(response){
+ if(!response||!response.credential){employeeMessage("Google tidak mengirimkan kredensial masuk.","error");return}
+ employeeToken=response.credential;employeeMessage("Memverifikasi akun dan mengambil data pegawai…","loading");
+ const content=document.getElementById("employeeDataContent");if(content)content.hidden=true;requestEmployeeRows(employeeToken);
+}
+function requestEmployeeRows(token){
+ const base=(employeeConfig().GAS_WEB_APP_URL||"").trim();if(!base){employeeMessage("URL GAS belum diatur.","error");return}
+ const callback="__ruangtuEmployee_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),script=document.createElement("script");let finished=false,timer;
+ const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();if(timer)clearTimeout(timer)};
+ timer=setTimeout(()=>{cleanup();employeeMessage("Permintaan data melewati batas waktu. Periksa URL deployment GAS dan koneksi internet.","error")},20000);
+ window[callback]=data=>{cleanup();if(!data||!data.success){employeeMessage((data&&data.message)||"Akses ditolak atau data tidak dapat dibaca.","error");return}employeeRows=Array.isArray(data.rows)?data.rows:[];employeeMessage("Akses berhasil. Data pegawai berhasil dimuat.","success");const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=false;renderEmployeeRows()};
+ script.onerror=()=>{cleanup();employeeMessage("Gagal menghubungi GAS. Pastikan URL deployment berakhiran /exec dan akses Web App sudah diatur.","error")};
+ script.src=base+(base.includes("?")?"&":"?")+"action=employees&callback="+encodeURIComponent(callback)+"&id_token="+encodeURIComponent(token);document.head.appendChild(script);
+}
+function renderEmployeeRows(){
+ const tbody=document.getElementById("employeeRows"),search=document.getElementById("employeeSearch");if(!tbody)return;
+ const q=(search?.value||"").toLocaleLowerCase("id"),filtered=employeeRows.filter(r=>[r.nama,r.nip,r.jabatan,r.status,r.pangkat,r.golongan,r.unit].join(" ").toLocaleLowerCase("id").includes(q));
+ tbody.innerHTML=filtered.map((r,i)=>'<tr><td>'+escapeEmployeeHtml(r.no||String(i+1))+'</td><td><strong>'+escapeEmployeeHtml(r.nama)+'</strong></td><td>'+escapeEmployeeHtml(r.nip||"—")+'</td><td>'+escapeEmployeeHtml(r.jabatan||"—")+'</td><td><span class="employee-status-pill">'+escapeEmployeeHtml(r.status||"—")+'</span></td><td>'+escapeEmployeeHtml([r.pangkat,r.golongan].filter(Boolean).join(" / ")||"—")+'</td></tr>').join("");
+ const count=document.getElementById("employeeCount"),empty=document.getElementById("employeeTableEmpty");if(count)count.textContent=filtered.length+" dari "+employeeRows.length+" pegawai";if(empty)empty.hidden=filtered.length>0;
+}
+function escapeEmployeeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function signOutEmployee(){employeeToken="";employeeRows=[];const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=true;const search=document.getElementById("employeeSearch");if(search)search.value="";employeeMessage("Anda telah keluar dari sesi data pegawai.","");if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();setupEmployeeGoogleButton()}
 function renderKepegawaian(){
  const main=document.getElementById("mainContent"),section=employeeSections.find(x=>x.id===currentEmployeeSection)||employeeSections[0];
  const tabs='<nav class="module-headerbar employee-headerbar" aria-label="Navigasi Kepegawaian">'+employeeSections.map(x=>'<button type="button" class="employee-tab '+(x.id===section.id?'active':'')+'" data-employee="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
@@ -121,9 +160,10 @@ function renderKepegawaian(){
    '</div><p class="employee-data-note"><i data-lucide="info"></i> Rekapitulasi berdasarkan file DATA PEGAWAI 2026 UPDATE.</p></section>'+
    '<section class="employee-summary-card"><div class="employee-card-heading"><span class="employee-card-icon green"><i data-lucide="network"></i></span><div><span class="employee-card-kicker">KOMPOSISI JABATAN</span><h2>Jenis Jabatan</h2></div></div><div class="employee-position-list"><div class="employee-position-item"><span class="employee-position-symbol pelaksana"><i data-lucide="clipboard-list"></i></span><div><strong>12</strong><span>Jabatan Pelaksana</span></div></div><div class="employee-position-item"><span class="employee-position-symbol fungsional"><i data-lucide="stethoscope"></i></span><div><strong>25</strong><span>Jabatan Fungsional</span></div></div></div><p class="employee-data-note"><i data-lucide="info"></i> Klasifikasi jabatan berdasarkan nomenklatur pada file sumber.</p></section>'+
    '</div>';
+ }else if(section.id==="data-pegawai"){
+  content=employeePanel();
  }else{
   const descriptions={
-   "data-pegawai":"Daftar pegawai akan disusun berdasarkan file Excel yang akan kamu kirim. Struktur kolom dan kategorinya akan mengikuti data sumber.",
    "peta-jabatan":"Diagram peta jabatan akan disusun setelah struktur jabatan dan data pegawai tersedia.",
    "cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."
   };
@@ -131,6 +171,12 @@ function renderKepegawaian(){
  }
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Pengelolaan data dan administrasi pegawai Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+content;
  main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeSection=b.dataset.employee;renderKepegawaian()}));
+ if(section.id==="data-pegawai"){
+  initEmployeeData();
+  const search=document.getElementById("employeeSearch");if(search)search.addEventListener("input",renderEmployeeRows);
+  const refresh=document.getElementById("employeeRefresh");if(refresh)refresh.addEventListener("click",()=>{if(employeeToken){employeeMessage("Memuat ulang data…","loading");requestEmployeeRows(employeeToken)}});
+  const signout=document.getElementById("employeeSignout");if(signout)signout.addEventListener("click",signOutEmployee);
+ }
  icons();dates();
 }
 
