@@ -103,15 +103,34 @@ async function removeArchive(id){if(!confirm("Hapus dokumen ini?"))return;await 
 function openArchiveFile(id){const x=archiveRows.find(v=>v.id===id);if(!x?.file){alert("File dokumen belum tersedia. Silakan edit dan unggah file.");return}const url=URL.createObjectURL(x.file),a=document.createElement("a");a.href=url;a.download=x.fileName||x.name;a.target="_blank";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 
 
-const employeeGroups=[{id:"pns",title:"PNS",desc:"Data dan administrasi pegawai berstatus PNS."},{id:"pppk",title:"PPPK",desc:"Data dan administrasi pegawai berstatus PPPK."},{id:"pppk-paruh-waktu",title:"PPPK PARUH WAKTU",desc:"Data dan administrasi pegawai PPPK Paruh Waktu."},{id:"blud",title:"BLUD",desc:"Data dan administrasi tenaga BLUD."}];
-let currentEmployeeGroup="pns";
+const employeeSections=[
+ {id:"ringkasan",title:"Ringkasan",icon:"layout-dashboard",desc:"Ikhtisar jumlah pegawai dan komposisi jabatan."},
+ {id:"data-pegawai",title:"Data Pegawai",icon:"users",desc:"Direktori dan informasi setiap pegawai."},
+ {id:"peta-jabatan",title:"Peta Jabatan",icon:"network",desc:"Diagram struktur jabatan dan kebutuhan organisasi."},
+ {id:"cuti-turun-jaga",title:"Cuti dan Turun Jaga",icon:"calendar-days",desc:"Pencatatan cuti dan jadwal turun jaga pegawai."}
+];
+let currentEmployeeSection="ringkasan";
 function renderKepegawaian(){
- const main=document.getElementById("mainContent"),group=employeeGroups.find(x=>x.id===currentEmployeeGroup);
- main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Kelola informasi dan administrasi pegawai berdasarkan status kepegawaian.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+
- '<nav class="module-headerbar employee-headerbar" aria-label="Kategori kepegawaian">'+employeeGroups.map(x=>'<button type="button" class="employee-tab '+(x.id===currentEmployeeGroup?'active':'')+'" data-employee="'+x.id+'">'+x.title+'</button>').join("")+'</nav>'+
- '<section class="employee-workspace"><div class="employee-heading"><div><h2>'+group.title+'</h2><p>'+group.desc+'</p></div></div>'+
- '<div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="users"></i></span><span class="employee-placeholder-kicker">AREA DATA PEGAWAI</span><h3>'+group.title+'</h3><p>Ruang pengelolaan data '+group.title+'. Struktur tabel dan fitur pengelolaan akan disesuaikan dengan kebutuhan administrasi kategori ini.</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Modul kategori sudah disiapkan; fitur data pegawai akan dikembangkan pada tahap berikutnya.</span></div></section>';
- main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeGroup=b.dataset.employee;renderKepegawaian()}));
+ const main=document.getElementById("mainContent"),section=employeeSections.find(x=>x.id===currentEmployeeSection)||employeeSections[0];
+ const tabs='<nav class="module-headerbar employee-headerbar" aria-label="Navigasi Kepegawaian">'+employeeSections.map(x=>'<button type="button" class="employee-tab '+(x.id===section.id?'active':'')+'" data-employee="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
+ let content="";
+ if(section.id==="ringkasan"){
+  content='<div class="employee-summary-grid">'+
+   '<section class="employee-summary-card"><div class="employee-card-heading"><span class="employee-card-icon"><i data-lucide="users"></i></span><div><span class="employee-card-kicker">KOMPOSISI PEGAWAI</span><h2>Jumlah Pegawai</h2></div></div><div class="employee-total"><strong>—</strong><span>Total pegawai</span></div><div class="employee-status-grid">'+
+   [{label:"PNS",icon:"badge-check"},{label:"PPPK",icon:"user-check"},{label:"PPPK PARUH WAKTU",icon:"user-round"},{label:"BLUD",icon:"briefcase-business"}].map(x=>'<div class="employee-status-item"><span><i data-lucide="'+x.icon+'"></i>'+x.label+'</span><strong>—</strong></div>').join("")+
+   '</div><p class="employee-data-note"><i data-lucide="info"></i> Jumlah akan ditampilkan setelah data pegawai diimpor.</p></section>'+
+   '<section class="employee-summary-card"><div class="employee-card-heading"><span class="employee-card-icon green"><i data-lucide="network"></i></span><div><span class="employee-card-kicker">KOMPOSISI JABATAN</span><h2>Jenis Jabatan</h2></div></div><div class="employee-position-list"><div class="employee-position-item"><span class="employee-position-symbol pelaksana"><i data-lucide="clipboard-list"></i></span><div><strong>—</strong><span>Jabatan Pelaksana</span></div></div><div class="employee-position-item"><span class="employee-position-symbol fungsional"><i data-lucide="stethoscope"></i></span><div><strong>—</strong><span>Jabatan Fungsional</span></div></div></div><p class="employee-data-note"><i data-lucide="info"></i> Rekap jabatan akan dihitung dari data pegawai.</p></section>'+
+   '</div>';
+ }else{
+  const descriptions={
+   "data-pegawai":"Daftar pegawai akan disusun berdasarkan file Excel yang akan kamu kirim. Struktur kolom dan kategorinya akan mengikuti data sumber.",
+   "peta-jabatan":"Diagram peta jabatan akan disusun setelah struktur jabatan dan data pegawai tersedia.",
+   "cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."
+  };
+  content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>'+descriptions[section.id]+'</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
+ }
+ main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Pengelolaan data dan administrasi pegawai Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+content;
+ main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeSection=b.dataset.employee;renderKepegawaian()}));
  icons();dates();
 }
 

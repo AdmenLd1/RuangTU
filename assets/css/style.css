@@ -164,3 +164,45 @@
 .umum-placeholder-note{display:flex;align-items:center;gap:6px;margin-top:14px;color:#8799a0;font-size:8px}
 .umum-placeholder-note svg{width:12px;height:12px}
 @media(max-width:680px){.umum-headerbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.umum-headerbar .module-tab{justify-content:center;padding:0 7px}.umum-placeholder{padding:20px 14px}}
+
+
+/* Kepegawaian — navigasi dan ringkasan kontras tinggi */
+.employee-headerbar{display:flex;align-items:center;gap:7px;padding:8px;background:#e7eef0;border:1px solid #cbd8dc;border-radius:12px;box-shadow:inset 0 1px 2px rgba(15,42,52,.04)}
+.employee-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 17px;border:1px solid transparent;border-radius:8px;background:transparent;color:#172f39;font-size:11px;font-weight:600;white-space:nowrap;transition:background .18s,border-color .18s,box-shadow .18s}
+.employee-tab svg{width:16px;height:16px;stroke-width:2.2}
+.employee-tab:hover{background:#fff;border-color:#b8c9ce;color:#102f3b}
+.employee-tab.active{background:#087f83;border-color:#087f83;color:#fff;box-shadow:0 3px 9px rgba(8,127,131,.2)}
+.employee-summary-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:16px}
+.employee-summary-card{min-width:0;background:#fff;border:1px solid #cbd8dc;border-radius:14px;padding:19px;box-shadow:0 4px 14px rgba(18,48,58,.045)}
+.employee-card-heading{display:flex;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid #e2e9eb}
+.employee-card-icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:11px;background:#e1f0f1;color:#08777c}
+.employee-card-icon.green{background:#e7f2e8;color:#287a45}
+.employee-card-icon svg{width:21px;height:21px}
+.employee-card-kicker{display:block;margin-bottom:3px;color:#3d555e;font-size:9px;font-weight:700;letter-spacing:1px}
+.employee-card-heading h2{margin:0;color:#142b35;font-size:16px;font-weight:700}
+.employee-total{display:flex;align-items:baseline;gap:10px;padding:16px 0 13px}
+.employee-total strong{font-size:35px;line-height:1;color:#132c36;font-weight:700}
+.employee-total span{color:#425760;font-size:11px;font-weight:600}
+.employee-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.employee-status-item{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 11px;background:#f0f5f6;border:1px solid #d8e2e5;border-radius:9px}
+.employee-status-item span{display:flex;align-items:center;gap:7px;color:#182f38;font-size:10px;font-weight:700}
+.employee-status-item span svg{width:15px;height:15px;color:#087f83;flex:none}
+.employee-status-item strong{color:#122b35;font-size:18px;font-weight:700}
+.employee-position-list{display:grid;gap:12px;padding:17px 0 12px}
+.employee-position-item{display:flex;align-items:center;gap:12px;padding:13px;background:#f0f5f6;border:1px solid #d8e2e5;border-radius:10px}
+.employee-position-symbol{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:9px}
+.employee-position-symbol.pelaksana{background:#e1edf8;color:#285f91}
+.employee-position-symbol.fungsional{background:#e4f2e9;color:#287a45}
+.employee-position-symbol svg{width:19px;height:19px}
+.employee-position-item>div{display:flex;flex-direction:column;gap:2px}
+.employee-position-item strong{color:#132c36;font-size:23px;line-height:1.1}
+.employee-position-item span:not(.employee-position-symbol){color:#263f49;font-size:11px;font-weight:600}
+.employee-data-note{display:flex;align-items:flex-start;gap:7px;margin:13px 0 0;color:#435a63;font-size:9px;line-height:1.6}
+.employee-data-note svg{width:13px;height:13px;flex:none;color:#087f83}
+.employee-workspace{border-color:#cbd8dc}
+.employee-placeholder{border:1px dashed #aebfc5;background:#f5f8f9}
+.employee-placeholder h3{color:#142b35}
+.employee-placeholder p{color:#344b55}
+.employee-placeholder-note{color:#405861}
+@media(max-width:850px){.employee-summary-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.employee-headerbar{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:5px;padding:6px;scrollbar-width:thin}.employee-tab{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:10px}.employee-summary-grid{grid-template-columns:1fr;gap:12px}.employee-summary-card{padding:14px}.employee-status-item{padding:9px}.employee-card-heading h2{font-size:14px}}
