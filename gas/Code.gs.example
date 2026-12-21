@@ -25,7 +25,7 @@ function readEmployees_(){
   if(!id) throw apiError_("SERVER_NOT_CONFIGURED","ID spreadsheet belum diatur.");
   var ss=SpreadsheetApp.openById(id), main=ss.getSheetByName(mainName);
   if(!main) throw apiError_("SHEET_NOT_FOUND","Sheet '"+mainName+"' tidak ditemukan.");
-  var mainData=readSheetObjects_(main,header), rankData=readOptionalSheet_(ss,props.getProperty("RANK_SHEET_NAME")||"PANGKAT DAN GOLONGAN",9), waData=readOptionalSheet_(ss,props.getProperty("WA_SHEET_NAME")||"DATA NOMOR WA",4);
+  var mainData=readSheetObjects_(main,header,true), rankData=readOptionalSheet_(ss,props.getProperty("RANK_SHEET_NAME")||"PANGKAT DAN GOLONGAN",9), waData=readOptionalSheet_(ss,props.getProperty("WA_SHEET_NAME")||"DATA NOMOR WA",4);
   var ranks=mapByName_(rankData), phones=mapByName_(waData), out=[];
   mainData.forEach(function(r){
     if(!value_(r,["NAMA"])) return;
@@ -45,13 +45,13 @@ function readEmployees_(){
   return out;
 }
 function readOptionalSheet_(ss,name,header){
-  var sh=ss.getSheetByName(name); return sh?readSheetObjects_(sh,header):[];
+  var sh=ss.getSheetByName(name); return sh?readSheetObjects_(sh,header,false):[];
 }
-function readSheetObjects_(sheet,headerRow){
-  var lr=sheet.getLastRow(),lc=sheet.getLastColumn(); if(lr<=headerRow||lc<1)return [];
-  var vals=sheet.getRange(headerRow,1,lr-headerRow+1,lc).getDisplayValues(), top=vals[0]||[], sub=vals[1]||[], headers=[];
-  for(var c=0;c<lc;c++){var a=normalizeHeader_(top[c]),b=normalizeHeader_(sub[c]);headers.push(a&&b&&a!==b?a+" "+b:(b||a));}
-  return vals.slice(1).map(function(row){var obj={};headers.forEach(function(h,i){if(h)obj[h]=String(row[i]||"").trim();});return obj;});
+function readSheetObjects_(sheet,headerRow,twoHeaderRows){
+  var lr=sheet.getLastRow(),lc=sheet.getLastColumn(); if(lr<headerRow||lc<1)return [];
+  var take=twoHeaderRows?2:1, vals=sheet.getRange(headerRow,1,lr-headerRow+1,lc).getDisplayValues(), top=vals[0]||[], sub=twoHeaderRows?(vals[1]||[]):[], headers=[];
+  for(var c=0;c<lc;c++){var a=normalizeHeader_(top[c]),b=normalizeHeader_(sub[c]);headers.push(b||a);}
+  return vals.slice(take).map(function(row){var obj={};headers.forEach(function(h,i){if(h)obj[h]=String(row[i]||"").trim();});return obj;});
 }
 function value_(obj,names){
   for(var i=0;i<names.length;i++){var key=normalizeHeader_(names[i]);if(obj[key]!==undefined&&obj[key]!==null&&String(obj[key]).trim()!=="")return String(obj[key]).trim();}
