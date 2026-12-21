@@ -25,7 +25,7 @@ function readEmployees_(){
   if(!id) throw apiError_("SERVER_NOT_CONFIGURED","ID spreadsheet belum diatur.");
   var ss=SpreadsheetApp.openById(id), main=ss.getSheetByName(mainName);
   if(!main) throw apiError_("SHEET_NOT_FOUND","Sheet '"+mainName+"' tidak ditemukan.");
-  var mainData=readSheetObjects_(main,header,true), rankData=readOptionalSheet_(ss,props.getProperty("RANK_SHEET_NAME")||"PANGKAT DAN GOLONGAN",9), waData=readOptionalSheet_(ss,props.getProperty("WA_SHEET_NAME")||"DATA NOMOR WA",4);
+  var mainData=readSheetObjects_(main,header,"auto"), rankData=readOptionalSheet_(ss,props.getProperty("RANK_SHEET_NAME")||"PANGKAT DAN GOLONGAN"), waData=readOptionalSheet_(ss,props.getProperty("WA_SHEET_NAME")||"DATA NOMOR WA");
   var ranks=mapByName_(rankData), phones=mapByName_(waData), out=[];
   mainData.forEach(function(r){
     if(!value_(r,["NAMA"])) return;
@@ -44,12 +44,22 @@ function readEmployees_(){
   });
   return out;
 }
-function readOptionalSheet_(ss,name,header){
-  var sh=ss.getSheetByName(name); return sh?readSheetObjects_(sh,header,false):[];
+function readOptionalSheet_(ss,name){
+  var sh=ss.getSheetByName(name); return sh?readSheetObjects_(sh,findHeaderRow_(sh),false):[];
+}
+function findHeaderRow_(sheet){
+  var limit=Math.min(sheet.getLastRow(),20),width=sheet.getLastColumn();
+  for(var r=1;r<=limit;r++){
+    var cells=sheet.getRange(r,1,1,width).getDisplayValues()[0].map(normalizeHeader_);
+    if(cells.indexOf("NAMA")!==-1 && cells.indexOf("NO")!==-1) return r;
+  }
+  return 1;
 }
 function readSheetObjects_(sheet,headerRow,twoHeaderRows){
   var lr=sheet.getLastRow(),lc=sheet.getLastColumn(); if(lr<headerRow||lc<1)return [];
-  var take=twoHeaderRows?2:1, vals=sheet.getRange(headerRow,1,lr-headerRow+1,lc).getDisplayValues(), top=vals[0]||[], sub=twoHeaderRows?(vals[1]||[]):[], headers=[];
+  var vals=sheet.getRange(headerRow,1,lr-headerRow+1,lc).getDisplayValues(), top=vals[0]||[], next=vals[1]||[];
+  var hasSecondHeader=twoHeaderRows==="auto" && next.some(function(v){return /^(NO STR|NO SIP|UNIT|STATUS|PANGKAT|GOLONGAN)$/i.test(normalizeHeader_(v));});
+  var take=twoHeaderRows===true||hasSecondHeader?2:1, sub=take===2?next:[], headers=[];
   for(var c=0;c<lc;c++){var a=normalizeHeader_(top[c]),b=normalizeHeader_(sub[c]);headers.push(b||a);}
   return vals.slice(take).map(function(row){var obj={};headers.forEach(function(h,i){if(h)obj[h]=String(row[i]||"").trim();});return obj;});
 }
