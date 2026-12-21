@@ -362,3 +362,122 @@
  .employee-data-table{min-width:2249px}
  .employee-data-table th:nth-child(2),.employee-data-table td:nth-child(2){width:220px;min-width:220px;max-width:220px}
 }
+
+/* Employee directory — grouped, fully visible 17-column table */
+.employee-table-scroll{
+  position:relative;
+  max-width:100%;
+  overflow:auto;
+  border:1px solid #b8cbd0;
+  border-radius:11px;
+  background:#fff;
+  isolation:isolate;
+  scrollbar-gutter:stable;
+}
+.employee-data-table{
+  width:2297px;
+  min-width:2297px;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:11px;
+}
+.employee-data-table colgroup col{width:auto}
+.employee-data-table th,
+.employee-data-table td{
+  box-sizing:border-box;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+  line-height:1.5;
+  vertical-align:middle;
+}
+.employee-data-table thead th{
+  position:sticky;
+  color:#fff;
+  text-align:center;
+  font-weight:700;
+  padding:10px 9px;
+  border-right:1px solid #ffffff24;
+  border-bottom:1px solid #ffffff30;
+}
+.employee-data-table thead .employee-group-row th{
+  top:0;
+  height:40px;
+  z-index:15;
+  background:#08777e;
+  font-size:10px;
+  letter-spacing:.75px;
+}
+.employee-data-table thead .employee-group-row th:nth-child(2){background:#126b78}
+.employee-data-table thead .employee-group-row th:nth-child(3){background:#286b61}
+.employee-data-table thead .employee-column-row th{
+  top:40px;
+  height:48px;
+  z-index:14;
+  background:#103b4a;
+  font-size:10px;
+  padding:9px 8px;
+  border-bottom:2px solid #00a4a9;
+}
+.employee-data-table thead .employee-column-row th:first-child,
+.employee-data-table thead .employee-column-row th:nth-child(2){
+  z-index:22;
+  background:#103b4a;
+}
+.employee-data-table tbody td{
+  padding:11px 10px;
+  color:#102b35;
+  font-size:11px;
+  font-weight:500;
+  border-bottom:1px solid #dce6e8;
+  background:#fff;
+}
+.employee-data-table tbody tr:nth-child(even) td{background:#f2f7f7}
+.employee-data-table tbody tr:hover td{background:#e3f4f1}
+.employee-data-table tbody td:first-child{
+  position:sticky;
+  left:0;
+  z-index:8;
+  width:64px;
+  min-width:64px;
+  max-width:64px;
+  text-align:center;
+  font-weight:700;
+  box-shadow:2px 0 5px rgba(16,54,75,.08);
+}
+.employee-data-table tbody td:nth-child(2){
+  position:sticky;
+  left:64px;
+  z-index:7;
+  width:220px;
+  min-width:220px;
+  max-width:220px;
+  box-shadow:2px 0 5px rgba(16,54,75,.08);
+}
+.employee-data-table tbody tr:nth-child(even) td:first-child,
+.employee-data-table tbody tr:nth-child(even) td:nth-child(2){background:#f2f7f7}
+.employee-data-table tbody tr:hover td:first-child,
+.employee-data-table tbody tr:hover td:nth-child(2){background:#e3f4f1}
+.employee-data-table tbody td:nth-child(2) strong{
+  display:block;
+  color:#071f2b;
+  font-weight:800;
+  white-space:normal;
+  overflow-wrap:break-word;
+  line-height:1.5;
+}
+.employee-data-table tbody td:nth-child(7),
+.employee-data-table tbody td:nth-child(8),
+.employee-data-table tbody td:nth-child(11),
+.employee-data-table tbody td:nth-child(12),
+.employee-data-table tbody td:nth-child(17){
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.employee-data-table .employee-status-pill{white-space:normal;line-height:1.35}
+@media(max-width:680px){
+  .employee-data-table{width:2297px;min-width:2297px}
+  .employee-data-table thead .employee-group-row th{height:40px}
+  .employee-data-table thead .employee-column-row th{top:40px}
+}
