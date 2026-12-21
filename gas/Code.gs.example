@@ -6,7 +6,7 @@
  */
 function doGet(e) {
   var p=(e&&e.parameter)||{}, action=p.action||"health", callback=p.callback||"";
-  if(callback&&!/^[A-Za-z_$][0-9A-Za-z_$]*(\\.[0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
+  if(callback&&!/^[A-Za-z_$][0-9A-Za-z_$]*(\.[0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
   if(action==="health") return output_({success:true,app:"RUANG TU",service:"Google Apps Script",status:"ready",timestamp:new Date().toISOString()},callback);
   if(action==="employees"){
     try { verifyAccessCode_(p.access_code); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
@@ -59,7 +59,7 @@ function value_(obj,names){
 }
 function mapByName_(rows){var out={};rows.forEach(function(r){var n=value_(r,["NAMA"]);if(n)out[normalizeName_(n)]=r;});return out;}
 function normalizeName_(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-function normalizeHeader_(s){return String(s||"").toUpperCase().trim().replace(/\\s+/g," ");}
+function normalizeHeader_(s){return String(s||"").toUpperCase().trim().replace(/\s+/g," ");}
 function apiError_(code,message){var e=new Error(message);e.code=code;return e;}
 function output_(payload,callback){if(callback)return ContentService.createTextOutput(callback+"("+JSON.stringify(payload).replace(/</g,"\\u003c")+");").setMimeType(ContentService.MimeType.JAVASCRIPT);return jsonOutput_(payload);}
 function jsonOutput_(payload){return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);}
