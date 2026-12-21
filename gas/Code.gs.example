@@ -1,101 +1,64 @@
 /**
  * RUANG TU — Employee directory API (Google Apps Script)
- *
- * Apps Script > Project Settings > Script Properties:
- * SPREADSHEET_ID   = private ID of the master spreadsheet
- * SHEET_NAME       = DATA PEGAWAI TERPADU
- * HEADER_ROW       = 5
- * GOOGLE_CLIENT_ID = same OAuth 2.0 Web Client ID as frontend config
- * ALLOWED_EMAILS   = comma-separated list of permitted Google accounts
- *
- * Deploy as Web App: Execute as "Me"; Who has access: "Anyone".
- * Data access is enforced by validating Google ID tokens and checking ALLOWED_EMAILS.
- * The frontend uses JSONP because ContentService does not expose configurable CORS headers.
+ * Script Properties: SPREADSHEET_ID, SHEET_NAME, HEADER_ROW, ACCESS_CODE
+ * Deploy as Web App: Execute as Me; Who has access: Anyone.
+ * ACCESS_CODE is a lightweight shared gate, not strong authentication.
  */
 function doGet(e) {
   var params = (e && e.parameter) || {};
   var action = params.action || "health";
   var callback = params.callback || "";
-  if (callback && !/^[A-Za-z_$][0-9A-Za-z_$\.]*$/.test(callback)) {
-    return jsonOutput_({ success: false, error: "INVALID_CALLBACK", message: "Callback tidak valid." });
-  }
-  if (action === "health") {
-    return output_({ success: true, app: "RUANG TU", service: "Google Apps Script", status: "ready", timestamp: new Date().toISOString() }, callback);
-  }
+  if (callback && !/^[A-Za-z_$][0-9A-Za-z_$]*(\\.[A-Za-z_$][0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
+  if (action === "health") return output_({success:true,app:"RUANG TU",service:"Google Apps Script",status:"ready",timestamp:new Date().toISOString()},callback);
   if (action === "employees") {
     try {
-      var identity = verifyGoogleIdentity_(params.id_token);
+      verifyAccessCode_(params.access_code);
       var rows = readEmployees_();
-      return output_({ success: true, user: { email: identity.email }, count: rows.length, rows: rows, updatedAt: new Date().toISOString() }, callback);
+      return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback);
     } catch (err) {
-      return output_({ success: false, error: err.code || "REQUEST_FAILED", message: err.message || "Permintaan tidak dapat diproses." }, callback);
+      return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback);
     }
   }
-  return output_({ success: false, error: "ACTION_NOT_FOUND", message: "Aksi tidak ditemukan." }, callback);
+  return output_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi tidak ditemukan."},callback);
 }
-
-function verifyGoogleIdentity_(idToken) {
-  if (!idToken) throw apiError_("AUTH_REQUIRED", "Silakan masuk menggunakan akun Google.");
-  var props = PropertiesService.getScriptProperties();
-  var clientId = props.getProperty("GOOGLE_CLIENT_ID");
-  var allowlistRaw = props.getProperty("ALLOWED_EMAILS") || "";
-  if (!clientId || !allowlistRaw) throw apiError_("SERVER_NOT_CONFIGURED", "Administrator belum mengatur Google Client ID atau daftar akun yang diizinkan.");
-  var tokenUrl = "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken);
-  var response = UrlFetchApp.fetch(tokenUrl, { muteHttpExceptions: true });
-  if (response.getResponseCode() !== 200) throw apiError_("INVALID_TOKEN", "Sesi Google tidak valid atau sudah kedaluwarsa. Silakan masuk kembali.");
-  var claims;
-  try { claims = JSON.parse(response.getContentText()); } catch (err) { throw apiError_("INVALID_TOKEN", "Respons verifikasi Google tidak valid."); }
-  var now = Math.floor(Date.now() / 1000);
-  var issuerOk = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
-  var email = String(claims.email || "").toLowerCase().trim();
-  var allowed = allowlistRaw.split(/[,;\n]/).map(function(x) { return x.toLowerCase().trim(); }).filter(String);
-  if (claims.aud !== clientId || !issuerOk || Number(claims.exp) <= now || String(claims.email_verified) !== "true" || !email) {
-    throw apiError_("INVALID_TOKEN", "Identitas Google tidak dapat diverifikasi.");
-  }
-  if (allowed.indexOf(email) === -1) throw apiError_("ACCESS_DENIED", "Akun " + email + " belum diberi izin mengakses data pegawai.");
-  return { email: email };
+function verifyAccessCode_(inputCode) {
+  var savedCode=PropertiesService.getScriptProperties().getProperty("ACCESS_CODE");
+  if(!savedCode) throw apiError_("SERVER_NOT_CONFIGURED","Kode akses belum dikonfigurasi administrator.");
+  if(!inputCode||inputCode!==savedCode) throw apiError_("ACCESS_DENIED","Kode akses tidak sesuai.");
 }
-
 function readEmployees_() {
-  var props = PropertiesService.getScriptProperties();
-  var spreadsheetId = props.getProperty("SPREADSHEET_ID");
-  var sheetName = props.getProperty("SHEET_NAME") || "DATA PEGAWAI TERPADU";
-  var headerRow = Number(props.getProperty("HEADER_ROW") || 5);
-  if (!spreadsheetId) throw apiError_("SERVER_NOT_CONFIGURED", "ID spreadsheet belum diatur oleh administrator.");
-  var ss = SpreadsheetApp.openById(spreadsheetId);
-  var sheet = ss.getSheetByName(sheetName);
-  if (!sheet) throw apiError_("SHEET_NOT_FOUND", "Sheet '" + sheetName + "' tidak ditemukan pada spreadsheet induk.");
-  var lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
-  if (lastRow <= headerRow || lastCol < 1) return [];
-  var values = sheet.getRange(headerRow, 1, lastRow - headerRow + 1, lastCol).getValues();
-  var headers = values[0].map(normalizeHeader_), index = {};
-  headers.forEach(function(h, i) { if (h) index[h] = i; });
-  // NIK, tanggal/tempat lahir, nomor WhatsApp, STR, and SIP are deliberately excluded.
-  var fields = { no:"NO", nama:"NAMA", nip:"NIP", jabatan:"JABATAN", unit:"UNIT", status:"STATUS BEKERJA", pangkat:"PANGKAT", golongan:"GOLONGAN" };
-  var result = [];
-  for (var r = 1; r < values.length; r++) {
-    var row = values[r], nameIndex = index.NAMA;
-    if (nameIndex === undefined || !String(row[nameIndex] || "").trim()) continue;
-    var item = {};
-    Object.keys(fields).forEach(function(key) { var col = index[fields[key]]; item[key] = col === undefined ? "" : cellText_(row[col]); });
+  var props=PropertiesService.getScriptProperties();
+  var spreadsheetId=props.getProperty("SPREADSHEET_ID");
+  var sheetName=props.getProperty("SHEET_NAME")||"DATA PEGAWAI TERPADU";
+  var headerRow=Number(props.getProperty("HEADER_ROW")||5);
+  if(!spreadsheetId) throw apiError_("SERVER_NOT_CONFIGURED","ID spreadsheet belum diatur.");
+  var ss=SpreadsheetApp.openById(spreadsheetId),sheet=ss.getSheetByName(sheetName);
+  if(!sheet) throw apiError_("SHEET_NOT_FOUND","Sheet '"+sheetName+"' tidak ditemukan.");
+  var lastRow=sheet.getLastRow(),lastCol=sheet.getLastColumn();
+  if(lastRow<=headerRow||lastCol<1)return [];
+  var values=sheet.getRange(headerRow,1,lastRow-headerRow+1,lastCol).getValues();
+  var headers=values[0].map(normalizeHeader_),index={};
+  headers.forEach(function(h,i){if(h)index[h]=i;});
+  var fields={no:"NO",nama:"NAMA",nip:"NIP",jabatan:"JABATAN",unit:"UNIT",status:"STATUS BEKERJA",pangkat:"PANGKAT",golongan:"GOLONGAN"};
+  var result=[];
+  for(var r=1;r<values.length;r++){
+    var row=values[r],nameIndex=index.NAMA;
+    if(nameIndex===undefined||!String(row[nameIndex]||"").trim())continue;
+    var item={};
+    Object.keys(fields).forEach(function(key){var col=index[fields[key]];item[key]=col===undefined?"":cellText_(row[col]);});
     result.push(item);
   }
   return result;
 }
-
-function normalizeHeader_(value) { return String(value || "").toUpperCase().trim().replace(/\s+/g, " "); }
-function cellText_(value) {
-  if (value instanceof Date) return Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd");
-  return value === null || value === undefined ? "" : String(value).trim();
-}
-function apiError_(code, message) { var err = new Error(message); err.code = code; return err; }
-function output_(payload, callback) {
-  if (callback) {
-    var js = callback + "(" + JSON.stringify(payload).replace(/</g, "\\u003c") + ");";
-    return ContentService.createTextOutput(js).setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return jsonOutput_(payload);
-}
-function jsonOutput_(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+function normalizeHeader_(value){return String(value||"").toUpperCase().trim().replace(/\\s+/g," ");}
+function cellText_(value){if(value instanceof Date)return Utilities.formatDate(value,Session.getScriptTimeZone(),"yyyy-MM-dd");return value===null||value===undefined?"":String(value).trim();}
+function apiError_(code,message){var err=new Error(message);err.code=code;return err;}
+function output_(payload,callback){if(callback)return ContentService.createTextOutput(callback+"("+JSON.stringify(payload).replace(/</g,"\\u003c")+");").setMimeType(ContentService.MimeType.JAVASCRIPT);return jsonOutput_(payload);}
+function jsonOutput_(payload){return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);}
+function testDatabaseConnection(){
+  var props=PropertiesService.getScriptProperties(),id=props.getProperty("SPREADSHEET_ID"),name=props.getProperty("SHEET_NAME"),header=Number(props.getProperty("HEADER_ROW")||5);
+  if(!id)throw new Error("SPREADSHEET_ID belum diisi.");
+  var ss=SpreadsheetApp.openById(id),sheet=ss.getSheetByName(name);
+  if(!sheet)throw new Error("Sheet tidak ditemukan: "+name);
+  Logger.log("Koneksi berhasil!");Logger.log("Spreadsheet: "+ss.getName());Logger.log("Nama sheet: "+sheet.getName());Logger.log("Jumlah baris: "+sheet.getLastRow());Logger.log("Baris header: "+header);
 }
