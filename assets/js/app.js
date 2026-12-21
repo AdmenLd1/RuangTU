@@ -134,7 +134,7 @@ function requestEmployeeRows(code){
 function renderEmployeeRows(){
  const tbody=document.getElementById("employeeRows"),search=document.getElementById("employeeSearch");if(!tbody)return;
  const q=(search?.value||"").toLocaleLowerCase("id"),filtered=employeeRows.filter(r=>[r.nama,r.nip,r.jabatan,r.status,r.pangkat,r.golongan,r.unit].join(" ").toLocaleLowerCase("id").includes(q));
- tbody.innerHTML=filtered.map((r,i)=>'<tr><td>'+escapeEmployeeHtml(r.no||String(i+1))+'</td><td><strong>'+escapeEmployeeHtml(r.nama)+'</strong></td><td>'+escapeEmployeeHtml(r.nip||"—")+'</td><td>'+escapeEmployeeHtml(r.jabatan||"—")+'</td><td><span class="employee-status-pill">'+escapeEmployeeHtml(r.status||"—")+'</span></td><td>'+escapeEmployeeHtml([r.pangkat,r.golongan].filter(Boolean).join(" / ")||"—")+'</td></tr>').join("");
+ tbody.innerHTML=filtered.map((r,i)=>'<tr><td>'+escapeEmployeeHtml(r.no||String(i+1))+'</td><td><strong>'+escapeEmployeeHtml(r.nama)+'</strong></td><td>'+escapeEmployeeHtml(r.nip||"—")+'</td><td>'+escapeEmployeeHtml(r.jabatan||"—")+'</td><td>'+escapeEmployeeHtml(r.unit||"—")+'</td><td><span class="employee-status-pill">'+escapeEmployeeHtml(r.status||"—")+'</span></td><td>'+escapeEmployeeHtml([r.pangkat,r.golongan].filter(Boolean).join(" / ")||"—")+'</td></tr>').join("");
  const count=document.getElementById("employeeCount"),empty=document.getElementById("employeeTableEmpty");if(count)count.textContent=filtered.length+" dari "+employeeRows.length+" pegawai";if(empty)empty.hidden=filtered.length>0;
 }
 function escapeEmployeeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
