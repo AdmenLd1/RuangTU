@@ -712,3 +712,74 @@
 .job-map-footnote svg{width:14px;height:14px;flex:none;color:#08777e}
 @media(max-width:900px){.job-map-columns{grid-template-columns:minmax(0,1fr)}.job-map-columns:before{left:50%;right:auto;height:100%;top:-11px;border-top:0;border-left:1.5px solid #789da4}.job-map-column{z-index:1}.job-map-functional .job-map-table{min-width:580px}.job-map-tatausaha .job-map-table{min-width:0}}
 @media(max-width:560px){.job-map-intro{align-items:flex-start;flex-direction:column;padding:14px}.job-map-intro h2{font-size:17px}.job-map-document{padding:13px 8px}.job-map-root{min-width:190px}.job-map-column-title{align-items:flex-start;flex-direction:column}.job-map-functional .job-map-table{min-width:560px}.job-map-tatausaha .job-map-table{font-size:9px}.job-map-tatausaha .job-map-table th,.job-map-tatausaha .job-map-table td{padding:5px 4px}}
+
+
+/* Kepegawaian — final typography & contrast refinement */
+.employee-headerbar{gap:8px;padding:9px;background:#e4f0f1;border-color:#b8d0d4}
+.employee-headerbar .employee-tab{min-height:44px;padding:0 14px;font-size:13px;font-weight:700;color:#183d49}
+.employee-headerbar .employee-tab.active{background:#087f83;color:#fff}
+.employee-headerbar .employee-tab:not(.active):hover{background:#d2e9e8;color:#075f65}
+.employee-headerbar .employee-tab svg{width:18px;height:18px}
+.employee-breakdown-wrap,.employee-data-panel,.job-map-workspace{color:#142f3a}
+.employee-card-kicker,.employee-placeholder-kicker,.employee-placeholder-note,.employee-breakdown-card-head>div span,.employee-data-note,.employee-breakdown-heading p{color:#294b57}
+.employee-status-overview-title h2{font-size:28px}
+.employee-status-overview-title h2 span{font-size:17px;color:#234753}
+.employee-status-item>span{font-size:13px;color:#173b47}
+.employee-status-item>strong{font-size:22px}
+.employee-status-item>small{font-size:11px;color:#294b57}
+.employee-breakdown-heading h2{font-size:20px}
+.employee-breakdown-heading p{font-size:13px;line-height:1.6}
+.employee-breakdown-card-head{min-height:82px;padding:15px}
+.employee-breakdown-card-head h3{font-size:16px}
+.employee-breakdown-card-head>div span{font-size:12px}
+.employee-breakdown-count{font-size:21px}
+.employee-breakdown-row{font-size:13px;line-height:1.55;color:#1d3d49}
+.employee-breakdown-row strong{font-size:14px}
+.employee-data-panel{font-size:13px}
+.employee-access-copy p,.employee-auth-message,.employee-data-meta span,.employee-data-note{font-size:12px;line-height:1.65;color:#294b57}
+.employee-access-form input{font-size:13px}
+.employee-access-form button,.employee-refresh,.employee-signout{font-size:12px}
+.employee-search input{font-size:13px}
+.employee-data-toolbar{padding:11px}
+.employee-data-meta strong{font-size:12px}
+.employee-data-table{font-size:13px}
+.employee-data-table thead .employee-group-row th{font-size:12px}
+.employee-data-table thead .employee-column-row th{font-size:12px;line-height:1.45}
+.employee-data-table tbody td{font-size:13px;line-height:1.6;padding:13px 11px;color:#142f3a}
+.employee-data-table .employee-status-pill{font-size:12px}
+.job-map-intro h2{font-size:21px}
+.job-map-intro p{font-size:13px;color:#294b57;line-height:1.65}
+.job-map-source{font-size:11px}
+.job-map-root small{font-size:10px;color:#294b57}
+.job-map-root strong{font-size:15px}
+.job-map-root em{font-size:11px;color:#294b57}
+.job-map-column-title{padding:11px 12px}
+.job-map-column-title strong{font-size:12px}
+.job-map-column-title span{font-size:11px;color:#294b57}
+.job-map-table{font-size:12px;color:#173744}
+.job-map-table th,.job-map-table td{padding:7px 8px;line-height:1.45}
+.job-map-table th{font-size:11px;color:#173744}
+.job-map-table td.neutral{color:#173744}
+.job-map-analysis-title{font-size:12px}
+.analysis-table{font-size:11px}
+.analysis-table th,.analysis-table td{padding:7px 6px}
+.job-map-legend{font-size:11px;color:#294b57;line-height:1.55}
+.job-map-legend strong{font-size:11px;color:#173744}
+.job-map-footnote{font-size:12px;color:#294b57;line-height:1.6}
+.employee-placeholder h3{font-size:19px}
+.employee-placeholder p{font-size:13px;line-height:1.7;color:#294b57}
+.employee-placeholder-note{font-size:11px}
+@media(max-width:680px){
+ .employee-headerbar{gap:6px;padding:7px}
+ .employee-headerbar .employee-tab{min-height:42px;padding:0 11px;font-size:12px}
+ .employee-status-overview-title h2{font-size:25px}
+ .employee-status-item>span{font-size:12px}
+ .employee-breakdown-card-head h3{font-size:15px}
+ .employee-breakdown-row{font-size:13px}
+ .employee-data-table tbody td{font-size:13px}
+ .job-map-table{font-size:12px}
+ .job-map-table th,.job-map-table td{padding:7px 6px}
+ .job-map-functional .job-map-table{min-width:600px}
+ .job-map-tatausaha .job-map-table{font-size:11px}
+ .analysis-table{font-size:11px}
+}
