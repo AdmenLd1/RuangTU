@@ -224,9 +224,9 @@ function suratkuSubmitPost(payload){
   const frame=document.createElement("iframe"),name="suratkuPost"+Date.now();frame.name=name;frame.hidden=true;
   const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
   const input=document.createElement("input");input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
-  let done=false;const cleanup=()=>{form.remove();frame.remove()};
-  frame.addEventListener("load",()=>{if(done)return;done=true;setTimeout(async()=>{cleanup();try{suratkuDataCache=null;await loadSuratkuData();renderSuratkuRows();closeSuratkuEntry();const fb=document.getElementById("suratkuSaveFeedback");if(fb)fb.textContent="Perubahan tersimpan di Google Spreadsheet.";resolve()}catch(e){reject(e)}},900)});
-  document.body.appendChild(frame);document.body.appendChild(form);form.submit();
+  let submitted=false,done=false;const cleanup=()=>{form.remove();frame.remove()};
+  frame.addEventListener("load",()=>{if(!submitted){submitted=true;form.submit();return}if(done)return;done=true;setTimeout(async()=>{cleanup();try{suratkuDataCache=null;await loadSuratkuData();renderSuratkuRows();closeSuratkuEntry();const fb=document.getElementById("suratkuSaveFeedback");if(fb)fb.textContent="Data diperbarui dari Google Spreadsheet.";resolve()}catch(e){reject(e)}},900)});
+  document.body.appendChild(frame);document.body.appendChild(form);
   setTimeout(()=>{if(!done){cleanup();reject(new Error("Tidak ada respons dari backend. Periksa URL GAS dan izin deployment."))}},25000);
  });
 }
