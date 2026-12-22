@@ -146,9 +146,10 @@ const persuratanSections=[
  {id:"konvensional",title:"KONVENSIONAL",icon:"file-text"}
 ];
 let currentPersuratanSection="suratku";
+let currentSuratkuQuarter="tb3";
 function renderPersuratan(){
  const main=document.getElementById("mainContent");
- const quarter=currentPersuratanSection==="suratku"?"tb3":currentPersuratanSection;
+ const quarter=currentSuratkuQuarter;
  const quarterData={
   tb3:{title:"TRIWULAN III",period:"Juli – September 2026",count:214,sheet:"SURATKU TB III"},
   tb4:{title:"TRIWULAN IV",period:"Oktober – Desember 2026",count:154,sheet:"SURATKU TB IV"}
@@ -169,7 +170,7 @@ function renderPersuratan(){
  }
  main.innerHTML='<section class="page-heading correspondence-page-heading"><div><span class="eyebrow">ADMINISTRASI PERSURATAN</span><h1>Kendali Digital Surat Masuk dan Disposisi</h1><p>Pengelolaan surat masuk dan proses disposisi melalui kanal persuratan.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+body;
  main.querySelectorAll("[data-correspondence]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.correspondence;renderPersuratan()}));
- main.querySelectorAll("[data-quarter]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.quarter;renderPersuratan()}));
+ main.querySelectorAll("[data-quarter]").forEach(b=>b.addEventListener("click",()=>{currentSuratkuQuarter=b.dataset.quarter;renderPersuratan()}));
  icons();dates();
 }
 
