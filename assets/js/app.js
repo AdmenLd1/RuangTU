@@ -152,8 +152,8 @@ async function loadSuratkuData(){
  if(suratkuDataCache)return suratkuDataCache;
  if(suratkuLoading)return null;
  suratkuLoading=true;suratkuLoadError="";
- try{const response=await fetch("assets/data/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");suratkuDataCache=data;return data}
- catch(error){suratkuLoadError="Data belum dapat dimuat. Pastikan file assets/data/suratku-data.json sudah tersedia di repositori.";return null}
+ try{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");suratkuDataCache=data;return data}
+ catch(error){suratkuLoadError="Data surat belum dapat dimuat. Periksa file data SURATKU di repositori.";return null}
  finally{suratkuLoading=false}
 }
 function renderSuratkuRows(){
