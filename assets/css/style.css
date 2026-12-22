@@ -806,3 +806,57 @@
  .correspondence-tab svg{width:16px;height:16px}
  .correspondence-workspace{padding:15px}
 }
+
+
+/* SURATKU — kendali surat masuk */
+.suratku-workspace{display:flex;flex-direction:column;gap:16px;padding:19px;background:#fff;border:1px solid #cbd8dc;border-radius:14px;color:#173744}
+.suratku-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.suratku-eyebrow{color:#08777c;font-size:11px;font-weight:850;letter-spacing:.8px}
+.suratku-toolbar h2{margin:4px 0;color:#123b4a;font-size:21px;font-weight:850}
+.suratku-toolbar p,.suratku-data-head p{margin:0;color:#294b57;font-size:13px;line-height:1.55}
+.suratku-source-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #b9d8d4;border-radius:9px;background:#edf7f4;color:#075f65;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.suratku-source-link svg{width:16px;height:16px}
+.suratku-quarter-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.suratku-quarter{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:13px 15px;text-align:left;border:1px solid #cbdde0;border-radius:10px;background:#f7fafb;color:#173744;cursor:pointer}
+.suratku-quarter span{font-size:11px;font-weight:850;letter-spacing:.55px}
+.suratku-quarter strong{grid-column:2;grid-row:1/3;font-size:25px;font-weight:850;color:#176c72}
+.suratku-quarter small{font-size:12px;color:#294b57}
+.suratku-quarter.active{background:#e6f4f1;border:1.5px solid #178b85;box-shadow:0 3px 10px rgba(12,111,109,.08)}
+.suratku-data-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.suratku-data-head h3{margin:0 0 4px;color:#123b4a;font-size:17px;font-weight:850}
+.suratku-total{padding:7px 10px;border-radius:8px;background:#eaf4f2;color:#145c5d;font-size:11px;font-weight:700;white-space:nowrap}
+.suratku-total strong{font-size:15px}
+.suratku-filterbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.suratku-search{display:flex;align-items:center;gap:9px;width:min(520px,100%);padding:0 12px;border:1px solid #c4d5d9;border-radius:9px;background:#fff}
+.suratku-search svg{width:17px;height:17px;flex:none;color:#315d68}
+.suratku-search input{width:100%;height:42px;border:0;outline:0;background:transparent;color:#173744;font:500 13px var(--font-primary)}
+.suratku-search input::placeholder{color:#496773;opacity:1}
+.suratku-filter-note{color:#294b57;font-size:11px;font-weight:700}
+.suratku-table-wrap{width:100%;overflow:auto;border:1px solid #cbd8dc;border-radius:9px}
+.suratku-table{width:100%;min-width:1180px;border-collapse:collapse;color:#173744;font-size:12px}
+.suratku-table th{padding:12px 10px;background:#eaf2f5;border:1px solid #cbd8dc;color:#173f4c;text-align:left;font-size:11px;font-weight:850;white-space:nowrap}
+.suratku-table td{padding:11px 10px;border:1px solid #d8e2e5;color:#173744;font-size:12px;line-height:1.55;vertical-align:top}
+.suratku-table th:first-child,.suratku-table td:first-child{text-align:center;width:48px}
+.suratku-table th:nth-child(2){min-width:140px}
+.suratku-table th:nth-child(3),.suratku-table th:nth-child(6){min-width:120px}
+.suratku-table th:nth-child(4){min-width:190px}
+.suratku-table th:nth-child(5){min-width:280px}
+.suratku-table th:nth-child(7){min-width:220px}
+.suratku-table th:nth-child(8){min-width:180px}
+.suratku-connect-state{display:flex;flex-direction:column;align-items:center;gap:7px;padding:34px 18px;color:#294b57;text-align:center}
+.suratku-connect-state svg{width:28px;height:28px;color:#08777c}
+.suratku-connect-state strong{color:#173f4c;font-size:14px}
+.suratku-connect-state span{max-width:520px;font-size:12px;line-height:1.6}
+.suratku-footnote{display:flex;align-items:flex-start;gap:8px;color:#294b57;font-size:11px;line-height:1.6}
+.suratku-footnote svg{width:15px;height:15px;flex:none;color:#08777c}
+@media(max-width:680px){
+ .suratku-workspace{padding:13px;gap:13px}
+ .suratku-toolbar{align-items:flex-start;flex-direction:column}
+ .suratku-toolbar h2{font-size:19px}
+ .suratku-quarter{padding:11px}
+ .suratku-quarter strong{font-size:22px}
+ .suratku-data-head{align-items:flex-start;flex-direction:column}
+ .suratku-filterbar{align-items:stretch;flex-direction:column}
+ .suratku-filter-note{font-size:11px}
+ .suratku-table{min-width:1180px}
+}
