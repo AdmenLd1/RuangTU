@@ -165,31 +165,28 @@ function renderKepegawaian(){
  }else{
   if(section.id==="peta-jabatan"){
    const functional=[
-    {name:"Tenaga Sanitasi Lingkungan",rows:[["Mahir",7,0,1,-1],["Penyelia",8,1,0,1],["Ahli Pertama",8,0,0,0]]},
-    {name:"Dokter",rows:[["Ahli Pertama",9,1,1,0],["Ahli Muda",10,2,2,0],["Ahli Madya",12,0,0,0]]},
-    {name:"Dokter Gigi",rows:[["Ahli Pertama",9,0,1,-1],["Ahli Muda",10,1,1,0]]},
-    {name:"Perawat",rows:[["Terampil",6,5,5,0],["Mahir",7,1,2,-1],["Penyelia",8,1,1,0]]},
-    {name:"Bidan",rows:[["Terampil",6,3,4,-1],["Mahir",7,2,2,0],["Penyelia",8,1,1,0],["Ahli Madya",11,1,1,0]]},
-    {name:"Apoteker",rows:[["Ahli Pertama",8,1,1,0]]},
-    {name:"Asisten Apoteker",rows:[["Mahir",7,1,1,0],["Penyelia",8,0,0,0]]},
-    {name:"Epidemiolog Kesehatan",rows:[["Ahli Pertama",8,1,1,0]]},
-    {name:"Promosi Kesehatan dan Ilmu Perilaku",rows:[["Mahir",7,0,1,-1],["Ahli Pertama",8,1,0,1]]},
-    {name:"Nutrisionis",rows:[["Terampil",6,0,1,-1],["Penyelia",8,1,0,1],["Ahli Pertama",8,1,0,1]]},
-    {name:"Perekam Medis",rows:[["Terampil",6,1,1,0],["Mahir",7,0,0,0]]},
-    {name:"Terapis Gigi dan Mulut",rows:[["Terampil",6,0,0,0],["Mahir",7,0,1,-1],["Penyelia",8,2,0,2]]},
-    {name:"Pranata Laboratorium Kesehatan",rows:[["Terampil",6,0,0,0],["Mahir",7,0,1,-1],["Penyelia",8,1,0,1]]}
+    ["Tenaga Sanitasi Lingkungan","Mahir",7,0,1,-1],["Tenaga Sanitasi Lingkungan","Penyelia",8,1,0,1],["Tenaga Sanitasi Lingkungan","Ahli Pertama",8,0,0,0],
+    ["Dokter","Ahli Pertama",9,1,1,0],["Dokter","Ahli Muda",10,2,2,0],["Dokter","Ahli Madya",12,0,0,0],
+    ["Dokter Gigi","Ahli Pertama",9,0,1,-1],["Dokter Gigi","Ahli Muda",10,1,1,0],
+    ["Perawat","Terampil",6,5,5,0],["Perawat","Mahir",7,1,2,-1],["Perawat","Penyelia",8,1,1,0],
+    ["Bidan","Terampil",6,3,4,-1],["Bidan","Mahir",7,2,2,0],["Bidan","Penyelia",8,1,1,0],["Bidan","Ahli Madya",11,1,1,0],
+    ["Apoteker","Ahli Pertama",8,1,1,0],["Asisten Apoteker","Mahir",7,1,1,0],["Asisten Apoteker","Penyelia",8,0,0,0],
+    ["Epidemiolog Kesehatan","Ahli Pertama",8,1,1,0],
+    ["Promosi Kesehatan dan Ilmu Perilaku","Mahir",7,0,1,-1],["Promosi Kesehatan dan Ilmu Perilaku","Ahli Pertama",8,1,0,1],
+    ["Nutrisionis","Terampil",6,0,1,-1],["Nutrisionis","Penyelia",8,1,0,1],["Nutrisionis","Ahli Pertama",8,1,0,1],
+    ["Perekam Medis","Terampil",6,1,1,0],["Perekam Medis","Mahir",7,0,0,0],
+    ["Terapis Gigi dan Mulut","Terampil",6,0,0,0],["Terapis Gigi dan Mulut","Mahir",7,0,1,-1],["Terapis Gigi dan Mulut","Penyelia",8,2,0,2],
+    ["Pranata Laboratorium Kesehatan","Terampil",6,0,0,0],["Pranata Laboratorium Kesehatan","Mahir",7,0,1,-1],["Pranata Laboratorium Kesehatan","Penyelia",8,1,0,1]
    ];
    const support=[["Pengelola Layanan Kesehatan",6,0,1,-1],["Pengolah Data dan Informasi",6,1,1,0],["Pengadministrasi Perkantoran",5,6,4,2],["Operator Layanan Operasional",3,1,1,0]];
-   const variance=v=>v>0?"+"+v:String(v);
-   const functionalCards=functional.map(group=>'<details class="job-position-card"><summary><span>'+group.name+'</span><i data-lucide="chevron-down"></i></summary><div class="job-position-rows">'+group.rows.map(r=>'<div class="job-position-row"><span>'+r[0]+'</span><span>Kelas '+r[1]+'</span><strong>B '+r[2]+'</strong><strong>K '+r[3]+'</strong><b class="'+(r[4]<0?"negative":r[4]>0?"positive":"neutral")+'">'+variance(r[4])+'</b></div>').join("")+'</div></details>').join("");
-   const supportCards=support.map(r=>'<div class="job-support-row"><div><strong>'+r[0]+'</strong><small>Kelas Jabatan '+r[1]+'</small></div><span>B '+r[2]+'</span><span>K '+r[3]+'</span><b class="'+(r[4]<0?"negative":r[4]>0?"positive":"neutral")+'">'+variance(r[4])+'</b></div>').join("");
-   content='<section class="job-map-workspace">'+
-    '<div class="job-map-intro"><div><span class="employee-placeholder-kicker">DASAR PENETAPAN</span><h2>Peta Jabatan Puskesmas Lendah I</h2><p>Struktur jabatan berdasarkan SK Bupati Kulon Progo Nomor 144-A Tahun 2026, halaman 11.</p></div><span class="job-map-source"><i data-lucide="file-check-2"></i> DOKUMEN RESMI</span></div>'+
-    '<div class="job-tree"><div class="job-tree-root"><span class="job-tree-icon"><i data-lucide="landmark"></i></span><div><small>PIMPINAN UNIT</small><strong>KEPALA PUSKESMAS</strong><em>Jabatan Fungsional</em></div></div>'+
-    '<div class="job-tree-branches"><section class="job-tree-branch functional-branch"><div class="job-branch-heading"><span class="job-branch-icon"><i data-lucide="stethoscope"></i></span><div><small>KELOMPOK JABATAN</small><h3>Jabatan Fungsional</h3></div><span class="job-branch-count">B 29 · K 30 · −1</span></div><p class="job-branch-desc">Rincian nomenklatur dan jenjang jabatan fungsional sebagaimana tercantum dalam peta jabatan.</p><div class="job-position-list">'+functionalCards+'</div></section>'+
-    '<section class="job-tree-branch tatausaha-branch"><div class="job-branch-heading"><span class="job-branch-icon"><i data-lucide="clipboard-list"></i></span><div><small>JABATAN PENGAWAS</small><h3>Kepala Subbagian Tata Usaha</h3></div><span class="job-branch-count">B 1 · K 1 · 0</span></div><div class="job-support-list">'+supportCards+'</div><div class="job-branch-summary"><strong>Jabatan Pelaksana</strong><span>B 8 · K 7 · +1</span></div></section></div></div>'+
-    '<div class="job-analysis-panel"><div class="job-analysis-heading"><div><small>REKAPITULASI</small><h3>Hasil Analisis Jabatan</h3></div><span>SK Bupati · 2026</span></div><div class="job-analysis-grid">'+
-    '<div><span>Jabatan Pimpinan Tinggi</span><b>B 0 · K 0 · 0</b></div><div><span>Jabatan Administrator</span><b>B 0 · K 0 · 0</b></div><div><span>Jabatan Pengawas</span><b>B 1 · K 1 · 0</b></div><div><span>Jabatan Pelaksana</span><b>B 8 · K 7 · +1</b></div><div><span>Jabatan Fungsional</span><b>B 29 · K 30 · −1</b></div><div class="total"><span>Jumlah</span><b>B 38 · K 38 · 0</b></div></div><p class="job-analysis-note">B: Bezetting/ketersediaan pegawai · K: Kebutuhan/hasil ABK · +/-: Lebih atau kurang.</p></div></section>';
+   const fmt=v=>v>0?"+"+v:String(v),cls=v=>v<0?"negative":v>0?"positive":"neutral";
+   const functionalRows=functional.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td class="'+cls(r[5])+'">'+fmt(r[5])+'</td></tr>').join("");
+   const supportRows=support.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="'+cls(r[4])+'">'+fmt(r[4])+'</td></tr>').join("");
+   content='<section class="job-map-workspace"><div class="job-map-intro"><div><span class="employee-placeholder-kicker">DASAR PENETAPAN</span><h2>Peta Jabatan Puskesmas Lendah I</h2><p>Disajikan mengikuti bagan pada SK Bupati Kulon Progo Nomor 144-A Tahun 2026, halaman 11.</p></div><span class="job-map-source"><i data-lucide="file-check-2"></i> DOKUMEN RESMI</span></div>'+
+   '<div class="job-map-document"><div class="job-map-top"><div class="job-map-root"><small>PIMPINAN UNIT</small><strong>KEPALA PUSKESMAS</strong><em>JF</em></div><span class="job-map-stem"></span></div>'+
+   '<div class="job-map-columns"><section class="job-map-column job-map-functional"><div class="job-map-column-title"><strong>JABATAN FUNGSIONAL</strong><span>B 29 · K 30 · -1</span></div><div class="job-map-table-wrap"><table class="job-map-table"><thead><tr><th>Jabatan</th><th>Jenjang</th><th>Kls</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody>'+functionalRows+'</tbody></table></div></section>'+
+   '<section class="job-map-column job-map-tatausaha"><div class="job-map-column-title"><strong>KEPALA SUBBAGIAN TATA USAHA</strong><span>Kls 8 · B 1 · K 1 · 0</span></div><div class="job-map-table-wrap"><table class="job-map-table support-table"><thead><tr><th>Jabatan</th><th>Kls</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody>'+supportRows+'</tbody></table></div>'+
+   '<div class="job-map-analysis"><div class="job-map-analysis-title">HASIL ANALISIS JABATAN</div><table class="job-map-table analysis-table"><thead><tr><th>No</th><th>Jabatan</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody><tr><td>1</td><td>Jabatan Pimpinan Tinggi</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>Jabatan Administrator</td><td>0</td><td>0</td><td>0</td></tr><tr><td>3</td><td>Jabatan Pengawas</td><td>1</td><td>1</td><td>0</td></tr><tr><td>4</td><td>Jabatan Pelaksana</td><td>8</td><td>7</td><td>+1</td></tr><tr><td>5</td><td>Jabatan Fungsional</td><td>29</td><td>30</td><td>-1</td></tr><tr class="analysis-total"><td colspan="2">Jumlah</td><td>38</td><td>38</td><td>0</td></tr></tbody></table><div class="job-map-legend"><strong>Keterangan</strong><span>Kls: Kelas Jabatan</span><span>B: Bezetting / Ketersediaan Pegawai</span><span>K: Kebutuhan / Hasil ABK</span><span>+/-: Lebih atau Kurang</span></div></div></section></div></div><p class="job-map-footnote"><i data-lucide="info"></i> Seluruh nomenklatur, jenjang, kelas, bezetting, kebutuhan, dan selisih mengikuti dokumen SK.</p></section>';
   }else{
    const descriptions={"cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."};
    content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>'+descriptions[section.id]+'</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
