@@ -212,7 +212,7 @@ function openSuratkuEntry(rowNumber){
  document.getElementById("suratkuEntryDisposition").value=item?.disposisi||"";
  document.getElementById("suratkuEntryNotes").value=item?.keterangan||"";
  document.getElementById("suratkuEntryVia").value=item?.via||"Suratku";
- document.getElementById("suratkuEntryStatus").value=item?.status||"Belum diproses";
+ document.getElementById("suratkuEntryStatus").value=item?.status||"Sudah didisposisikan";
  document.getElementById("suratkuEntryCode").value="";
  document.getElementById("suratkuEntryDelete").hidden=!item;
  form.scrollIntoView({behavior:"smooth",block:"start"});
@@ -220,34 +220,31 @@ function openSuratkuEntry(rowNumber){
 function closeSuratkuEntry(){const f=document.getElementById("suratkuEntryForm");if(f)f.hidden=true;suratkuEditingRow=null}
 function suratkuSubmitPost(payload){
  return new Promise((resolve,reject)=>{
-  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
+  const endpoint=(window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"").trim();
   if(!endpoint){reject(new Error("URL backend belum dikonfigurasi."));return}
-  const frame=document.createElement("iframe"),name="suratkuPost"+Date.now()+Math.random().toString(36).slice(2);
-  frame.name=name;frame.hidden=true;
+  const requestId="st"+Date.now()+Math.random().toString(36).slice(2);
+  payload.requestId=requestId;
+  const frame=document.createElement("iframe"),name="suratkuPost"+requestId;
+  frame.name=name;frame.hidden=true;frame.setAttribute("aria-hidden","true");
   const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
   const input=document.createElement("input");input.type="hidden";input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
-  let submitted=false,done=false,timer;
+  let done=false,timer;
   const cleanup=()=>{clearTimeout(timer);window.removeEventListener("message",onMessage);form.remove();frame.remove()};
   const finish=(error)=>{if(done)return;done=true;cleanup();if(error)reject(new Error(error));else resolve()};
   const onMessage=async(event)=>{
-   if(event.source!==frame.contentWindow||event.data?.type!=="RUANGTU_SURATKU_RESULT")return;
-   if(!event.data.ok){finish(event.data.message||"Backend menolak perubahan.");return}
+   const data=event.data;
+   if(!data||data.type!=="RUANGTU_SURATKU_RESULT"||data.requestId!==requestId)return;
+   if(!data.ok){finish(data.message||"Backend menolak perubahan.");return}
    try{
     suratkuDataCache=null;const fresh=await loadSuratkuData();
-    if(!fresh)throw new Error(suratkuLoadError||"Data tersimpan, tetapi gagal dimuat ulang.");
-    renderSuratkuRows();closeSuratkuEntry();
-    const fb=document.getElementById("suratkuSaveFeedback");if(fb)fb.textContent=event.data.message||"Data berhasil disimpan.";
-    finish();
+    if(!fresh)throw new Error("Perubahan diterima backend, tetapi data gagal dimuat ulang: "+suratkuLoadError);
+    renderSuratkuRows();closeSuratkuEntry();finish();
    }catch(err){finish(err.message)}
   };
   window.addEventListener("message",onMessage);
-  frame.addEventListener("load",()=>{
-   if(submitted||done)return;
-   submitted=true;
-   try{form.submit()}catch(err){finish(err.message||"Formulir gagal dikirim.")}
-  });
   document.body.appendChild(frame);document.body.appendChild(form);
-  timer=setTimeout(()=>finish("Backend tidak mengirim konfirmasi. Periksa apakah versi GAS terbaru sudah di-deploy dan izin aksesnya benar."),30000);
+  timer=setTimeout(()=>finish("Tidak menerima konfirmasi dari GAS. Pastikan Code.gs terbaru sudah disimpan dan deployment diperbarui."),30000);
+  try{form.submit()}catch(err){finish(err.message||"Formulir gagal dikirim.")}
  });
 }
 async function submitSuratkuEntry(event){
@@ -264,8 +261,10 @@ async function submitSuratkuEntry(event){
   via:document.getElementById("suratkuEntryVia").value.trim(),
   status:document.getElementById("suratkuEntryStatus").value
  };
- try{await suratkuSubmitPost({action:suratkuEditingRow?"update":"add",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code,record})}
- catch(error){alert(error.message)}
+ suratkuLoading(true,suratkuEditingRow?"Memperbarui surat":"Menyimpan surat","Mengirim perubahan ke Google Spreadsheet…");
+ try{await suratkuSubmitPost({action:suratkuEditingRow?"update":"add",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code,record});suratkuNotify(suratkuEditingRow?"Data surat berhasil diperbarui.":"Surat berhasil ditambahkan.","success")}
+ catch(error){suratkuNotify(error.message,"error")}
+ finally{suratkuLoading(false)}
 }
 async function deleteSuratkuEntry(){
  if(!suratkuEditingRow||!confirm("Hapus surat ini dari spreadsheet?"))return;
@@ -383,3 +382,24 @@ document.addEventListener("click",e=>{const link=e.target.closest("[data-page-li
 window.addEventListener("popstate",()=>{const parts=location.hash.slice(1).split("/"),page=parts[0]||"dashboard";if(page==="dashboard")location.reload();else navigate(page,parts[1]||null)});
 dates();const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
 })();
+// Central loading and alert UI for SURATKU
+function suratkuEnsureFeedbackUI(){
+ if(!document.getElementById("suratkuFeedbackLayer")){
+  const layer=document.createElement("div");layer.id="suratkuFeedbackLayer";layer.innerHTML='<div class="suratku-feedback-card" role="status" aria-live="polite"><div class="suratku-loader-orbit"><span></span><span></span><span></span></div><strong id="suratkuFeedbackTitle">Memproses data</strong><p id="suratkuFeedbackText">Mohon tunggu sebentar…</p><div class="suratku-progress-track"><i></i></div></div>';document.body.appendChild(layer);
+ }
+ if(!document.getElementById("suratkuAlertStack")){
+  const stack=document.createElement("div");stack.id="suratkuAlertStack";stack.setAttribute("aria-live","assertive");document.body.appendChild(stack);
+ }
+}
+function suratkuLoading(show,title,text){
+ suratkuEnsureFeedbackUI();const layer=document.getElementById("suratkuFeedbackLayer");
+ document.getElementById("suratkuFeedbackTitle").textContent=title||"Memproses data";
+ document.getElementById("suratkuFeedbackText").textContent=text||"Mohon tunggu sebentar…";
+ layer.classList.toggle("show",!!show);
+}
+function suratkuNotify(message,type){
+ suratkuEnsureFeedbackUI();const stack=document.getElementById("suratkuAlertStack"),item=document.createElement("div");
+ item.className="suratku-alert "+(type||"success");item.innerHTML='<span class="suratku-alert-icon">'+(type==="error"?"!":"✓")+'</span><div><strong>'+(type==="error"?"Belum berhasil":"Berhasil")+'</strong><p></p></div><button type="button" aria-label="Tutup">×</button>';
+ item.querySelector("p").textContent=message||"Proses selesai.";item.querySelector("button").addEventListener("click",()=>item.remove());stack.appendChild(item);
+ setTimeout(()=>{item.classList.add("hide");setTimeout(()=>item.remove(),250)},5000);
+}
