@@ -6,11 +6,15 @@
  */
 function doGet(e) {
   var p=(e&&e.parameter)||{}, action=p.action||"health", callback=p.callback||"";
-  if(callback&&!/^[A-Za-z_$][0-9A-Za-z_$]*(\.[0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
+  if(callback&&!/^[A-Za-z_$][0-9A-Za-z_$]*(\.[A-Za-z_$][0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
   if(action==="health") return output_({success:true,app:"RUANG TU",service:"Google Apps Script",status:"ready",timestamp:new Date().toISOString()},callback);
   if(action==="employees"){
     try { verifyAccessCode_(p.access_code); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
+  }
+  if(action==="list"||action==="suratku_list"){
+    try { return suratkuOutput_({ok:true,...suratkuReadAll_()},callback); }
+    catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data SURATKU gagal dibaca."},callback); }
   }
   return output_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi tidak ditemukan."},callback);
 }
@@ -78,4 +82,97 @@ function testDatabaseConnection(){
   if(!id)throw new Error("SPREADSHEET_ID belum diisi.");
   var ss=SpreadsheetApp.openById(id),sh=ss.getSheetByName(name);if(!sh)throw new Error("Sheet tidak ditemukan: "+name);
   Logger.log("Koneksi berhasil!");Logger.log("Spreadsheet: "+ss.getName());Logger.log("Nama sheet: "+sh.getName());Logger.log("Jumlah baris: "+sh.getLastRow());Logger.log("Baris header: "+header);
+}
+
+/* ========================= SURATKU API =========================
+ * Script Properties tambahan: SURATKU_SPREADSHEET_ID, SURATKU_ACCESS_CODE
+ * Data status memakai kolom L; kolom M dan seterusnya tidak disentuh.
+ */
+function doPost(e) {
+  try {
+    var p=(e&&e.parameter)||{}, payload=JSON.parse(p.payload||"{}");
+    var expected=PropertiesService.getScriptProperties().getProperty("SURATKU_ACCESS_CODE");
+    if(!expected) throw new Error("Script Property SURATKU_ACCESS_CODE belum diatur.");
+    if(String(payload.accessCode||"")!==expected) throw new Error("Kode akses pengelola SURATKU salah.");
+    var sheetName=({tb3:"SURATKU TB III",tb4:"SURATKU TB IV"})[String(payload.quarter||"")];
+    if(!sheetName) throw new Error("Triwulan tidak valid.");
+    var sh=suratkuSpreadsheet_().getSheetByName(sheetName);
+    if(!sh) throw new Error("Sheet '"+sheetName+"' tidak ditemukan.");
+    suratkuEnsureStatusColumn_(sh);
+    if(payload.action==="add"){
+      var r=suratkuValidateRecord_(payload.record), row=suratkuLastDataRow_(sh)+1;
+      sh.getRange(row,1,1,12).setValues([[suratkuNextNumber_(sh),r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan),r.disposisi,"","",r.keterangan,r.via,r.status]]);
+      return HtmlService.createHtmlOutput("Surat berhasil ditambahkan.");
+    }
+    if(payload.action==="update"){
+      var row=Number(payload.rowNumber);
+      if(!Number.isInteger(row)||row<7||row>suratkuLastDataRow_(sh)||!sh.getRange(row,2).getValue())throw new Error("Baris data tidak valid.");
+      var r=suratkuValidateRecord_(payload.record);
+      sh.getRange(row,2,1,5).setValues([[r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan)]]);
+      sh.getRange(row,7).setValue(r.disposisi);
+      sh.getRange(row,10,1,3).setValues([[r.keterangan,r.via,r.status]]);
+      return HtmlService.createHtmlOutput("Surat berhasil diperbarui.");
+    }
+    if(payload.action==="delete"){
+      var row=Number(payload.rowNumber);
+      if(!Number.isInteger(row)||row<7||row>suratkuLastDataRow_(sh)||!sh.getRange(row,2).getValue())throw new Error("Baris data tidak valid.");
+      sh.getRange(row,1,1,12).clearContent();
+      return HtmlService.createHtmlOutput("Surat berhasil dihapus.");
+    }
+    throw new Error("Aksi SURATKU tidak dikenal.");
+  } catch(err) {
+    return HtmlService.createHtmlOutput("ERROR: "+suratkuEscape_(err.message||String(err)));
+  }
+}
+function suratkuSpreadsheet_(){
+  var id=PropertiesService.getScriptProperties().getProperty("SURATKU_SPREADSHEET_ID");
+  if(!id)throw new Error("Script Property SURATKU_SPREADSHEET_ID belum diatur.");
+  return SpreadsheetApp.openById(id);
+}
+function suratkuReadAll_(){
+  var ss=suratkuSpreadsheet_(),out={tb3:[],tb4:[]};
+  [{key:"tb3",name:"SURATKU TB III"},{key:"tb4",name:"SURATKU TB IV"}].forEach(function(item){
+    var sh=ss.getSheetByName(item.name);if(!sh)throw new Error("Sheet '"+item.name+"' tidak ditemukan.");
+    suratkuEnsureStatusColumn_(sh);var last=suratkuLastDataRow_(sh);if(last<7)return;
+    sh.getRange(7,1,last-6,12).getValues().forEach(function(r,i){
+      if(!r[1])return;
+      out[item.key].push({rowNumber:7+i,no:r[0]||out[item.key].length+1,nomorSurat:String(r[1]||""),tglMasuk:suratkuFormatDate_(r[2]),asal:String(r[3]||""),perihal:String(r[4]||""),tglPelaksanaan:suratkuFormatDate_(r[5]),disposisi:String(r[6]||""),keterangan:String(r[9]||""),via:String(r[10]||""),status:String(r[11]||"Belum diproses")});
+    });
+  });return out;
+}
+function suratkuLastDataRow_(sh){
+  var last=sh.getLastRow();if(last<7)return 6;
+  var values=sh.getRange(7,2,last-6,1).getValues();
+  for(var i=values.length-1;i>=0;i--)if(values[i][0])return 7+i;
+  return 6;
+}
+function suratkuEnsureStatusColumn_(sh){
+  if(String(sh.getRange(6,12).getValue()||"").trim()!=="STATUS TINDAK LANJUT")sh.getRange(6,12).setValue("STATUS TINDAK LANJUT");
+  var last=suratkuLastDataRow_(sh);if(last<7)return;
+  var n=last-6,nums=sh.getRange(7,2,n,1).getValues(),range=sh.getRange(7,12,n,1),vals=range.getValues(),changed=false;
+  vals.forEach(function(row,i){if(nums[i][0]&&!row[0]){row[0]="Belum diproses";changed=true;}});
+  if(changed)range.setValues(vals);
+}
+function suratkuNextNumber_(sh){
+  var last=suratkuLastDataRow_(sh);if(last<7)return 1;
+  return sh.getRange(7,1,last-6,1).getValues().reduce(function(max,row){return Math.max(max,Number(row[0])||0);},0)+1;
+}
+function suratkuValidateRecord_(r){
+  if(!r||!r.nomorSurat||!r.tglMasuk||!r.asal||!r.perihal)throw new Error("Nomor surat, tanggal masuk, asal surat, dan perihal wajib diisi.");
+  var statuses=["Belum diproses","Menunggu tindak lanjut","Sudah didisposisikan","Selesai"];
+  if(statuses.indexOf(r.status)<0)throw new Error("Status tindak lanjut tidak valid.");
+  return {nomorSurat:String(r.nomorSurat).trim(),tglMasuk:String(r.tglMasuk),asal:String(r.asal).trim(),perihal:String(r.perihal).trim(),tglPelaksanaan:String(r.tglPelaksanaan||""),disposisi:String(r.disposisi||""),keterangan:String(r.keterangan||""),via:String(r.via||"Suratku"),status:String(r.status)};
+}
+function suratkuParseDate_(v){if(!v)return "";var m=String(v).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)throw new Error("Format tanggal harus dd/mm/yyyy.");return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));}
+function suratkuFormatDate_(v){if(!v)return "";var d=v instanceof Date?v:new Date(v);return isNaN(d.getTime())?String(v):Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy");}
+function suratkuOutput_(payload,callback){
+  var json=JSON.stringify(payload).replace(/</g,"\\u003c");
+  if(callback)return ContentService.createTextOutput(callback+"("+json+");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+function suratkuEscape_(v){return String(v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function testSuratkuConnection(){
+  var ss=suratkuSpreadsheet_();
+  ["SURATKU TB III","SURATKU TB IV"].forEach(function(name){var sh=ss.getSheetByName(name);if(!sh)throw new Error("Sheet tidak ditemukan: "+name);Logger.log(name+": "+sh.getLastRow()+" baris");});
+  Logger.log("Koneksi SURATKU berhasil: "+ss.getName());
 }
