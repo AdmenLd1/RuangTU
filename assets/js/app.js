@@ -149,7 +149,7 @@ let currentPersuratanSection="suratku";
 let currentSuratkuQuarter="tb3";
 let suratkuDataCache=null,suratkuLoading=false,suratkuLoadError="";
 async function suratkuJsonp(params){
- const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+ const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
  if(!endpoint)throw new Error("Backend SURATKU belum dikonfigurasi.");
  return new Promise((resolve,reject)=>{
   const callback="ruangtuSuratkuCb"+Date.now()+Math.random().toString(36).slice(2);
@@ -167,7 +167,7 @@ async function loadSuratkuData(){
  if(suratkuLoading)return null;
  suratkuLoading=true;suratkuLoadError="";
  try{
-  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
   let data;
   if(endpoint){data=await suratkuJsonp({action:"list"});suratkuLiveMode=true}
   else{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);data=await response.json();suratkuLiveMode=false}
@@ -220,7 +220,7 @@ function openSuratkuEntry(rowNumber){
 function closeSuratkuEntry(){const f=document.getElementById("suratkuEntryForm");if(f)f.hidden=true;suratkuEditingRow=null}
 function suratkuSubmitPost(payload){
  return new Promise((resolve,reject)=>{
-  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
   const frame=document.createElement("iframe"),name="suratkuPost"+Date.now();frame.name=name;frame.hidden=true;
   const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
   const input=document.createElement("input");input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
