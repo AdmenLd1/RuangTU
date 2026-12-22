@@ -163,11 +163,37 @@ function renderKepegawaian(){
  }else if(section.id==="data-pegawai"){
   content=employeePanel();
  }else{
-  const descriptions={
-   "peta-jabatan":"Diagram peta jabatan akan disusun setelah struktur jabatan dan data pegawai tersedia.",
-   "cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."
-  };
-  content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>'+descriptions[section.id]+'</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
+  if(section.id==="peta-jabatan"){
+   const functional=[
+    {name:"Tenaga Sanitasi Lingkungan",rows:[["Mahir",7,0,1,-1],["Penyelia",8,1,0,1],["Ahli Pertama",8,0,0,0]]},
+    {name:"Dokter",rows:[["Ahli Pertama",9,1,1,0],["Ahli Muda",10,2,2,0],["Ahli Madya",12,0,0,0]]},
+    {name:"Dokter Gigi",rows:[["Ahli Pertama",9,0,1,-1],["Ahli Muda",10,1,1,0]]},
+    {name:"Perawat",rows:[["Terampil",6,5,5,0],["Mahir",7,1,2,-1],["Penyelia",8,1,1,0]]},
+    {name:"Bidan",rows:[["Terampil",6,3,4,-1],["Mahir",7,2,2,0],["Penyelia",8,1,1,0],["Ahli Madya",11,1,1,0]]},
+    {name:"Apoteker",rows:[["Ahli Pertama",8,1,1,0]]},
+    {name:"Asisten Apoteker",rows:[["Mahir",7,1,1,0],["Penyelia",8,0,0,0]]},
+    {name:"Epidemiolog Kesehatan",rows:[["Ahli Pertama",8,1,1,0]]},
+    {name:"Promosi Kesehatan dan Ilmu Perilaku",rows:[["Mahir",7,0,1,-1],["Ahli Pertama",8,1,0,1]]},
+    {name:"Nutrisionis",rows:[["Terampil",6,0,1,-1],["Penyelia",8,1,0,1],["Ahli Pertama",8,1,0,1]]},
+    {name:"Perekam Medis",rows:[["Terampil",6,1,1,0],["Mahir",7,0,0,0]]},
+    {name:"Terapis Gigi dan Mulut",rows:[["Terampil",6,0,0,0],["Mahir",7,0,1,-1],["Penyelia",8,2,0,2]]},
+    {name:"Pranata Laboratorium Kesehatan",rows:[["Terampil",6,0,0,0],["Mahir",7,0,1,-1],["Penyelia",8,1,0,1]]}
+   ];
+   const support=[["Pengelola Layanan Kesehatan",6,0,1,-1],["Pengolah Data dan Informasi",6,1,1,0],["Pengadministrasi Perkantoran",5,6,4,2],["Operator Layanan Operasional",3,1,1,0]];
+   const variance=v=>v>0?"+"+v:String(v);
+   const functionalCards=functional.map(group=>'<details class="job-position-card"><summary><span>'+group.name+'</span><i data-lucide="chevron-down"></i></summary><div class="job-position-rows">'+group.rows.map(r=>'<div class="job-position-row"><span>'+r[0]+'</span><span>Kelas '+r[1]+'</span><strong>B '+r[2]+'</strong><strong>K '+r[3]+'</strong><b class="'+(r[4]<0?"negative":r[4]>0?"positive":"neutral")+'">'+variance(r[4])+'</b></div>').join("")+'</div></details>').join("");
+   const supportCards=support.map(r=>'<div class="job-support-row"><div><strong>'+r[0]+'</strong><small>Kelas Jabatan '+r[1]+'</small></div><span>B '+r[2]+'</span><span>K '+r[3]+'</span><b class="'+(r[4]<0?"negative":r[4]>0?"positive":"neutral")+'">'+variance(r[4])+'</b></div>').join("");
+   content='<section class="job-map-workspace">'+
+    '<div class="job-map-intro"><div><span class="employee-placeholder-kicker">DASAR PENETAPAN</span><h2>Peta Jabatan Puskesmas Lendah I</h2><p>Struktur jabatan berdasarkan SK Bupati Kulon Progo Nomor 144-A Tahun 2026, halaman 11.</p></div><span class="job-map-source"><i data-lucide="file-check-2"></i> DOKUMEN RESMI</span></div>'+
+    '<div class="job-tree"><div class="job-tree-root"><span class="job-tree-icon"><i data-lucide="landmark"></i></span><div><small>PIMPINAN UNIT</small><strong>KEPALA PUSKESMAS</strong><em>Jabatan Fungsional</em></div></div>'+
+    '<div class="job-tree-branches"><section class="job-tree-branch functional-branch"><div class="job-branch-heading"><span class="job-branch-icon"><i data-lucide="stethoscope"></i></span><div><small>KELOMPOK JABATAN</small><h3>Jabatan Fungsional</h3></div><span class="job-branch-count">B 29 · K 30 · −1</span></div><p class="job-branch-desc">Rincian nomenklatur dan jenjang jabatan fungsional sebagaimana tercantum dalam peta jabatan.</p><div class="job-position-list">'+functionalCards+'</div></section>'+
+    '<section class="job-tree-branch tatausaha-branch"><div class="job-branch-heading"><span class="job-branch-icon"><i data-lucide="clipboard-list"></i></span><div><small>JABATAN PENGAWAS</small><h3>Kepala Subbagian Tata Usaha</h3></div><span class="job-branch-count">B 1 · K 1 · 0</span></div><div class="job-support-list">'+supportCards+'</div><div class="job-branch-summary"><strong>Jabatan Pelaksana</strong><span>B 8 · K 7 · +1</span></div></section></div></div>'+
+    '<div class="job-analysis-panel"><div class="job-analysis-heading"><div><small>REKAPITULASI</small><h3>Hasil Analisis Jabatan</h3></div><span>SK Bupati · 2026</span></div><div class="job-analysis-grid">'+
+    '<div><span>Jabatan Pimpinan Tinggi</span><b>B 0 · K 0 · 0</b></div><div><span>Jabatan Administrator</span><b>B 0 · K 0 · 0</b></div><div><span>Jabatan Pengawas</span><b>B 1 · K 1 · 0</b></div><div><span>Jabatan Pelaksana</span><b>B 8 · K 7 · +1</b></div><div><span>Jabatan Fungsional</span><b>B 29 · K 30 · −1</b></div><div class="total"><span>Jumlah</span><b>B 38 · K 38 · 0</b></div></div><p class="job-analysis-note">B: Bezetting/ketersediaan pegawai · K: Kebutuhan/hasil ABK · +/-: Lebih atau kurang.</p></div></section>';
+  }else{
+   const descriptions={"cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."};
+   content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>'+descriptions[section.id]+'</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
+  }
  }
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Informasi data pegawai.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+content;
  main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeSection=b.dataset.employee;renderKepegawaian()}));
