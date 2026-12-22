@@ -148,10 +148,18 @@ function renderKepegawaian(){
   const pelaksana=[["Operator Layanan Operasional",4],["Pengadministrasi Perkantoran",4],["Pengolah Data dan Informasi",1],["Asisten Apoteker Mahir",1]];
   const fungsional=[["Dokter",3],["Dokter Gigi",1],["Perawat",7],["Bidan",6],["Terapis Gigi dan Mulut",1],["Pranata Laboratorium Kesehatan",2],["Apoteker",1],["Perekam Medis",1],["Penyuluh Kesehatan",1],["Nutrisionis",2],["Sanitarian",1],["Epidemiolog",1]];
   const detailList=(items)=>items.map(x=>'<div class="employee-breakdown-row"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("");
-  content='<section class="employee-breakdown-wrap"><div class="employee-breakdown-heading"><div><span class="employee-card-kicker">RINGKASAN KEPEGAWAIAN</span><h2>Rincian Jabatan Pegawai</h2><p>Pengelompokan berdasarkan nomenklatur jabatan pada data pegawai tahun 2026.</p></div><div class="employee-breakdown-total"><strong>37</strong><span>pegawai</span></div></div><div class="employee-breakdown-grid">'+
-   '<article class="employee-breakdown-card pelaksana"><div class="employee-breakdown-card-head"><span class="employee-position-symbol pelaksana"><i data-lucide="clipboard-list"></i></span><div><h3>Jabatan Pelaksana</h3><span>Rincian jabatan pelaksana</span></div><strong class="employee-breakdown-count">10</strong></div><div class="employee-breakdown-list">'+detailList(pelaksana)+'</div></article>'+
-   '<article class="employee-breakdown-card fungsional"><div class="employee-breakdown-card-head"><span class="employee-position-symbol fungsional"><i data-lucide="stethoscope"></i></span><div><h3>Jabatan Fungsional</h3><span>Rincian jabatan fungsional</span></div><strong class="employee-breakdown-count">27</strong></div><div class="employee-breakdown-list">'+detailList(fungsional)+'</div></article>'+
-   '</div><p class="employee-data-note"><i data-lucide="info"></i> Jumlah pada setiap rincian merupakan jumlah pegawai per nomenklatur jabatan. Total: 10 pelaksana dan 27 fungsional.</p></section>';
+  content='<section class="employee-breakdown-wrap">'+
+   '<div class="employee-status-overview"><div class="employee-status-overview-title"><div><span class="employee-card-kicker">DATA PEGAWAI TAHUN 2026</span><h2>37 <span>pegawai</span></h2></div><span class="employee-status-total-icon"><i data-lucide="users-round"></i></span></div><div class="employee-status-grid">'+
+   '<div class="employee-status-item pns"><span>PNS</span><strong>18</strong><small>pegawai</small></div>'+
+   '<div class="employee-status-item pppk"><span>PPPK</span><strong>6</strong><small>pegawai</small></div>'+
+   '<div class="employee-status-item paruh-waktu"><span>PPPK Paruh Waktu</span><strong>6</strong><small>pegawai</small></div>'+
+   '<div class="employee-status-item blud"><span>BLUD</span><strong>7</strong><small>pegawai</small></div>'+
+   '</div></div>'+
+   '<div class="employee-breakdown-heading"><div><h2>Rincian Jabatan Pegawai</h2><p>Pengelompokan berdasarkan nomenklatur jabatan pada data pegawai tahun 2026.</p></div></div>'+
+   '<div class="employee-breakdown-grid">'+
+   '<details class="employee-breakdown-card pelaksana"><summary class="employee-breakdown-card-head"><span class="employee-position-symbol pelaksana"><i data-lucide="clipboard-list"></i></span><div><h3>Jabatan Pelaksana</h3><span>Klik untuk melihat rincian jabatan</span></div><strong class="employee-breakdown-count">10</strong><i class="employee-breakdown-chevron" data-lucide="chevron-down"></i></summary><div class="employee-breakdown-list">'+detailList(pelaksana)+'</div></details>'+
+   '<details class="employee-breakdown-card fungsional"><summary class="employee-breakdown-card-head"><span class="employee-position-symbol fungsional"><i data-lucide="stethoscope"></i></span><div><h3>Jabatan Fungsional</h3><span>Klik untuk melihat rincian jabatan</span></div><strong class="employee-breakdown-count">27</strong><i class="employee-breakdown-chevron" data-lucide="chevron-down"></i></summary><div class="employee-breakdown-list">'+detailList(fungsional)+'</div></details>'+
+   '</div><p class="employee-data-note"><i data-lucide="info"></i> Jumlah jabatan dikelompokkan berdasarkan nomenklatur pada data pegawai. Total 37 pegawai.</p></section>';
  }else if(section.id==="data-pegawai"){
   content=employeePanel();
  }else{
