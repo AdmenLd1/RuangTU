@@ -102,7 +102,7 @@ function doPost(e) {
     if(payload.action==="add"){
       var r=suratkuValidateRecord_(payload.record), row=suratkuLastDataRow_(sh)+1;
       sh.getRange(row,1,1,12).setValues([[suratkuNextNumber_(sh),r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan),r.disposisi,"","",r.keterangan,r.via,r.status]]);
-      return HtmlService.createHtmlOutput("Surat berhasil ditambahkan.");
+      return suratkuPostResponse_(true,"Surat berhasil ditambahkan.");
     }
     if(payload.action==="update"){
       var row=Number(payload.rowNumber);
@@ -111,17 +111,17 @@ function doPost(e) {
       sh.getRange(row,2,1,5).setValues([[r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan)]]);
       sh.getRange(row,7).setValue(r.disposisi);
       sh.getRange(row,10,1,3).setValues([[r.keterangan,r.via,r.status]]);
-      return HtmlService.createHtmlOutput("Surat berhasil diperbarui.");
+      return suratkuPostResponse_(true,"Surat berhasil diperbarui.");
     }
     if(payload.action==="delete"){
       var row=Number(payload.rowNumber);
       if(!Number.isInteger(row)||row<7||row>suratkuLastDataRow_(sh)||!sh.getRange(row,2).getValue())throw new Error("Baris data tidak valid.");
       sh.getRange(row,1,1,12).clearContent();
-      return HtmlService.createHtmlOutput("Surat berhasil dihapus.");
+      return suratkuPostResponse_(true,"Surat berhasil dihapus.");
     }
     throw new Error("Aksi SURATKU tidak dikenal.");
   } catch(err) {
-    return HtmlService.createHtmlOutput("ERROR: "+suratkuEscape_(err.message||String(err)));
+    return suratkuPostResponse_(false,err.message||String(err));
   }
 }
 function suratkuSpreadsheet_(){
@@ -175,4 +175,10 @@ function testSuratkuConnection(){
   var ss=suratkuSpreadsheet_();
   ["SURATKU TB III","SURATKU TB IV"].forEach(function(name){var sh=ss.getSheetByName(name);if(!sh)throw new Error("Sheet tidak ditemukan: "+name);Logger.log(name+": "+sh.getLastRow()+" baris");});
   Logger.log("Koneksi SURATKU berhasil: "+ss.getName());
+}
+
+function suratkuPostResponse_(ok,message){
+  var result={type:"RUANGTU_SURATKU_RESULT",ok:!!ok,message:String(message||"")};
+  var html="<script>window.parent.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p>";
+  return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
