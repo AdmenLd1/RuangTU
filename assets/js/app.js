@@ -268,8 +268,11 @@ async function submitSuratkuEntry(event){
 }
 async function deleteSuratkuEntry(){
  if(!suratkuEditingRow||!confirm("Hapus surat ini dari spreadsheet?"))return;
- const code=document.getElementById("suratkuEntryCode").value.trim();if(!code){alert("Masukkan kode akses pengelola.");return}
- try{await suratkuSubmitPost({action:"delete",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code})}catch(error){alert(error.message)}
+ const code=document.getElementById("suratkuEntryCode").value.trim();if(!code){suratkuNotify("Masukkan kode akses pengelola.","error");return}
+ suratkuLoading(true,"Menghapus surat","Memproses penghapusan pada Google Spreadsheet…");
+ try{await suratkuSubmitPost({action:"delete",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code});suratkuNotify("Surat berhasil dihapus.","success")}
+ catch(error){suratkuNotify(error.message,"error")}
+ finally{suratkuLoading(false)}
 }
 async function renderPersuratan(){
  const main=document.getElementById("mainContent");
