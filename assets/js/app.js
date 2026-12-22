@@ -147,23 +147,38 @@ const persuratanSections=[
 ];
 let currentPersuratanSection="suratku";
 let currentSuratkuQuarter="tb3";
-function renderPersuratan(){
+let suratkuDataCache=null,suratkuLoading=false,suratkuLoadError="";
+async function loadSuratkuData(){
+ if(suratkuDataCache)return suratkuDataCache;
+ if(suratkuLoading)return null;
+ suratkuLoading=true;suratkuLoadError="";
+ try{const response=await fetch("assets/data/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");suratkuDataCache=data;return data}
+ catch(error){suratkuLoadError="Data belum dapat dimuat. Pastikan file assets/data/suratku-data.json sudah tersedia di repositori.";return null}
+ finally{suratkuLoading=false}
+}
+function renderSuratkuRows(){
+ const tbody=document.getElementById("suratkuRows");if(!tbody)return;
+ const data=suratkuDataCache?.[currentSuratkuQuarter]||[];
+ const q=(document.getElementById("suratkuSearch")?.value||"").trim().toLocaleLowerCase("id");
+ const filtered=data.filter(r=>[r.no,r.nomorSurat,r.tglMasuk,r.asal,r.perihal,r.tglPelaksanaan,r.disposisi,r.keterangan,r.via].join(" ").toLocaleLowerCase("id").includes(q));
+ const esc=escapeEmployeeHtml;
+ tbody.innerHTML=filtered.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.nomorSurat)+'</td><td>'+esc(r.tglMasuk)+'</td><td>'+esc(r.asal)+'</td><td>'+esc(r.perihal)+'</td><td>'+esc(r.tglPelaksanaan)+'</td><td class="suratku-disposition">'+esc(r.disposisi||"—").replace(/\n/g,"<br>")+'</td><td class="suratku-notes">'+(r.keterangan?esc(r.keterangan).replace(/(https?:\/\/[^\\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'):"—")+'</td><td>'+esc(r.via||"—")+'</td></tr>').join("");
+ const total=document.getElementById("suratkuTotal");if(total)total.innerHTML='<strong>'+filtered.length+'</strong> dari '+data.length+' surat';
+ const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=filtered.length>0;empty.textContent=data.length?"Tidak ada surat yang cocok dengan pencarian.":"Data surat belum tersedia."}
+}
+async function renderPersuratan(){
  const main=document.getElementById("mainContent");
  const quarter=currentSuratkuQuarter;
- const quarterData={
-  tb3:{title:"TRIWULAN III",period:"Juli – September 2026",count:214,sheet:"SURATKU TB III"},
-  tb4:{title:"TRIWULAN IV",period:"Oktober – Desember 2026",count:154,sheet:"SURATKU TB IV"}
- }[quarter]||{title:"TRIWULAN III",period:"Juli – September 2026",count:214,sheet:"SURATKU TB III"};
+ const quarterData={tb3:{title:"TRIWULAN III",period:"Juli – September 2026",count:214,sheet:"SURATKU TB III"},tb4:{title:"TRIWULAN IV",period:"Oktober – Desember 2026",count:154,sheet:"SURATKU TB IV"}}[quarter]||{title:"TRIWULAN III",period:"Juli – September 2026",count:214,sheet:"SURATKU TB III"};
  const tabs='<nav class="module-headerbar correspondence-headerbar" aria-label="Kategori Persuratan">'+persuratanSections.map(x=>'<button type="button" class="correspondence-tab '+(x.id===currentPersuratanSection?'active':'')+'" data-correspondence="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
  let body='';
  if(currentPersuratanSection==="suratku"){
-  body='<section class="suratku-workspace">'+
-   '<div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk</h2><p>Rekapitulasi surat masuk berdasarkan data SURATKU.</p></div><a class="suratku-source-link" href="https://docs.google.com/spreadsheets/d/1fYrSpGmCpcbcOJsTn_9BhuvvG3gsNG5N6pIsv83uAeo/edit" target="_blank" rel="noopener"><i data-lucide="sheet"></i><span>Buka Spreadsheet</span><i data-lucide="external-link"></i></a></div>'+
+  body='<section class="suratku-workspace"><div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk</h2><p>Rekapitulasi surat masuk berdasarkan data SURATKU.</p></div><a class="suratku-source-link" href="https://docs.google.com/spreadsheets/d/1fYrSpGmCpcbcOJsTn_9BhuvvG3gsNG5N6pIsv83uAeo/edit" target="_blank" rel="noopener"><i data-lucide="sheet"></i><span>Buka Spreadsheet</span><i data-lucide="external-link"></i></a></div>'+
    '<div class="suratku-quarter-tabs"><button type="button" class="suratku-quarter '+(quarter==="tb3"?'active':'')+'" data-quarter="tb3"><span>TRIWULAN III</span><strong>214</strong><small>Juli – September 2026</small></button><button type="button" class="suratku-quarter '+(quarter==="tb4"?'active':'')+'" data-quarter="tb4"><span>TRIWULAN IV</span><strong>154</strong><small>Oktober – Desember 2026</small></button></div>'+
-   '<div class="suratku-data-head"><div><h3>'+quarterData.title+'</h3><p>'+quarterData.period+' · '+quarterData.sheet+'</p></div><span class="suratku-total"><strong>'+quarterData.count+'</strong> surat tercatat</span></div>'+
+   '<div class="suratku-data-head"><div><h3>'+quarterData.title+'</h3><p>'+quarterData.period+' · '+quarterData.sheet+'</p></div><span class="suratku-total" id="suratkuTotal"><strong>'+quarterData.count+'</strong> surat tercatat</span></div>'+
    '<div class="suratku-filterbar"><label class="suratku-search"><i data-lucide="search"></i><input type="search" id="suratkuSearch" placeholder="Cari nomor surat, asal surat, atau perihal..."></label><span class="suratku-filter-note">Kolom mengikuti susunan Excel</span></div>'+
-   '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th></tr></thead><tbody><tr><td colspan="9"><div class="suratku-connect-state"><i data-lucide="database"></i><strong>Struktur data siap</strong><span>Data '+quarterData.sheet+' akan ditampilkan setelah koneksi sumber spreadsheet diaktifkan.</span></div></td></tr></tbody></table></div>'+
-   '<div class="suratku-footnote"><i data-lucide="info"></i><span>Kolom Disposisi mengacu pada kolom G–I di Excel. Kolom lain mengikuti urutan dan nama kolom sumber.</span></div></section>';
+   '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th></tr></thead><tbody id="suratkuRows"><tr><td colspan="9">Memuat data surat…</td></tr></tbody></table></div><p class="table-empty" id="suratkuEmpty" hidden></p>'+
+   '<div class="suratku-footnote"><i data-lucide="info"></i><span>Kolom Disposisi menggabungkan isi kolom G–I. Kolom lain mengikuti urutan dan nama kolom sumber Excel.</span></div></section>';
  }else{
   const label=currentPersuratanSection==="srikandi"?"SRIKANDI":"KONVENSIONAL";
   body='<section class="correspondence-workspace"><div class="correspondence-section-label"><span class="correspondence-section-icon"><i data-lucide="'+(currentPersuratanSection==="srikandi"?"file-check-2":"file-text")+'"></i></span><div><h2>'+label+'</h2><p>Ruang kendali surat masuk dan disposisi melalui kanal '+label+'.</p></div></div></section>';
@@ -171,7 +186,9 @@ function renderPersuratan(){
  main.innerHTML='<section class="page-heading correspondence-page-heading"><div><span class="eyebrow">ADMINISTRASI PERSURATAN</span><h1>Kendali Digital Surat Masuk dan Disposisi</h1><p>Pengelolaan surat masuk dan proses disposisi melalui kanal persuratan.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+body;
  main.querySelectorAll("[data-correspondence]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.correspondence;renderPersuratan()}));
  main.querySelectorAll("[data-quarter]").forEach(b=>b.addEventListener("click",()=>{currentSuratkuQuarter=b.dataset.quarter;renderPersuratan()}));
+ const search=document.getElementById("suratkuSearch");if(search)search.addEventListener("input",renderSuratkuRows);
  icons();dates();
+ if(currentPersuratanSection==="suratku"){await loadSuratkuData();renderSuratkuRows();if(suratkuLoadError){const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}}
 }
 
 function renderKepegawaian(){
