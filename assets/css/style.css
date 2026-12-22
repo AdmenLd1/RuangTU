@@ -505,3 +505,39 @@
 .employee-breakdown-row strong{min-width:28px;text-align:center;padding:2px 8px;border-radius:6px;background:#edf3f5;color:#102b35;font-size:11px}
 .employee-breakdown-card.fungsional .employee-breakdown-row strong{background:#e9f4ec;color:#205f3a}
 @media(max-width:760px){.employee-breakdown-grid{grid-template-columns:1fr}.employee-breakdown-heading{padding:15px}.employee-breakdown-heading h2{font-size:16px}.employee-breakdown-card-head{padding:13px}}
+
+
+/* Employee summary — employment status overview and accessible expandable position groups */
+.employee-status-overview{padding:19px 20px 20px;background:#fff;border:1px solid #cbd8dc;border-radius:14px;box-shadow:0 5px 18px rgba(18,48,58,.045)}
+.employee-status-overview-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.employee-status-overview-title h2{margin:3px 0 0;color:#102b35;font-size:25px;font-weight:800;letter-spacing:-.6px}
+.employee-status-overview-title h2 span{font-size:13px;font-weight:600;letter-spacing:0;color:#536a72}
+.employee-status-total-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e7f4f3;color:#08777e}
+.employee-status-total-icon svg{width:21px;height:21px}
+.employee-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.employee-status-item{min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:13px 14px;border:1px solid #dce7e9;border-radius:10px;background:#f8fbfc}
+.employee-status-item>span{min-width:0;color:#344f59;font-size:11px;font-weight:700;line-height:1.35}
+.employee-status-item>strong{grid-column:2;grid-row:1 / span 2;color:#123b4a;font-size:25px;font-weight:800;line-height:1}
+.employee-status-item>small{color:#71858c;font-size:9px;font-weight:600}
+.employee-status-item.pns{border-top:3px solid #2776a8}
+.employee-status-item.pppk{border-top:3px solid #15999a}
+.employee-status-item.paruh-waktu{border-top:3px solid #75a943}
+.employee-status-item.blud{border-top:3px solid #7b72b4}
+.employee-breakdown-heading{padding:5px 2px 0;border:0;background:transparent}
+.employee-breakdown-heading h2{font-size:18px}
+.employee-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.employee-breakdown-card{display:block;padding:0;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.employee-breakdown-card:hover{border-color:#9bbfc4;box-shadow:0 7px 20px rgba(18,48,58,.08);transform:translateY(-1px)}
+.employee-breakdown-card>summary{list-style:none;cursor:pointer;user-select:none}
+.employee-breakdown-card>summary::-webkit-details-marker{display:none}
+.employee-breakdown-card-head{min-height:76px;box-sizing:border-box}
+.employee-breakdown-card-head>div{flex:1}
+.employee-breakdown-card-head .employee-breakdown-count{flex:none}
+.employee-breakdown-chevron{width:17px;height:17px;flex:none;color:#55717a;transition:transform .2s ease}
+.employee-breakdown-card[open] .employee-breakdown-chevron{transform:rotate(180deg)}
+.employee-breakdown-card[open]{border-color:#8fb9b7;box-shadow:0 7px 20px rgba(18,48,58,.07)}
+.employee-breakdown-list{animation:employeeBreakdownReveal .2s ease both}
+@keyframes employeeBreakdownReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.employee-breakdown-card:focus-within{outline:3px solid rgba(0,164,169,.22);outline-offset:2px}
+@media(max-width:760px){.employee-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-status-overview{padding:15px}.employee-breakdown-grid{grid-template-columns:1fr}.employee-breakdown-heading{padding:2px 1px 0}}
+@media(max-width:390px){.employee-status-item{padding:11px 10px}.employee-status-item>span{font-size:10px}.employee-status-item>strong{font-size:22px}}
