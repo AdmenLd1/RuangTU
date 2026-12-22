@@ -102,7 +102,7 @@ function doPost(e) {
     if(payload.action==="add"){
       var r=suratkuValidateRecord_(payload.record), row=suratkuLastDataRow_(sh)+1;
       sh.getRange(row,1,1,12).setValues([[suratkuNextNumber_(sh),r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan),r.disposisi,"","",r.keterangan,r.via,r.status]]);
-      return suratkuPostResponse_(true,"Surat berhasil ditambahkan.");
+      return suratkuPostResponse_(true,"Surat berhasil ditambahkan.",payload.requestId);
     }
     if(payload.action==="update"){
       var row=Number(payload.rowNumber);
@@ -111,17 +111,17 @@ function doPost(e) {
       sh.getRange(row,2,1,5).setValues([[r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan)]]);
       sh.getRange(row,7).setValue(r.disposisi);
       sh.getRange(row,10,1,3).setValues([[r.keterangan,r.via,r.status]]);
-      return suratkuPostResponse_(true,"Surat berhasil diperbarui.");
+      return suratkuPostResponse_(true,"Surat berhasil diperbarui.",payload.requestId);
     }
     if(payload.action==="delete"){
       var row=Number(payload.rowNumber);
       if(!Number.isInteger(row)||row<7||row>suratkuLastDataRow_(sh)||!sh.getRange(row,2).getValue())throw new Error("Baris data tidak valid.");
       sh.getRange(row,1,1,12).clearContent();
-      return suratkuPostResponse_(true,"Surat berhasil dihapus.");
+      return suratkuPostResponse_(true,"Surat berhasil dihapus.",payload.requestId);
     }
     throw new Error("Aksi SURATKU tidak dikenal.");
   } catch(err) {
-    return suratkuPostResponse_(false,err.message||String(err));
+    return suratkuPostResponse_(false,err.message||String(err),(typeof payload!=="undefined"&&payload.requestId)||"");
   }
 }
 function suratkuSpreadsheet_(){
@@ -150,7 +150,11 @@ function suratkuEnsureStatusColumn_(sh){
   if(String(sh.getRange(6,12).getValue()||"").trim()!=="STATUS TINDAK LANJUT")sh.getRange(6,12).setValue("STATUS TINDAK LANJUT");
   var last=suratkuLastDataRow_(sh);if(last<7)return;
   var n=last-6,nums=sh.getRange(7,2,n,1).getValues(),range=sh.getRange(7,12,n,1),vals=range.getValues(),changed=false;
-  vals.forEach(function(row,i){if(nums[i][0]&&!row[0]){row[0]="Belum diproses";changed=true;}});
+  vals.forEach(function(row,i){
+    if(nums[i][0]&&(!row[0]||String(row[0]).trim()==="Belum diproses")){
+      row[0]="Sudah didisposisikan";changed=true;
+    }
+  });
   if(changed)range.setValues(vals);
 }
 function suratkuNextNumber_(sh){
@@ -177,8 +181,9 @@ function testSuratkuConnection(){
   Logger.log("Koneksi SURATKU berhasil: "+ss.getName());
 }
 
-function suratkuPostResponse_(ok,message){
-  var result={type:"RUANGTU_SURATKU_RESULT",ok:!!ok,message:String(message||"")};
-  var html="<script>window.parent.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p>";
+
+function suratkuPostResponse_(ok,message,requestId){
+  var result={type:"RUANGTU_SURATKU_RESULT",ok:!!ok,message:String(message||""),requestId:String(requestId||"")};
+  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
