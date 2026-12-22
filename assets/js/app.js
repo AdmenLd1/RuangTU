@@ -140,6 +140,20 @@ function renderEmployeeRows(){
 }
 function escapeEmployeeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function signOutEmployee(){employeeAccessCode="";employeeRows=[];const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=true;const search=document.getElementById("employeeSearch");if(search)search.value="";const input=document.getElementById("employeeAccessCode");if(input)input.value="";employeeMessage("Direktori dikunci kembali.","");}
+const persuratanSections=[
+ {id:"suratku",title:"SURATKU",icon:"mail"},
+ {id:"srikandi",title:"SRIKANDI",icon:"file-check-2"},
+ {id:"konvensional",title:"KONVENSIONAL",icon:"file-text"}
+];
+let currentPersuratanSection="suratku";
+function renderPersuratan(){
+ const main=document.getElementById("mainContent"),section=persuratanSections.find(x=>x.id===currentPersuratanSection)||persuratanSections[0];
+ const tabs='<nav class="module-headerbar correspondence-headerbar" aria-label="Kategori Persuratan">'+persuratanSections.map(x=>'<button type="button" class="correspondence-tab '+(x.id===section.id?'active':'')+'" data-correspondence="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
+ main.innerHTML='<section class="page-heading correspondence-page-heading"><div><span class="eyebrow">ADMINISTRASI PERSURATAN</span><h1>Kendali Digital Surat Masuk dan Disposisi</h1><p>Pengelolaan surat masuk dan proses disposisi melalui kanal persuratan.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+'<section class="correspondence-workspace"><div class="correspondence-section-label"><span class="correspondence-section-icon"><i data-lucide="'+section.icon+'"></i></span><div><h2>'+section.title+'</h2><p>Kategori pengelolaan surat masuk dan disposisi.</p></div></div></section>';
+ main.querySelectorAll("[data-correspondence]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.correspondence;renderPersuratan()}));
+ icons();dates();
+}
+
 function renderKepegawaian(){
  const main=document.getElementById("mainContent"),section=employeeSections.find(x=>x.id===currentEmployeeSection)||employeeSections[0];
  const tabs='<nav class="module-headerbar employee-headerbar" aria-label="Navigasi Kepegawaian">'+employeeSections.map(x=>'<button type="button" class="employee-tab '+(x.id===section.id?'active':'')+'" data-employee="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
@@ -209,7 +223,7 @@ function navigate(page,sub){
  breadcrumb.textContent=names[page];const main=document.getElementById("mainContent");
  if(page==="dashboard"){location.hash="dashboard";location.reload();return}
  if(page==="umum"){if(sub&&umumSections.some(x=>x.id===sub))currentUmumSection=sub;if(sub&&numberingItems.some(x=>x.id===sub)){currentUmumSection="penomoran";currentNumbering=sub}if(currentUmumSection==="penomoran")loadRows();renderUmum()}
- else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
+ else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else if(page==="persuratan"){renderPersuratan()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
  if(mobile())closeNav();
 }
 toggle.addEventListener("click",()=>{if(mobile()){sidebar.classList.toggle("mobile-open");overlay.classList.toggle("show",sidebar.classList.contains("mobile-open"));overlay.setAttribute("aria-hidden",String(!sidebar.classList.contains("mobile-open")))}else body.classList.toggle("nav-collapsed")});
