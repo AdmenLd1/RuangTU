@@ -663,3 +663,52 @@
 .job-analysis-note{margin:11px 0 0;color:#617780;font-size:10px;line-height:1.5}
 @media(max-width:900px){.job-tree-branches{grid-template-columns:1fr}.job-tree-branches:before{left:50%;right:auto;height:100%;border-top:0;border-left:2px solid #7caeb0;top:-19px;z-index:0}.job-tree-branch{z-index:1}.job-tree-root{margin-bottom:38px}}
 @media(max-width:600px){.job-map-intro{align-items:flex-start;flex-direction:column;padding:16px}.job-map-intro h2{font-size:17px}.job-tree{padding:12px 9px}.job-branch-heading{flex-wrap:wrap}.job-branch-heading h3{font-size:13px}.job-branch-count{font-size:9px}.job-position-list{grid-template-columns:1fr}.job-position-row{grid-template-columns:minmax(0,1fr) 58px 30px 30px 30px;font-size:9px}.job-support-row{grid-template-columns:minmax(0,1fr) 32px 32px 32px}.job-analysis-panel{padding:14px}.job-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.job-tree-root strong{font-size:13px}}
+
+/* Peta Jabatan — susunan bagan mengikuti dokumen SK Bupati */
+.job-map-workspace{display:flex;flex-direction:column;gap:15px;color:#173744}
+.job-map-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 19px;background:linear-gradient(120deg,#eaf7f5,#f1f7fc);border:1px solid #c9e2e1;border-radius:13px}
+.job-map-intro h2{margin:4px 0 5px;color:#123b4a;font-size:19px;font-weight:800}
+.job-map-intro p{margin:0;color:#405e68;font-size:11px;line-height:1.55}
+.job-map-source{display:inline-flex;align-items:center;gap:6px;flex:none;padding:8px 10px;border-radius:8px;background:#fff;color:#176b68;font-size:9px;font-weight:800;letter-spacing:.45px;border:1px solid #c9e2df}
+.job-map-source svg{width:15px;height:15px}
+.job-map-document{position:relative;padding:17px 15px 18px;background:#fff;border:1px solid #cbdadd;border-radius:13px;overflow:hidden}
+.job-map-top{display:flex;flex-direction:column;align-items:center;position:relative;padding-bottom:27px}
+.job-map-root{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:220px;padding:11px 25px;background:#fff;border:1.5px solid #315b68;border-radius:5px;color:#173d4a;text-align:center;box-shadow:0 3px 9px #173d4a0d}
+.job-map-root small{color:#56717b;font-size:8px;font-weight:800;letter-spacing:.8px}
+.job-map-root strong{font-size:13px;font-weight:800}
+.job-map-root em{font-size:9px;font-style:normal;color:#55737b}
+.job-map-stem{position:absolute;top:100%;height:16px;border-left:1.5px solid #789da4}
+.job-map-columns{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.9fr);gap:20px;align-items:start}
+.job-map-columns:before{content:"";position:absolute;top:-11px;left:25%;right:25%;border-top:1.5px solid #789da4}
+.job-map-column{position:relative;min-width:0;border:1px solid #b9cbd0;background:#fff}
+.job-map-column:before{content:"";position:absolute;left:50%;bottom:100%;height:11px;border-left:1.5px solid #789da4}
+.job-map-column-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#e8f1f5;border-bottom:1px solid #b9cbd0;color:#173e4c}
+.job-map-tatausaha .job-map-column-title{background:#edf4e9}
+.job-map-column-title strong{font-size:10px;font-weight:800;line-height:1.35}
+.job-map-column-title span{flex:none;color:#48636d;font-size:9px;font-weight:750;white-space:nowrap}
+.job-map-table-wrap{width:100%;overflow-x:auto}
+.job-map-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:10px;color:#243f49}
+.job-map-table th,.job-map-table td{padding:5px 6px;border:1px solid #d4dfe2;line-height:1.35;text-align:center;vertical-align:middle}
+.job-map-table th{background:#f0f5f7;color:#244c59;font-size:9px;font-weight:800;white-space:nowrap}
+.job-map-table th:first-child,.job-map-table td:first-child{text-align:left}
+.job-map-functional .job-map-table th:first-child{width:37%}
+.job-map-functional .job-map-table th:nth-child(2){width:22%}
+.job-map-functional .job-map-table td:first-child{font-weight:650}
+.job-map-functional .job-map-table td:nth-child(2){white-space:nowrap}
+.job-map-table td.negative{background:#fff0e9;color:#9c4828;font-weight:800}
+.job-map-table td.positive{background:#e8f5e9;color:#28723d;font-weight:800}
+.job-map-table td.neutral{color:#526a73}
+.support-table th:first-child{width:57%}
+.support-table td:first-child{font-weight:650}
+.job-map-analysis{margin-top:20px;border:1px solid #c8d8dc;background:#fff}
+.job-map-analysis-title{padding:9px 10px;background:#eaf2f5;color:#173e4c;text-align:center;font-size:10px;font-weight:850;letter-spacing:.5px;border-bottom:1px solid #c8d8dc}
+.analysis-table{font-size:9px}
+.analysis-table th,.analysis-table td{padding:5px 5px}
+.analysis-table td:nth-child(2){text-align:left}
+.analysis-table .analysis-total td{background:#eaf4ef;color:#145c50;font-weight:850}
+.job-map-legend{display:flex;flex-direction:column;gap:3px;padding:9px 10px;background:#fafcfc;color:#536b74;font-size:9px;line-height:1.4}
+.job-map-legend strong{color:#244b56;font-size:9px}
+.job-map-footnote{display:flex;align-items:flex-start;gap:7px;margin:0;padding:10px 12px;border-radius:8px;background:#f0f6f7;color:#526a73;font-size:10px;line-height:1.5}
+.job-map-footnote svg{width:14px;height:14px;flex:none;color:#08777e}
+@media(max-width:900px){.job-map-columns{grid-template-columns:minmax(0,1fr)}.job-map-columns:before{left:50%;right:auto;height:100%;top:-11px;border-top:0;border-left:1.5px solid #789da4}.job-map-column{z-index:1}.job-map-functional .job-map-table{min-width:580px}.job-map-tatausaha .job-map-table{min-width:0}}
+@media(max-width:560px){.job-map-intro{align-items:flex-start;flex-direction:column;padding:14px}.job-map-intro h2{font-size:17px}.job-map-document{padding:13px 8px}.job-map-root{min-width:190px}.job-map-column-title{align-items:flex-start;flex-direction:column}.job-map-functional .job-map-table{min-width:560px}.job-map-tatausaha .job-map-table{font-size:9px}.job-map-tatausaha .job-map-table th,.job-map-tatausaha .job-map-table td{padding:5px 4px}}
