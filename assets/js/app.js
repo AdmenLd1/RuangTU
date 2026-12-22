@@ -148,23 +148,109 @@ const persuratanSections=[
 let currentPersuratanSection="suratku";
 let currentSuratkuQuarter="tb3";
 let suratkuDataCache=null,suratkuLoading=false,suratkuLoadError="";
+async function suratkuJsonp(params){
+ const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+ if(!endpoint)throw new Error("Backend SURATKU belum dikonfigurasi.");
+ return new Promise((resolve,reject)=>{
+  const callback="ruangtuSuratkuCb"+Date.now()+Math.random().toString(36).slice(2);
+  const script=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Waktu koneksi habis."))},20000);
+  function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}
+  window[callback]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.message||"Permintaan gagal."))};
+  script.src=endpoint+(endpoint.includes("?")?"&":"?")+new URLSearchParams({...params,callback}).toString();
+  script.onerror=()=>{cleanup();reject(new Error("Tidak dapat menghubungi backend SURATKU."))};
+  document.head.appendChild(script);
+ });
+}
+let suratkuLiveMode=false,suratkuEditingRow=null;
 async function loadSuratkuData(){
- if(suratkuDataCache)return suratkuDataCache;
  if(suratkuLoading)return null;
  suratkuLoading=true;suratkuLoadError="";
- try{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");suratkuDataCache=data;return data}
- catch(error){suratkuLoadError="Data surat belum dapat dimuat. Periksa file data SURATKU di repositori.";return null}
+ try{
+  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+  let data;
+  if(endpoint){data=await suratkuJsonp({action:"list"});suratkuLiveMode=true}
+  else{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);data=await response.json();suratkuLiveMode=false}
+  if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");
+  suratkuDataCache=data;return data;
+ }catch(error){suratkuLoadError="Data SURATKU belum dapat dimuat: "+error.message;return null}
  finally{suratkuLoading=false}
 }
+function dateToInput(value){const m=String(value||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:""}
+function inputToDate(value){if(!value)return "";const p=value.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
 function renderSuratkuRows(){
  const tbody=document.getElementById("suratkuRows");if(!tbody)return;
  const data=suratkuDataCache?.[currentSuratkuQuarter]||[];
  const q=(document.getElementById("suratkuSearch")?.value||"").trim().toLocaleLowerCase("id");
- const filtered=data.filter(r=>[r.no,r.nomorSurat,r.tglMasuk,r.asal,r.perihal,r.tglPelaksanaan,r.disposisi,r.keterangan,r.via].join(" ").toLocaleLowerCase("id").includes(q));
+ const filtered=data.filter(r=>[r.no,r.nomorSurat,r.tglMasuk,r.asal,r.perihal,r.tglPelaksanaan,r.disposisi,r.keterangan,r.via,r.status].join(" ").toLocaleLowerCase("id").includes(q));
  const esc=escapeEmployeeHtml;
- tbody.innerHTML=filtered.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.nomorSurat)+'</td><td>'+esc(r.tglMasuk)+'</td><td>'+esc(r.asal)+'</td><td>'+esc(r.perihal)+'</td><td>'+esc(r.tglPelaksanaan)+'</td><td class="suratku-disposition">'+esc(r.disposisi||"—").replace(/\n/g,"<br>")+'</td><td class="suratku-notes">'+(r.keterangan?esc(r.keterangan).replace(/(https?:\/\/[^\\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'):"—")+'</td><td>'+esc(r.via||"—")+'</td></tr>').join("");
+ tbody.innerHTML=filtered.map(r=>{
+  const status=r.status||"Belum diproses";
+  const cls=status==="Selesai"?"done":status==="Menunggu tindak lanjut"?"waiting":status==="Sudah didisposisikan"?"disposed":"pending";
+  const action=suratkuLiveMode?'<button type="button" class="suratku-edit" data-suratku-edit="'+(r.rowNumber||"")+'" title="Edit surat"><i data-lucide="pencil"></i></button>':"—";
+  return '<tr><td>'+esc(r.no)+'</td><td>'+esc(r.nomorSurat)+'</td><td>'+esc(r.tglMasuk)+'</td><td>'+esc(r.asal)+'</td><td>'+esc(r.perihal)+'</td><td>'+esc(r.tglPelaksanaan)+'</td><td class="suratku-disposition">'+esc(r.disposisi||"—").replace(/\n/g,"<br>")+'</td><td class="suratku-notes">'+(r.keterangan?esc(r.keterangan).replace(/(https?:\/\/[^\\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'):"—")+'</td><td>'+esc(r.via||"—")+'</td><td><span class="suratku-status '+cls+'">'+esc(status)+'</span></td><td class="suratku-row-actions">'+action+'</td></tr>';
+ }).join("");
  const total=document.getElementById("suratkuTotal");if(total)total.innerHTML='<strong>'+filtered.length+'</strong> dari '+data.length+' surat';
  const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=filtered.length>0;empty.textContent=data.length?"Tidak ada surat yang cocok dengan pencarian.":"Data surat belum tersedia."}
+ tbody.querySelectorAll("[data-suratku-edit]").forEach(b=>b.addEventListener("click",()=>openSuratkuEntry(Number(b.dataset.suratkuEdit))));
+ const add=document.getElementById("suratkuAdd");if(add)add.disabled=!suratkuLiveMode;
+ const mode=document.getElementById("suratkuModeNote");if(mode)mode.textContent=suratkuLiveMode?"Terhubung langsung ke Google Spreadsheet.":"Mode pratinjau: URL GAS SURATKU belum dipasang.";
+ if(window.lucide)window.lucide.createIcons();
+}
+function openSuratkuEntry(rowNumber){
+ if(!suratkuLiveMode)return;
+ const item=rowNumber?(suratkuDataCache?.[currentSuratkuQuarter]||[]).find(x=>Number(x.rowNumber)===rowNumber):null;
+ suratkuEditingRow=item?rowNumber:null;
+ const form=document.getElementById("suratkuEntryForm");if(!form)return;
+ form.hidden=false;
+ document.getElementById("suratkuEntryTitle").textContent=item?"Edit Data Surat":"Tambah Surat Masuk";
+ document.getElementById("suratkuEntryNo").value=item?.nomorSurat||"";
+ document.getElementById("suratkuEntryDate").value=dateToInput(item?.tglMasuk);
+ document.getElementById("suratkuEntryOrigin").value=item?.asal||"";
+ document.getElementById("suratkuEntrySubject").value=item?.perihal||"";
+ document.getElementById("suratkuEntryEventDate").value=dateToInput(item?.tglPelaksanaan);
+ document.getElementById("suratkuEntryDisposition").value=item?.disposisi||"";
+ document.getElementById("suratkuEntryNotes").value=item?.keterangan||"";
+ document.getElementById("suratkuEntryVia").value=item?.via||"Suratku";
+ document.getElementById("suratkuEntryStatus").value=item?.status||"Belum diproses";
+ document.getElementById("suratkuEntryCode").value="";
+ document.getElementById("suratkuEntryDelete").hidden=!item;
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeSuratkuEntry(){const f=document.getElementById("suratkuEntryForm");if(f)f.hidden=true;suratkuEditingRow=null}
+function suratkuSubmitPost(payload){
+ return new Promise((resolve,reject)=>{
+  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||"";
+  const frame=document.createElement("iframe"),name="suratkuPost"+Date.now();frame.name=name;frame.hidden=true;
+  const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
+  const input=document.createElement("input");input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
+  let done=false;const cleanup=()=>{form.remove();frame.remove()};
+  frame.addEventListener("load",()=>{if(done)return;done=true;setTimeout(async()=>{cleanup();try{suratkuDataCache=null;await loadSuratkuData();renderSuratkuRows();closeSuratkuEntry();const fb=document.getElementById("suratkuSaveFeedback");if(fb)fb.textContent="Perubahan tersimpan di Google Spreadsheet.";resolve()}catch(e){reject(e)}},900)});
+  document.body.appendChild(frame);document.body.appendChild(form);form.submit();
+  setTimeout(()=>{if(!done){cleanup();reject(new Error("Tidak ada respons dari backend. Periksa URL GAS dan izin deployment."))}},25000);
+ });
+}
+async function submitSuratkuEntry(event){
+ event.preventDefault();if(!suratkuLiveMode)return;
+ const code=document.getElementById("suratkuEntryCode").value.trim();if(!code){alert("Masukkan kode akses pengelola.");return}
+ const record={
+  nomorSurat:document.getElementById("suratkuEntryNo").value.trim(),
+  tglMasuk:inputToDate(document.getElementById("suratkuEntryDate").value),
+  asal:document.getElementById("suratkuEntryOrigin").value.trim(),
+  perihal:document.getElementById("suratkuEntrySubject").value.trim(),
+  tglPelaksanaan:inputToDate(document.getElementById("suratkuEntryEventDate").value),
+  disposisi:document.getElementById("suratkuEntryDisposition").value.trim(),
+  keterangan:document.getElementById("suratkuEntryNotes").value.trim(),
+  via:document.getElementById("suratkuEntryVia").value.trim(),
+  status:document.getElementById("suratkuEntryStatus").value
+ };
+ try{await suratkuSubmitPost({action:suratkuEditingRow?"update":"add",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code,record})}
+ catch(error){alert(error.message)}
+}
+async function deleteSuratkuEntry(){
+ if(!suratkuEditingRow||!confirm("Hapus surat ini dari spreadsheet?"))return;
+ const code=document.getElementById("suratkuEntryCode").value.trim();if(!code){alert("Masukkan kode akses pengelola.");return}
+ try{await suratkuSubmitPost({action:"delete",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code})}catch(error){alert(error.message)}
 }
 async function renderPersuratan(){
  const main=document.getElementById("mainContent");
@@ -176,9 +262,12 @@ async function renderPersuratan(){
   body='<section class="suratku-workspace"><div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk</h2><p>Rekapitulasi surat masuk berdasarkan data SURATKU.</p></div><a class="suratku-source-link" href="https://docs.google.com/spreadsheets/d/1fYrSpGmCpcbcOJsTn_9BhuvvG3gsNG5N6pIsv83uAeo/edit" target="_blank" rel="noopener"><i data-lucide="sheet"></i><span>Buka Spreadsheet</span><i data-lucide="external-link"></i></a></div>'+
    '<div class="suratku-quarter-tabs"><button type="button" class="suratku-quarter '+(quarter==="tb3"?'active':'')+'" data-quarter="tb3"><span>TRIWULAN III</span><strong>214</strong><small>Juli – September 2026</small></button><button type="button" class="suratku-quarter '+(quarter==="tb4"?'active':'')+'" data-quarter="tb4"><span>TRIWULAN IV</span><strong>154</strong><small>Oktober – Desember 2026</small></button></div>'+
    '<div class="suratku-data-head"><div><h3>'+quarterData.title+'</h3><p>'+quarterData.period+' · '+quarterData.sheet+'</p></div><span class="suratku-total" id="suratkuTotal"><strong>'+quarterData.count+'</strong> surat tercatat</span></div>'+
+   '<div class="suratku-entry-toolbar"><button type="button" class="suratku-add-button" id="suratkuAdd" disabled><i data-lucide="plus"></i> Tambah Surat</button><span class="suratku-mode-note" id="suratkuModeNote"></span></div>'+
+   '<form class="suratku-entry-form" id="suratkuEntryForm" hidden><div class="suratku-entry-heading"><div><span class="suratku-eyebrow">FORMULIR SURAT MASUK</span><h3 id="suratkuEntryTitle">Tambah Surat Masuk</h3></div><button type="button" class="suratku-close-entry" id="suratkuEntryClose"><i data-lucide="x"></i></button></div><div class="suratku-entry-grid">'+
+   '<label>Nomor Surat<input id="suratkuEntryNo" required></label><label>Tanggal Surat Masuk<input id="suratkuEntryDate" type="date" required></label><label>Asal Surat<input id="suratkuEntryOrigin" required></label><label>Perihal<input id="suratkuEntrySubject" required></label><label>Tanggal Pelaksanaan<input id="suratkuEntryEventDate" type="date"></label><label>Disposisi<input id="suratkuEntryDisposition"></label><label>Keterangan<input id="suratkuEntryNotes"></label><label>Via<select id="suratkuEntryVia"><option>Suratku</option><option>SRIKANDI</option><option>Konvensional</option><option>Email</option><option>Lainnya</option></select></label><label>Status Tindak Lanjut<select id="suratkuEntryStatus"><option>Belum diproses</option><option>Menunggu tindak lanjut</option><option>Sudah didisposisikan</option><option>Selesai</option></select></label><label>Kode Akses Pengelola<input id="suratkuEntryCode" type="password" autocomplete="current-password" required></label></div><div class="suratku-entry-actions"><button type="button" class="suratku-cancel-button" id="suratkuEntryCancel">Batal</button><button type="button" class="suratku-delete-button" id="suratkuEntryDelete" hidden>Hapus</button><button type="submit" class="suratku-save-button"><i data-lucide="save"></i> Simpan ke Spreadsheet</button></div></form>'+
    '<div class="suratku-filterbar"><label class="suratku-search"><i data-lucide="search"></i><input type="search" id="suratkuSearch" placeholder="Cari nomor surat, asal surat, atau perihal..."></label><span class="suratku-filter-note">Kolom mengikuti susunan Excel</span></div>'+
-   '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th></tr></thead><tbody id="suratkuRows"><tr><td colspan="9">Memuat data surat…</td></tr></tbody></table></div><p class="table-empty" id="suratkuEmpty" hidden></p>'+
-   '<div class="suratku-footnote"><i data-lucide="info"></i><span>Kolom Disposisi menggabungkan isi kolom G–I. Kolom lain mengikuti urutan dan nama kolom sumber Excel.</span></div></section>';
+   '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="suratkuRows"><tr><td colspan="11">Memuat data surat…</td></tr></tbody></table></div><p class="table-empty" id="suratkuEmpty" hidden></p><p class="save-feedback" id="suratkuSaveFeedback" aria-live="polite"></p>'+
+   '<div class="suratku-footnote"><i data-lucide="info"></i><span>Data lama dipertahankan. Status tindak lanjut memakai kolom L; kolom pegawai mulai M tidak diubah.</span></div></section>';
  }else{
   const label=currentPersuratanSection==="srikandi"?"SRIKANDI":"KONVENSIONAL";
   body='<section class="correspondence-workspace"><div class="correspondence-section-label"><span class="correspondence-section-icon"><i data-lucide="'+(currentPersuratanSection==="srikandi"?"file-check-2":"file-text")+'"></i></span><div><h2>'+label+'</h2><p>Ruang kendali surat masuk dan disposisi melalui kanal '+label+'.</p></div></div></section>';
@@ -187,6 +276,11 @@ async function renderPersuratan(){
  main.querySelectorAll("[data-correspondence]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.correspondence;renderPersuratan()}));
  main.querySelectorAll("[data-quarter]").forEach(b=>b.addEventListener("click",()=>{currentSuratkuQuarter=b.dataset.quarter;renderPersuratan()}));
  const search=document.getElementById("suratkuSearch");if(search)search.addEventListener("input",renderSuratkuRows);
+ document.getElementById("suratkuAdd")?.addEventListener("click",()=>openSuratkuEntry(null));
+ document.getElementById("suratkuEntryForm")?.addEventListener("submit",submitSuratkuEntry);
+ document.getElementById("suratkuEntryClose")?.addEventListener("click",closeSuratkuEntry);
+ document.getElementById("suratkuEntryCancel")?.addEventListener("click",closeSuratkuEntry);
+ document.getElementById("suratkuEntryDelete")?.addEventListener("click",deleteSuratkuEntry);
  icons();dates();
  if(currentPersuratanSection==="suratku"){await loadSuratkuData();renderSuratkuRows();if(suratkuLoadError){const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}}
 }
