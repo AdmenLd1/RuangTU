@@ -541,3 +541,55 @@
 .employee-breakdown-card:focus-within{outline:3px solid rgba(0,164,169,.22);outline-offset:2px}
 @media(max-width:760px){.employee-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-status-overview{padding:15px}.employee-breakdown-grid{grid-template-columns:1fr}.employee-breakdown-heading{padding:2px 1px 0}}
 @media(max-width:390px){.employee-status-item{padding:11px 10px}.employee-status-item>span{font-size:10px}.employee-status-item>strong{font-size:22px}}
+
+
+/* Readability refinement — stronger text contrast, comfortable type sizes and clear status colors */
+.sidebar-label{color:#526873;font-size:10px;font-weight:800;letter-spacing:.9px}
+.nav-link{color:#294651;font-size:12.5px;font-weight:600}
+.nav-link svg{color:#315967}
+.nav-link:hover{background:#eaf5f4;color:#075f65}
+.nav-link.active{background:#dff2ef;color:#075e63;font-weight:750}
+.nav-link.active svg{color:#075e63}
+.nav-chevron{color:#49636d;opacity:.8}
+.brand-copy small,.sidebar-note p,.sidebar-version{color:#4e6670}
+.sidebar-note strong{font-size:11px}
+.employee-headerbar .employee-tab{color:#294651;font-size:12px;font-weight:650}
+.employee-headerbar .employee-tab.active{color:#075f65;font-weight:800}
+.employee-data-panel,.employee-breakdown-wrap{color:#142f3a}
+.employee-data-meta span,.employee-access-copy p,.employee-auth-message,.employee-data-note{color:#405963;font-size:11.5px}
+.employee-data-table{font-size:12px;min-width:2440px;width:2440px}
+.employee-data-table thead .employee-group-row th{font-size:11px}
+.employee-data-table thead .employee-column-row th{font-size:11px;line-height:1.35;padding:10px 9px}
+.employee-data-table tbody td{font-size:12px;line-height:1.55;padding:12px 10px;overflow-wrap:anywhere;word-break:normal}
+.employee-data-table th:nth-child(2),.employee-data-table td:nth-child(2){width:230px;min-width:230px;max-width:230px;left:64px}
+.employee-data-table th:nth-child(4),.employee-data-table td:nth-child(4){width:150px;min-width:150px}
+.employee-data-table th:nth-child(7),.employee-data-table td:nth-child(7){width:185px;min-width:185px}
+.employee-data-table th:nth-child(8),.employee-data-table td:nth-child(8){width:175px;min-width:175px}
+.employee-data-table th:nth-child(9),.employee-data-table td:nth-child(9){width:250px;min-width:250px}
+.employee-data-table th:nth-child(10),.employee-data-table td:nth-child(10){width:145px;min-width:145px}
+.employee-data-table th:nth-child(11),.employee-data-table td:nth-child(11),.employee-data-table th:nth-child(12),.employee-data-table td:nth-child(12){width:170px;min-width:170px}
+.employee-data-table th:nth-child(14),.employee-data-table td:nth-child(14){width:165px;min-width:165px}
+.employee-data-table th:nth-child(17),.employee-data-table td:nth-child(17){width:145px;min-width:145px}
+.employee-data-table td:nth-child(7),.employee-data-table td:nth-child(8),.employee-data-table td:nth-child(11),.employee-data-table td:nth-child(12),.employee-data-table td:nth-child(17){white-space:normal;overflow-wrap:anywhere}
+.employee-data-table .employee-status-pill{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:800;line-height:1.35;white-space:normal;text-align:center;border:1px solid transparent}
+.employee-data-table .employee-status-pill.pns{background:#f6e8c7;color:#68450a;border-color:#e4c98d}
+.employee-data-table .employee-status-pill.pppk{background:#dceeff;color:#174f85;border-color:#a9cbed}
+.employee-data-table .employee-status-pill.pppkpw{background:#e0f3df;color:#27652d;border-color:#b5d9b1}
+.employee-data-table .employee-status-pill.blud{background:#eee5fb;color:#59378a;border-color:#d1bce9}
+.employee-data-table .employee-status-pill.other{background:#e8eef0;color:#344f59;border-color:#cbd8dc}
+.employee-breakdown-heading p,.employee-breakdown-row{color:#243f49;font-size:12px}
+.employee-breakdown-row strong{font-size:12px}
+.employee-breakdown-card-head h3{font-size:15px}
+.employee-breakdown-card-head>div span{font-size:11px;color:#3e5963}
+.employee-status-item>span{font-size:12px;color:#203b45}
+.employee-status-item>small{font-size:10px;color:#405963}
+.employee-status-item.pns{border-top-color:#b58a35}
+.employee-status-item.pppk{border-top-color:#2584c7}
+.employee-status-item.paruh-waktu{border-top-color:#5c9e55}
+.employee-status-item.blud{border-top-color:#8060b2}
+@media(max-width:680px){
+ .employee-data-table{width:2440px;min-width:2440px}
+ .employee-data-table th:nth-child(2),.employee-data-table td:nth-child(2){width:230px;min-width:230px;max-width:230px}
+ .nav-link{font-size:13px}
+ .employee-breakdown-row{font-size:12px}
+}
