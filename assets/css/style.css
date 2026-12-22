@@ -860,3 +860,35 @@
  .suratku-filter-note{font-size:11px}
  .suratku-table{min-width:1180px}
 }
+
+/* SURATKU v0.1.31 */
+.suratku-table-wrap{max-height:68vh;overflow:auto;position:relative;isolation:isolate}
+.suratku-table thead th{position:sticky;top:0;z-index:4;background:#e4f0f2;box-shadow:0 1px 0 #b9cdd2}
+.suratku-status{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800;white-space:nowrap}
+.suratku-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.suratku-status.pending{color:#a52c28;background:#fff0ef}
+.suratku-status.waiting{color:#9b6500;background:#fff5dc}
+.suratku-status.disposed{color:#176c91;background:#e8f4fb}
+.suratku-status.done{color:#167448;background:#e8f7ed}
+.suratku-row-actions{text-align:center;white-space:nowrap}
+.suratku-edit,.suratku-close-entry{width:31px;height:31px;border:0;border-radius:8px;background:#e8f4f8;color:#176c91;display:inline-grid;place-items:center;cursor:pointer}
+.suratku-edit svg,.suratku-close-entry svg{width:15px;height:15px}
+.suratku-entry-toolbar{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.suratku-add-button,.suratku-save-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:0;border-radius:9px;background:linear-gradient(110deg,#007d83,#00a58e);color:#fff;font:700 12px var(--font-primary);cursor:pointer}
+.suratku-add-button:disabled{opacity:.45;cursor:not-allowed}
+.suratku-add-button svg,.suratku-save-button svg{width:16px;height:16px}
+.suratku-mode-note{font-size:11px;color:#526b75;font-weight:600}
+.suratku-entry-form{padding:17px;border:1px solid #c9dfdc;border-radius:12px;background:#f5faf8;display:flex;flex-direction:column;gap:14px}
+.suratku-entry-form[hidden]{display:none}
+.suratku-entry-heading{display:flex;align-items:center;justify-content:space-between}
+.suratku-entry-heading h3{margin:4px 0 0;color:#123b4a;font-size:17px}
+.suratku-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.suratku-entry-grid label{display:flex;flex-direction:column;gap:6px;color:#234957;font-size:11px;font-weight:700}
+.suratku-entry-grid input,.suratku-entry-grid select{width:100%;min-width:0;height:39px;border:1px solid #c5d8d9;border-radius:8px;padding:0 10px;background:#fff;color:#183c49;font:500 12px var(--font-primary)}
+.suratku-entry-grid input:focus,.suratku-entry-grid select:focus{outline:2px solid #00a4a933;border-color:#009b98}
+.suratku-entry-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.suratku-cancel-button,.suratku-delete-button{padding:9px 13px;border:0;border-radius:8px;background:#e8eeee;color:#365661;font:700 11px var(--font-primary);cursor:pointer}
+.suratku-delete-button{margin-right:auto;background:#fff0ef;color:#b43d35}
+.suratku-save-button{font-size:11px}
+@media(max-width:760px){.suratku-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.suratku-table-wrap{max-height:65vh}}
+@media(max-width:480px){.suratku-entry-grid{grid-template-columns:1fr}.suratku-entry-toolbar{align-items:flex-start;flex-direction:column}.suratku-entry-actions>*{flex:1}.suratku-delete-button{margin-right:0}}
