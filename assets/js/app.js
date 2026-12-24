@@ -307,7 +307,7 @@ function exportSuratkuPdf(){const rows=suratkuDataCache?.[currentSuratkuQuarter]
    '<div class="suratku-footnote"><i data-lucide="info"></i><span></span></div></section>';
  }else{
   const label=currentPersuratanSection==="srikandi"?"SRIKANDI":"KONVENSIONAL";
-  body='<section class="correspondence-workspace"><div class="correspondence-section-label"><span class="correspondence-section-icon"><i data-lucide="'+(currentPersuratanSection==="srikandi"?"file-check-2":"file-text")+'"></i></span><div><h2>'+label+'</h2><p>Ruang kendali surat masuk dan disposisi melalui kanal '+label+'.</p></div></div></section>';
+  body=buildOtherChannelMarkup(label);
  }
  main.innerHTML='<section class="page-heading correspondence-page-heading"><div><span class="eyebrow">ADMINISTRASI PERSURATAN</span><h1>Kendali Digital Surat Masuk dan Disposisi</h1><p>Pengelolaan surat masuk dan proses disposisi melalui kanal persuratan.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+body;
  main.querySelectorAll("[data-correspondence]").forEach(b=>b.addEventListener("click",()=>{currentPersuratanSection=b.dataset.correspondence;renderPersuratan()}));
@@ -321,6 +321,78 @@ function exportSuratkuPdf(){const rows=suratkuDataCache?.[currentSuratkuQuarter]
  document.getElementById("suratkuEntryDelete")?.addEventListener("click",deleteSuratkuEntry);
  icons();dates();
  if(currentPersuratanSection==="suratku"){await loadSuratkuData();renderSuratkuRows();if(suratkuLoadError){const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}}
+ else{await loadOtherChannel();renderOtherChannelRows();bindOtherChannelForm();}
+}
+
+let otherChannelRows=[],otherChannelEditingRow=null,otherChannelBusy=false;
+function channelLabel(){return currentPersuratanSection==="srikandi"?"SRIKANDI":"KONVENSIONAL"}
+function buildOtherChannelMarkup(label){
+ const sheetId=currentPersuratanSection==="srikandi"?"1aUrN0PljDSAuNs_F75oPAN_mlRhsjtqsoGBGtpWBGsI":"1m3Nn1CmL3WDLQXDb18-LUi6kmB_n5GZ61WbryPxNj2Q";
+ return '<section class="suratku-workspace"><div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk '+label+'</h2><p>Formulir dan pencatatan dengan struktur yang sama seperti SURATKU.</p></div><div class="suratku-toolbar-actions"><button type="button" class="suratku-export-button" id="otherExportPdf"><i data-lucide="file-down"></i> Export Laporan PDF</button><a class="suratku-source-link" href="https://docs.google.com/spreadsheets/d/'+sheetId+'/edit" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Buka Spreadsheet</a></div></div>'+
+ '<div class="suratku-data-head"><div><h3>'+label+'</h3><p>Database '+label+' · Sheet1</p></div><span class="suratku-total" id="otherTotal">Memuat data…</span></div>'+
+ '<div class="suratku-entry-toolbar"><button type="button" class="suratku-add-button" id="otherAdd"><i data-lucide="plus"></i> Tambah Surat</button></div>'+
+ '<form class="suratku-entry-form" id="otherEntryForm" hidden><div class="suratku-entry-heading"><div><span class="suratku-eyebrow">FORMULIR '+label+'</span><h3 id="otherEntryTitle">Tambah Surat Masuk</h3></div><button type="button" class="suratku-close-entry" id="otherClose"><i data-lucide="x"></i></button></div>'+
+ '<div class="suratku-entry-grid"><label>Nomor Surat<input id="otherNo" required></label><label>Tanggal Surat Masuk<input id="otherDate" type="date" required></label><label>Asal Surat<input id="otherOrigin" required></label><label>Perihal<input id="otherSubject" required></label><label>Tanggal Pelaksanaan<input id="otherEventDate" type="date"></label><label class="suratku-disposition-field">Disposisi (maksimal 3 orang)<div class="suratku-multi-select" id="otherPicker"><button type="button" class="suratku-multi-trigger" id="otherTrigger"><span id="otherSummary">Pilih penerima disposisi</span><i data-lucide="chevron-down"></i></button><div class="suratku-multi-menu" id="otherMenu" hidden><input id="otherSearchNames" type="search" placeholder="Cari nama pegawai…"><div id="otherOptions"></div></div></div></label><label>Keterangan<input id="otherNotes"></label><label>Via<input id="otherVia" value="'+label+'"></label><label>Status Tindak Lanjut<select id="otherStatus"><option>Belum diproses</option><option>Menunggu tindak lanjut</option><option>Sudah didisposisikan</option><option>Selesai</option></select></label></div>'+
+ '<div class="suratku-entry-actions"><button type="button" class="suratku-cancel-button" id="otherCancel">Batal</button><button type="button" class="suratku-delete-button" id="otherDelete" hidden>Hapus</button><button type="submit" class="suratku-save-button" id="otherSave"><i data-lucide="save"></i> Simpan Data</button></div></form>'+
+ '<div class="suratku-filterbar"><label class="suratku-search"><i data-lucide="search"></i><input id="otherFilter" type="search" placeholder="Cari nomor surat, asal, atau perihal…"></label></div>'+
+ '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="otherRows"><tr><td colspan="11">Memuat data…</td></tr></tbody></table></div><p class="table-empty" id="otherEmpty" hidden></p></section>';
+}
+async function loadOtherChannel(){
+ try{const d=await suratkuJsonp({action:"entry_list",channel:currentPersuratanSection});otherChannelRows=Array.isArray(d.rows)?d.rows:[];}
+ catch(e){otherChannelRows=[];suratkuLoadError="Data "+channelLabel()+" belum dapat dimuat: "+e.message;const empty=document.getElementById("otherEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}
+}
+function renderOtherChannelRows(){
+ const tbody=document.getElementById("otherRows");if(!tbody)return;
+ const q=(document.getElementById("otherFilter")?.value||"").toLocaleLowerCase("id");
+ const list=otherChannelRows.filter(r=>[r.no,r.nomorSurat,r.tglMasuk,r.asal,r.perihal,r.tglPelaksanaan,r.disposisi,r.keterangan,r.via,r.status].join(" ").toLocaleLowerCase("id").includes(q));
+ tbody.innerHTML=list.map(r=>{const st=r.status||"Belum diproses",cls=st==="Selesai"?"done":st==="Menunggu tindak lanjut"?"waiting":st==="Sudah didisposisikan"?"disposed":"pending";return '<tr><td>'+escapeEmployeeHtml(r.no)+'</td><td>'+escapeEmployeeHtml(r.nomorSurat)+'</td><td>'+escapeEmployeeHtml(r.tglMasuk)+'</td><td>'+escapeEmployeeHtml(r.asal)+'</td><td>'+escapeEmployeeHtml(r.perihal)+'</td><td>'+escapeEmployeeHtml(r.tglPelaksanaan)+'</td><td>'+escapeEmployeeHtml((r.disposisi||[]).join("\\n")).replace(/\\n/g,"<br>")+'</td><td>'+escapeEmployeeHtml(r.keterangan||"")+'</td><td>'+escapeEmployeeHtml(r.via||"")+'</td><td><span class="suratku-status '+cls+'">'+escapeEmployeeHtml(st)+'</span></td><td class="suratku-row-actions"><button type="button" class="suratku-edit" data-other-edit="'+r.rowNumber+'"><i data-lucide="pencil"></i></button></td></tr>'}).join("");
+ const total=document.getElementById("otherTotal");if(total)total.textContent=list.length+" dari "+otherChannelRows.length+" surat";
+ document.getElementById("otherEmpty").hidden=list.length>0;
+ tbody.querySelectorAll("[data-other-edit]").forEach(b=>b.addEventListener("click",()=>openOtherEntry(Number(b.dataset.otherEdit))));
+ icons();
+}
+function bindOtherChannelForm(){
+ document.getElementById("otherAdd")?.addEventListener("click",()=>openOtherEntry(null));
+ document.getElementById("otherClose")?.addEventListener("click",closeOtherEntry);
+ document.getElementById("otherCancel")?.addEventListener("click",closeOtherEntry);
+ document.getElementById("otherEntryForm")?.addEventListener("submit",saveOtherEntry);
+ document.getElementById("otherDelete")?.addEventListener("click",deleteOtherEntry);
+ document.getElementById("otherFilter")?.addEventListener("input",renderOtherChannelRows);
+ document.getElementById("otherTrigger")?.addEventListener("click",()=>{document.getElementById("otherMenu").hidden=!document.getElementById("otherMenu").hidden});
+ document.getElementById("otherSearchNames")?.addEventListener("input",renderOtherDisposition);
+ document.getElementById("otherExportPdf")?.addEventListener("click",exportOtherPdf);
+ document.addEventListener("click",e=>{const p=document.getElementById("otherPicker"),m=document.getElementById("otherMenu");if(p&&m&&!p.contains(e.target))m.hidden=true});
+}
+function renderOtherDisposition(){
+ const host=document.getElementById("otherOptions");if(!host)return;const q=(document.getElementById("otherSearchNames").value||"").toLocaleLowerCase("id");
+ host.innerHTML=suratkuRecipientOptions.filter(n=>n.toLocaleLowerCase("id").includes(q)).map(n=>'<label class="suratku-recipient-option"><input type="checkbox" value="'+escapeEmployeeHtml(n)+'" '+(suratkuSelectedRecipients.includes(n)?"checked":"")+' '+(suratkuSelectedRecipients.length>=3&&!suratkuSelectedRecipients.includes(n)?"disabled":"")+'><span>'+escapeEmployeeHtml(n)+'</span></label>').join("");
+ host.querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{if(el.checked&&suratkuSelectedRecipients.length<3)suratkuSelectedRecipients.push(el.value);else suratkuSelectedRecipients=suratkuSelectedRecipients.filter(x=>x!==el.value);renderOtherDisposition();updateOtherSummary()}));updateOtherSummary();
+}
+function updateOtherSummary(){const el=document.getElementById("otherSummary");if(el)el.textContent=suratkuSelectedRecipients.length?suratkuSelectedRecipients.join(", "):"Pilih penerima disposisi"}
+function openOtherEntry(row){
+ const item=row?otherChannelRows.find(x=>Number(x.rowNumber)===row):null;otherChannelEditingRow=item?row:null;suratkuSelectedRecipients=(item?.disposisi||[]).slice(0,3);
+ document.getElementById("otherEntryForm").hidden=false;document.getElementById("otherEntryTitle").textContent=item?"Edit Data Surat":"Tambah Surat Masuk";
+ document.getElementById("otherNo").value=item?.nomorSurat||"";document.getElementById("otherDate").value=dateToInput(item?.tglMasuk);document.getElementById("otherOrigin").value=item?.asal||"";document.getElementById("otherSubject").value=item?.perihal||"";document.getElementById("otherEventDate").value=dateToInput(item?.tglPelaksanaan);document.getElementById("otherNotes").value=item?.keterangan||"";document.getElementById("otherVia").value=item?.via||channelLabel();document.getElementById("otherStatus").value=item?.status||"Belum diproses";document.getElementById("otherDelete").hidden=!item;renderOtherDisposition();document.getElementById("otherEntryForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeOtherEntry(){document.getElementById("otherEntryForm").hidden=true;otherChannelEditingRow=null}
+async function postOtherChannel(payload){
+ const endpoint=(window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"").trim();if(!endpoint)throw new Error("URL backend belum dikonfigurasi.");
+ const requestId="oc"+Date.now()+Math.random().toString(36).slice(2),frame=document.createElement("iframe"),name="otherPost"+requestId;payload.requestId=requestId;payload.channel=currentPersuratanSection;
+ frame.name=name;frame.hidden=true;const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";const input=document.createElement("input");input.type="hidden";input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
+ return new Promise((resolve,reject)=>{let done=false;const cleanup=()=>{clearTimeout(timer);window.removeEventListener("message",handler);frame.remove();form.remove()};const finish=e=>{if(done)return;done=true;cleanup();e?reject(new Error(e)):resolve()};const handler=async e=>{const d=e.data;if(!d||d.type!=="RUANGTU_SURATKU_RESULT"||d.requestId!==requestId)return;if(!d.ok){finish(d.message);return}try{await loadOtherChannel();renderOtherChannelRows();closeOtherEntry();finish()}catch(err){finish(err.message)}};window.addEventListener("message",handler);document.body.append(frame,form);const timer=setTimeout(()=>finish("Tidak menerima konfirmasi dari GAS. Perbarui deployment backend."),30000);form.submit()});
+}
+async function saveOtherEntry(e){
+ e.preventDefault();if(otherChannelBusy)return;const required=["otherNo","otherDate","otherOrigin","otherSubject"];if(required.some(id=>!document.getElementById(id).value.trim())){suratkuNotify("Lengkapi kolom wajib terlebih dahulu.","error");return}
+ otherChannelBusy=true;const btn=document.getElementById("otherSave");btn.disabled=true;
+ const record={nomorSurat:document.getElementById("otherNo").value.trim(),tglMasuk:inputToDate(document.getElementById("otherDate").value),asal:document.getElementById("otherOrigin").value.trim(),perihal:document.getElementById("otherSubject").value.trim(),tglPelaksanaan:inputToDate(document.getElementById("otherEventDate").value),disposisi:suratkuSelectedRecipients.slice(0,3),keterangan:document.getElementById("otherNotes").value.trim(),via:document.getElementById("otherVia").value.trim(),status:document.getElementById("otherStatus").value};
+ try{await postOtherChannel({action:otherChannelEditingRow?"update":"add",rowNumber:otherChannelEditingRow,record});suratkuNotify("Data "+channelLabel()+" berhasil disimpan.","success")}
+ catch(err){suratkuNotify(err.message,"error")}finally{otherChannelBusy=false;btn.disabled=false}
+}
+async function deleteOtherEntry(){if(!otherChannelEditingRow||!confirm("Hapus surat ini?"))return;try{await postOtherChannel({action:"delete",rowNumber:otherChannelEditingRow});suratkuNotify("Data berhasil dihapus.","success")}catch(e){suratkuNotify(e.message,"error")}}
+function exportOtherPdf(){
+ const list=otherChannelRows;const label=channelLabel(),esc=escapeEmployeeHtml;const w=window.open("","_blank");if(!w){suratkuNotify("Izinkan pop-up untuk membuat PDF.","error");return}
+ const body=list.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(r.nomorSurat)+"</td><td>"+esc(r.tglMasuk)+"</td><td>"+esc(r.asal)+"</td><td>"+esc(r.perihal)+"</td><td>"+esc(r.tglPelaksanaan)+"</td><td>"+esc((r.disposisi||[]).join(", "))+"</td><td>"+esc(r.keterangan||"")+"</td><td>"+esc(r.via||"")+"</td><td>"+esc(r.status||"")+"</td></tr>").join("");
+ w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Laporan "+label+"</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial;color:#173746}h1{font-size:18px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbc;padding:5px;text-align:left;vertical-align:top}th{background:#e9f5f3}</style></head><body><h1>LAPORAN SURAT MASUK "+label+"</h1><p>UPT Puskesmas Lendah I · "+list.length+" surat</p><table><thead><tr><th>No</th><th>Nomor</th><th>Tgl Masuk</th><th>Asal</th><th>Perihal</th><th>Tgl Pelaksanaan</th><th>Disposisi</th><th>Keterangan</th><th>Via</th><th>Status</th></tr></thead><tbody>"+body+"</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>");w.document.close();
 }
 
 function renderKepegawaian(){
