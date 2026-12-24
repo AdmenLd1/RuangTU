@@ -261,7 +261,7 @@ async function submitSuratkuEntry(event){
  if(!suratkuLiveMode){suratkuNotify("Backend SURATKU belum terhubung. Muat ulang halaman dan periksa koneksi.","error");return}
  const ids=["suratkuEntryNo","suratkuEntryDate","suratkuEntryOrigin","suratkuEntrySubject"];
  const missing=ids.find(id=>!document.getElementById(id)?.value.trim());
- if(missing){const el=document.getElementById(missing);suratkuNotify("Lengkapi semua kolom wajib, termasuk kode akses pengelola.","error");el?.focus();return}
+ if(missing){const el=document.getElementById(missing);suratkuNotify("Lengkapi semua kolom wajib.","error");el?.focus();return}
  const code=document.getElementById("suratkuEntryCode").value.trim();
  const record={
   nomorSurat:document.getElementById("suratkuEntryNo").value.trim(),
