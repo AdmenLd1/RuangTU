@@ -306,7 +306,7 @@ async function renderPersuratan(){
  const search=document.getElementById("suratkuSearch");if(search)search.addEventListener("input",renderSuratkuRows);
  document.getElementById("suratkuAdd")?.addEventListener("click",()=>openSuratkuEntry(null));
  document.getElementById("suratkuEntryForm")?.addEventListener("submit",submitSuratkuEntry);
- document.getElementById("suratkuSaveButton")?.addEventListener("click",()=>{const form=document.getElementById("suratkuEntryForm");if(form)submitSuratkuEntry({preventDefault:()=>{}})});
+ document.getElementById("suratkuSaveButton")?.addEventListener("click",async(event)=>{event.preventDefault();const button=event.currentTarget;if(button.dataset.busy==="1")return;button.dataset.busy="1";button.disabled=true;const original=button.innerHTML;button.textContent="Memproses…";try{const form=document.getElementById("suratkuEntryForm");if(!form)throw new Error("Formulir tidak ditemukan.");await submitSuratkuEntry({preventDefault:()=>{}})}catch(error){suratkuNotify(error?.message||"Terjadi kesalahan saat menyimpan.","error")}finally{button.dataset.busy="0";button.disabled=false;button.innerHTML=original;if(window.lucide)window.lucide.createIcons()}});
  document.getElementById("suratkuEntryClose")?.addEventListener("click",closeSuratkuEntry);
  document.getElementById("suratkuEntryCancel")?.addEventListener("click",closeSuratkuEntry);
  document.getElementById("suratkuEntryDelete")?.addEventListener("click",deleteSuratkuEntry);
