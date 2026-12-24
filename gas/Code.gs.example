@@ -197,7 +197,7 @@ function simanjaContactSheet_(){
   var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),name="SIMANJA_KONTAK",sh=ss.getSheetByName(name),headers=["BULAN","ID PEGAWAI","NAMA PEGAWAI","KONTAK SEHAT","KONTAK SAKIT","WAKTU INPUT","PENGINPUT","KETERANGAN"];
   if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh;
 }
-function simanjaContactSettings_(){var props=PropertiesService.getScriptProperties();return {targetSehat:Number(props.getProperty("SIMANJA_TARGET_KONTAK_SEHAT"))||170,rewardSehat:Number(props.getProperty("SIMANJA_REWARD_KONTAK_SEHAT"))||100000,targetSakit:Number(props.getProperty("SIMANJA_TARGET_KONTAK_SAKIT"))||85,rewardSakit:Number(props.getProperty("SIMANJA_REWARD_KONTAK_SAKIT"))||100000}}
+function simanjaContactSettings_(){var s=simanjaSettingsSheet_();return {targetSehat:s.TARGET_KONTAK_SEHAT||170,rewardSehat:s.REWARD_KONTAK_SEHAT||100000,targetSakit:s.TARGET_KONTAK_SAKIT||85,rewardSakit:s.REWARD_KONTAK_SAKIT||100000}}
 function simanjaContactReward_(value,target,reward){value=Math.max(0,Number(value)||0);target=Math.max(0,Number(target)||0);reward=Math.max(0,Number(reward)||0);return target>0?Math.round(reward*Math.min(value/target,1)):0}
 function simanjaSaveContacts_(payload){
   try{var month=String(payload.month||""),rows=payload.rows||[];if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error("Periode bulan tidak valid.");if(!Array.isArray(rows))throw new Error("Data kontak tidak valid.");
