@@ -916,3 +916,19 @@
 @keyframes suratkuAlertIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 #suratkuFeedbackLayer{z-index:2147483000;pointer-events:none}#suratkuFeedbackLayer.show{pointer-events:auto}#suratkuAlertStack{z-index:2147483001;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+
+
+/* SURATKU entry dropdown refinements */
+.suratku-entry-grid select,
+.suratku-entry-grid input{width:100%;min-width:0}
+.suratku-disposition-field{position:relative;min-width:0}
+.suratku-multi-select{position:relative}
+.suratku-multi-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border:1px solid #cbd9df;border-radius:10px;background:#fff;color:#19384a;text-align:left;font:inherit;cursor:pointer}
+.suratku-multi-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suratku-multi-menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:300px;overflow:auto;padding:9px;background:#fff;border:1px solid #cbd9df;border-radius:12px;box-shadow:0 12px 30px rgba(16,54,75,.16)}
+.suratku-multi-menu[hidden]{display:none}
+.suratku-multi-menu>input{width:100%;margin-bottom:8px;padding:9px 11px;border:1px solid #d4e0e5;border-radius:8px}
+.suratku-recipient-option{display:flex;align-items:center;gap:9px;padding:8px 7px;border-radius:7px;color:#19384a;font-size:13px;cursor:pointer}
+.suratku-recipient-option:hover{background:#eef9f8}
+.suratku-recipient-option input{width:16px;height:16px;flex:0 0 auto;accent-color:#00a4a9}
+.suratku-entry-grid label small{display:block;margin-top:5px;color:#526b79;font-size:11px;font-weight:400}
