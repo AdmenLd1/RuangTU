@@ -213,7 +213,7 @@ function openSuratkuEntry(rowNumber){
  document.getElementById("suratkuEntryNotes").value=item?.keterangan||"";
  document.getElementById("suratkuEntryVia").value=item?.via||"Suratku";
  document.getElementById("suratkuEntryStatus").value=item?.status||"Sudah didisposisikan";
- document.getElementById("suratkuEntryCode").value="";
+
  document.getElementById("suratkuEntryDelete").hidden=!item;
  form.scrollIntoView({behavior:"smooth",block:"start"});
 }
