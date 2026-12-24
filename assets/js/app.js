@@ -180,6 +180,7 @@ async function loadSuratkuData(){
   const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
   let data;
   if(!endpoint)throw new Error("URL backend belum dikonfigurasi. Data persuratan tidak tersedia secara publik.");
+  await ensurePortalSession();
   data=await suratkuJsonp({action:"list",year:currentSuratkuYear});suratkuLiveMode=true
   if(!data||!["tb1","tb2","tb3","tb4"].every(key=>Array.isArray(data[key])))throw new Error("Format data tidak sesuai");
   if(!Array.isArray(data.tb1))data.tb1=[];if(!Array.isArray(data.tb2))data.tb2=[];
@@ -352,7 +353,7 @@ function buildOtherChannelMarkup(label){
  '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="otherRows"><tr><td colspan="11">Memuat data…</td></tr></tbody></table></div><p class="table-empty" id="otherEmpty" hidden></p></section>';
 }
 async function loadOtherChannel(){
- try{const d=await suratkuJsonp({action:"entry_list",channel:currentPersuratanSection});otherChannelRows=Array.isArray(d.rows)?d.rows:[];}
+ try{await ensurePortalSession();const d=await suratkuJsonp({action:"entry_list",channel:currentPersuratanSection});otherChannelRows=Array.isArray(d.rows)?d.rows:[];}
  catch(e){otherChannelRows=[];suratkuLoadError="Data "+channelLabel()+" belum dapat dimuat: "+e.message;const empty=document.getElementById("otherEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}
 }
 function renderOtherChannelRows(){
