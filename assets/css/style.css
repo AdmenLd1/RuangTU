@@ -1490,3 +1490,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .archive-card-grid{grid-template-columns:1fr}
  .archive-form-title{margin-bottom:9px}
 }
+
+/* Subkategori arsip bersifat statis; animasi hanya pada navigasi modul utama */
+.archive-headerbar .archive-tab,
+.archive-headerbar .archive-tab:hover,
+.archive-headerbar .archive-tab:focus-visible,
+.archive-headerbar .archive-tab:active,
+.archive-headerbar .archive-tab.active{
+ transition:none!important;
+ animation:none!important;
+ transform:none!important;
+}
+.archive-headerbar .archive-tab:hover{box-shadow:none!important}
