@@ -1225,3 +1225,23 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 /* CUTI record entry and history */
 .leave-entry-toolbar,.leave-record-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}.leave-entry-toolbar{padding-top:15px;border-top:1px solid #edf1f2}.leave-entry-toolbar strong,.leave-record-heading h3{margin:0;color:#294b58;font-size:13px}.leave-entry-toolbar span,.leave-record-heading p{margin:0;color:#82939a;font-size:10px}.leave-entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #e7edef;border-radius:11px;background:#fbfdfd}.leave-field{display:grid;gap:6px;color:#536d77;font-size:10px;font-weight:700}.leave-field-wide{grid-column:span 3}.leave-field input,.leave-field select,.leave-field textarea{width:100%;min-height:38px;padding:9px 10px;border:1px solid #dce6e9;border-radius:8px;background:#fff;color:#294b58;font:500 11px var(--font-primary,Arial);outline:none}.leave-field textarea{resize:vertical}.leave-field input:focus,.leave-field select:focus,.leave-field textarea:focus{border-color:#48a7a5;box-shadow:0 0 0 3px #168e9114}.leave-field input[readonly]{background:#f1f5f6;color:#607780}.leave-form-actions{grid-column:span 3;display:flex;align-items:center;justify-content:space-between;gap:12px}.leave-form-actions>div{display:flex;gap:8px}.leave-form-actions button{min-height:36px}.leave-record-heading{margin-top:24px}.leave-record-table td small{display:block;margin-top:3px;color:#82939a;font-size:9px}@media(max-width:700px){.leave-entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}.leave-field-wide,.leave-form-actions{grid-column:span 2}}@media(max-width:440px){.leave-entry-form{grid-template-columns:1fr}.leave-field-wide,.leave-form-actions{grid-column:span 1}.leave-form-actions{align-items:flex-start;flex-direction:column}.leave-entry-toolbar{align-items:flex-start;flex-direction:column}}
 .leave-date-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.leave-date-row{display:flex;align-items:center;gap:6px}.leave-date-row input{flex:1;min-width:0}.leave-date-remove,.leave-date-add{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 9px;border:1px solid #dce6e9;border-radius:8px;background:#fff;color:#536d77;cursor:pointer}.leave-date-remove svg,.leave-date-add svg{width:14px;height:14px}.leave-date-remove:disabled{opacity:.35;cursor:not-allowed}.leave-date-add{justify-self:start;margin-top:2px;color:#147f82;border-color:#c9e3e1;background:#f5fbfa;font-size:10px;font-weight:700}@media(max-width:440px){.leave-date-list{grid-template-columns:1fr}}
+/* CUTI form visibility, shared feedback and employee delegation */
+.leave-entry-form[hidden]{display:none!important}
+.leave-entry-toolbar{align-items:center}
+.leave-entry-toolbar>div{display:grid;gap:4px}
+.leave-form-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid #b9dfdc;border-radius:9px;background:#eaf8f6;color:#087b7e;font:700 10px var(--font-primary,Arial);cursor:pointer;white-space:nowrap}
+.leave-form-toggle svg{width:15px;height:15px}
+.leave-field select{width:100%;min-height:38px;padding:9px 10px;border:1px solid #dce6e9;border-radius:8px;background:#fff;color:#294b58;font:500 11px var(--font-primary,Arial);outline:none}
+.leave-field select:focus{border-color:#48a7a5;box-shadow:0 0 0 3px #168e9114}
+/* Alerts use strong semantic colors and sit at the top-right */
+#suratkuAlertStack{top:18px!important;right:18px!important;left:auto!important;bottom:auto!important;transform:none!important;width:min(390px,calc(100vw - 36px))!important}
+.suratku-alert{background:#e8f7ef;border:1px solid #82cda4;border-left:5px solid #15945b;color:#123f2c;border-radius:12px;padding:14px 15px;box-shadow:0 12px 34px rgba(9,37,54,.18)}
+.suratku-alert strong{color:#12643f}
+.suratku-alert p{color:#244f3b}
+.suratku-alert.error{background:#fff0ee;border-color:#efa49d;border-left-color:#d83d32}
+.suratku-alert.error strong{color:#a8241c}
+.suratku-alert.error p{color:#742e29}
+.suratku-alert-icon{background:#c9f0d9;color:#087b43}
+.suratku-alert.error .suratku-alert-icon{background:#ffd8d3;color:#b52d24}
+.suratku-alert button{color:inherit}
+@media(max-width:600px){#suratkuAlertStack{top:12px!important;right:12px!important;width:calc(100vw - 24px)!important}}
