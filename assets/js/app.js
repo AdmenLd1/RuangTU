@@ -179,8 +179,8 @@ async function loadSuratkuData(){
  try{
   const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
   let data;
-  if(endpoint){data=await suratkuJsonp({action:"list",year:currentSuratkuYear});suratkuLiveMode=true}
-  else{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);data=await response.json();suratkuLiveMode=false}
+  if(!endpoint)throw new Error("URL backend belum dikonfigurasi. Data persuratan tidak tersedia secara publik.");
+  data=await suratkuJsonp({action:"list",year:currentSuratkuYear});suratkuLiveMode=true
   if(!data||!["tb1","tb2","tb3","tb4"].every(key=>Array.isArray(data[key])))throw new Error("Format data tidak sesuai");
   if(!Array.isArray(data.tb1))data.tb1=[];if(!Array.isArray(data.tb2))data.tb2=[];
   suratkuSpreadsheetUrl=data.spreadsheetUrl||"";suratkuDataCache=data;return data;
