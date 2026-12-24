@@ -1625,3 +1625,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .simanja-settings-footer>span svg{width:14px;height:14px;color:#087f83;flex:none}
 .simanja-settings-footer button{white-space:nowrap}
 @media(max-width:700px){.simanja-settings-intro{align-items:flex-start;flex-direction:column}.simanja-settings-lock{align-self:flex-start}.simanja-settings-grid{grid-template-columns:1fr}.simanja-settings-footer{align-items:stretch;flex-direction:column}.simanja-settings-footer button{width:100%}.simanja-japel-toolbar{align-items:stretch;flex-direction:column}.simanja-japel-search{width:100%}}
+
+/* SIMANJA simplified navigation and period-based reports */
+.simanja-workspace{gap:12px}
+.simanja-intro{padding:14px 16px;margin-bottom:12px;border-radius:12px}
+.simanja-intro h2{font-size:20px;margin:2px 0 4px}
+.simanja-intro p{font-size:11px;line-height:1.5;color:#15232b;max-width:720px}
+.simanja-kind-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 12px;border-bottom:1px solid #e5edef;margin-bottom:12px}
+.simanja-kind-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid #dce7e9;border-radius:8px;background:#fff;color:#142c36;font-size:10px;font-weight:750;transition:none!important;transform:none!important}
+.simanja-kind-tabs button svg{width:14px;height:14px}
+.simanja-kind-tabs button.active{background:#e8f6f4;border-color:#9bd5ce;color:#087f83;box-shadow:inset 0 -2px 0 #159b91}
+.simanja-entry-panel{padding:14px;border-radius:12px}
+.simanja-entry-head{align-items:center;gap:14px;margin-bottom:6px}
+.simanja-entry-head h3{font-size:15px;margin:2px 0 4px}
+.simanja-entry-head p{font-size:10px;line-height:1.45;color:#17212b}
+.simanja-range-filter{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:10px 11px;background:#f2f8f8;border:1px solid #dce9e9;border-radius:9px}
+.simanja-range-filter label{display:flex;flex-direction:column;gap:4px;color:#17212b;font-size:10px;font-weight:750}
+.simanja-range-filter input{height:34px;min-width:145px;padding:0 9px;border:1px solid #cbdde0;border-radius:7px;background:#fff;color:#111827;font:600 11px var(--font-primary)}
+.simanja-range-filter button{min-height:34px;padding:7px 12px}
+.simanja-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:9px 11px;background:#f5f9fa;border:1px solid #e2ebed;border-radius:8px}
+.simanja-list-toolbar strong{font-size:11px;color:#123b4b}
+.simanja-list-toolbar span{font-size:10px;color:#17212b}
+.simanja-table{font-size:10px}
+.simanja-table th{font-size:9px;letter-spacing:.02em}
+.simanja-table td{font-size:10px}
+.simanja-table td strong{font-size:10px;color:#142c36}
+.simanja-table td small{font-size:9px;color:#17212b}
+.simanja-attendance-recap{min-width:900px}
+.simanja-finance-table{min-width:1060px}
+.simanja-entry-actions{margin-top:10px;padding-top:10px}
+.simanja-footnote{font-size:9px;color:#17212b}
+@media(max-width:700px){
+ .simanja-intro{align-items:flex-start}
+ .simanja-mark{display:none}
+ .simanja-entry-panel{padding:10px}
+ .simanja-entry-head{align-items:stretch;flex-direction:column}
+ .simanja-range-filter{display:grid;grid-template-columns:1fr 1fr}
+ .simanja-range-filter label input{min-width:0;width:100%}
+ .simanja-range-filter button{grid-column:1/-1;width:100%}
+ .simanja-kind-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .simanja-kind-tabs button{justify-content:flex-start;width:100%;padding:8px}
+}
