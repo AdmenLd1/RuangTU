@@ -121,7 +121,7 @@ function portalLogin(code){
   const input=document.createElement("input");input.type="hidden";input.name="payload";input.value=JSON.stringify({action:"login",accessCode:code,requestId});form.appendChild(input);
   let done=false,timer;const cleanup=()=>{clearTimeout(timer);window.removeEventListener("message",handler);frame.remove();form.remove();portalLoginPromise=null};
   const finish=(err,token)=>{if(done)return;done=true;cleanup();if(err)reject(new Error(err));else{portalSessionToken=token;resolve(token)}};
-  const handler=e=>{const d=e.data;if(e.source!==frame.contentWindow||!d||d.type!=="RUANGTU_AUTH_RESULT"||d.requestId!==requestId)return;if(!d.ok||!d.token){finish(d.message||"Kode akses tidak valid.");return}finish("",d.token)};
+  const handler=e=>{const d=e.data;if(!d||d.type!=="RUANGTU_AUTH_RESULT"||d.requestId!==requestId)return;if(!d.ok||!d.token){finish(d.message||"Kode akses tidak valid.");return}finish("",d.token)};
   window.addEventListener("message",handler);document.body.append(frame,form);timer=setTimeout(()=>finish("Login tidak mendapat respons dari backend."),20000);try{form.submit()}catch(err){finish(err.message||"Login gagal.")}
  });return portalLoginPromise;
 }
