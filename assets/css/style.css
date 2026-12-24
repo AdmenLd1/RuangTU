@@ -914,3 +914,5 @@
 .suratku-alert button{margin-left:auto;border:0;background:transparent;color:#78909b;font-size:22px;line-height:1;cursor:pointer}
 .suratku-alert.hide{opacity:0;transform:translateY(8px);transition:.25s}
 @keyframes suratkuAlertIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+#suratkuFeedbackLayer{z-index:2147483000;pointer-events:none}#suratkuFeedbackLayer.show{pointer-events:auto}#suratkuAlertStack{z-index:2147483001;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
