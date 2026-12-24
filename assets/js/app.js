@@ -108,9 +108,10 @@ const employeeSections=[
  {id:"ringkasan",title:"Ringkasan",icon:"layout-dashboard",desc:"Ikhtisar jumlah pegawai dan komposisi jabatan."},
  {id:"data-pegawai",title:"Data Pegawai",icon:"users",desc:"Direktori dan informasi setiap pegawai."},
  {id:"peta-jabatan",title:"Peta Jabatan",icon:"network",desc:"Diagram struktur jabatan dan kebutuhan organisasi."},
- {id:"cuti-turun-jaga",title:"Cuti dan Turun Jaga",icon:"calendar-days",desc:"Pencatatan cuti dan jadwal turun jaga pegawai."}
+ {id:"cuti",title:"CUTI",icon:"calendar-days",desc:"Kendali pencatatan cuti pegawai."}
 ];
 let currentEmployeeSection="ringkasan";
+let currentCutiCategory="pns";
 
 let employeeRows=[],portalSessionToken="",portalLoginPromise=null;
 function portalLogin(code){
@@ -478,13 +479,17 @@ function renderKepegawaian(){
    '<div class="job-map-columns"><section class="job-map-column job-map-functional"><div class="job-map-column-title"><strong>JABATAN FUNGSIONAL</strong><span>B 29 · K 30 · -1</span></div><div class="job-map-table-wrap"><table class="job-map-table"><thead><tr><th>Jabatan</th><th>Jenjang</th><th>Kls</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody>'+functionalRows+'</tbody></table></div></section>'+
    '<section class="job-map-column job-map-tatausaha"><div class="job-map-column-title"><strong>KEPALA SUBBAGIAN TATA USAHA</strong><span>Kls 8 · B 1 · K 1 · 0</span></div><div class="job-map-table-wrap"><table class="job-map-table support-table"><thead><tr><th>Jabatan</th><th>Kls</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody>'+supportRows+'</tbody></table></div>'+
    '<div class="job-map-analysis"><div class="job-map-analysis-title">HASIL ANALISIS JABATAN</div><table class="job-map-table analysis-table"><thead><tr><th>No</th><th>Jabatan</th><th>B</th><th>K</th><th>+/-</th></tr></thead><tbody><tr><td>1</td><td>Jabatan Pimpinan Tinggi</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>Jabatan Administrator</td><td>0</td><td>0</td><td>0</td></tr><tr><td>3</td><td>Jabatan Pengawas</td><td>1</td><td>1</td><td>0</td></tr><tr><td>4</td><td>Jabatan Pelaksana</td><td>8</td><td>7</td><td>+1</td></tr><tr><td>5</td><td>Jabatan Fungsional</td><td>29</td><td>30</td><td>-1</td></tr><tr class="analysis-total"><td colspan="2">Jumlah</td><td>38</td><td>38</td><td>0</td></tr></tbody></table><div class="job-map-legend"><strong>Keterangan</strong><span>Kls: Kelas Jabatan</span><span>B: Bezetting / Ketersediaan Pegawai</span><span>K: Kebutuhan / Hasil ABK</span><span>+/-: Lebih atau Kurang</span></div></div></section></div></div><p class="job-map-footnote"><i data-lucide="info"></i> Seluruh nomenklatur, jenjang, kelas, bezetting, kebutuhan, dan selisih mengikuti dokumen SK.</p></section>';
+  }else if(section.id==="cuti"){
+   const categories=[{id:"pns",title:"CUTI PNS",icon:"briefcase-business",tone:"pns",desc:"Pegawai berstatus PNS"},{id:"pppk",title:"CUTI PPPK",icon:"users",tone:"pppk",desc:"Pegawai berstatus PPPK"},{id:"pppkpw",title:"CUTI PPPK PARUH WAKTU",icon:"user-round",tone:"paruh-waktu",desc:"Pegawai berstatus PPPK Paruh Waktu"},{id:"blud",title:"CUTI BLUD",icon:"building-2",tone:"blud",desc:"Pegawai berstatus BLUD"}];
+   const selected=categories.find(x=>x.id===currentCutiCategory)||categories[0];
+   content='<section class="leave-workspace"><div class="leave-category-grid">'+categories.map(x=>'<button type="button" class="leave-category-card '+x.tone+(x.id===selected.id?' active':'')+'" data-leave-category="'+x.id+'" aria-pressed="'+(x.id===selected.id)+'"><span class="leave-category-icon"><i data-lucide="'+x.icon+'"></i></span><span class="leave-category-copy"><strong>'+x.title+'</strong><small>'+x.desc+'</small></span></button>').join('')+'</div><div class="leave-roster-panel"><div class="leave-roster-heading"><div><span class="employee-placeholder-kicker">KENDALI ADMINISTRASI CUTI</span><h2>'+selected.title+'</h2><p>Daftar pegawai berdasarkan status kepegawaian.</p></div><span class="leave-roster-status"><i data-lucide="users"></i> '+selected.desc+'</span></div><div class="leave-roster-empty"><span class="leave-roster-empty-icon"><i data-lucide="clipboard-list"></i></span><div><strong>Daftar pegawai '+selected.title+' akan ditampilkan di sini</strong><p>Data pegawai akan dikelompokkan otomatis sesuai status kepegawaiannya. Pencatatan jenis cuti, tanggal, lama cuti, dan pelimpahan tugas akan ditambahkan pada tahap berikutnya.</p></div></div></div></section>';
   }else{
-   const descriptions={"cuti-turun-jaga":"Halaman ini disiapkan untuk daftar pencatatan cuti dan turun jaga. Format pencatatan akan kita tentukan pada tahap berikutnya."};
-   content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>'+descriptions[section.id]+'</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
+   content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>Halaman ini disiapkan untuk pengembangan berikutnya.</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
   }
  }
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Informasi data pegawai.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+content;
  main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeSection=b.dataset.employee;renderKepegawaian()}));
+ main.querySelectorAll("[data-leave-category]").forEach(b=>b.addEventListener("click",()=>{currentCutiCategory=b.dataset.leaveCategory;renderKepegawaian()}));
  if(section.id==="data-pegawai"){
   initEmployeeData();
   const search=document.getElementById("employeeSearch");if(search)search.addEventListener("input",renderEmployeeRows);
