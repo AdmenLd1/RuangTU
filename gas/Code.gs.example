@@ -171,7 +171,7 @@ function simanjaJapelSheet_(){
  if(!sh){sh=ss.insertSheet("SIMANJA_JAPEL");sh.getRange(1,1,1,4).setValues([["ID PEGAWAI","NAMA PEGAWAI","JAPEL DASAR","PAJAK (%)"]]);sh.getRange(1,1,1,4).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh;
 }
 function simanjaSaveSettings_(settings){
- var sh=simanjaSettingsSheet_(),current=simanjaSettingsSheet_(),allowed=["JAPEL_DASAR","TARGET_KONTAK_SEHAT","REWARD_KONTAK_SEHAT","TARGET_KONTAK_SAKIT","REWARD_KONTAK_SAKIT","DENDA_APEL_TIDAK_HADIR","DENDA_APEL_IJIN","DENDA_APEL_TIDAK_HADIR_KERJA","DENDA_LOKMIN_TIDAK_HADIR","DENDA_LOKMIN_IJIN"];
+ var current=simanjaSettingsSheet_(),sh=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")).getSheetByName("SIMANJA_PENGATURAN"),allowed=["JAPEL_DASAR","TARGET_KONTAK_SEHAT","REWARD_KONTAK_SEHAT","TARGET_KONTAK_SAKIT","REWARD_KONTAK_SAKIT","DENDA_APEL_TIDAK_HADIR","DENDA_APEL_IJIN","DENDA_APEL_TIDAK_HADIR_KERJA","DENDA_LOKMIN_TIDAK_HADIR","DENDA_LOKMIN_IJIN"];
  allowed.forEach(function(k){if(settings[k]!==undefined){var v=Number(settings[k]);if(!isFinite(v)||v<0)throw new Error("Nilai pengaturan "+k+" tidak valid.");current[k]=v}});
  var rows=[["KEY","VALUE"]];Object.keys(current).forEach(function(k){rows.push([k,current[k]])});sh.clearContents();sh.getRange(1,1,rows.length,2).setValues(rows);sh.getRange(1,1,1,2).setFontWeight("bold");return suratkuPostResponse_(true,"Pengaturan SIMANJA berhasil disimpan.");
 }
