@@ -167,7 +167,7 @@ async function suratkuJsonp(params){
   const timer=setTimeout(()=>{cleanup();reject(new Error("Waktu koneksi habis."))},20000);
   function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}
   window[callback]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.message||"Permintaan gagal."))};
-  script.src=endpoint+(endpoint.includes("?")?"&":"?")+new URLSearchParams({...params,session_token:sessionToken,callback}).toString();
+  script.src=endpoint+(endpoint.includes("?")?"&":"?")+new URLSearchParams({...params,session_token:portalSessionToken,callback}).toString();
   script.onerror=()=>{cleanup();reject(new Error("Tidak dapat menghubungi backend SURATKU."))};
   document.head.appendChild(script);
  });
