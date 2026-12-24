@@ -192,7 +192,7 @@ function suratkuEnsureStatusColumn_(sh){
   var last=suratkuLastDataRow_(sh);if(last<7)return;
   var n=last-6,nums=sh.getRange(7,2,n,1).getValues(),range=sh.getRange(7,12,n,1),vals=range.getValues(),changed=false;
   vals.forEach(function(row,i){
-    if(nums[i][0]&&(!row[0]||String(row[0]).trim()==="Belum diproses")){
+    if(nums[i][0]&&!String(row[0]||"").trim()){
       row[0]="Sudah didisposisikan";changed=true;
     }
   });
