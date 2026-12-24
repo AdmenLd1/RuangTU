@@ -248,8 +248,12 @@ function suratkuSubmitPost(payload){
  });
 }
 async function submitSuratkuEntry(event){
- event.preventDefault();if(!suratkuLiveMode)return;
- const code=document.getElementById("suratkuEntryCode").value.trim();if(!code){alert("Masukkan kode akses pengelola.");return}
+ if(event&&event.preventDefault)event.preventDefault();
+ if(!suratkuLiveMode){suratkuNotify("Backend SURATKU belum terhubung. Muat ulang halaman dan periksa koneksi.","error");return}
+ const ids=["suratkuEntryNo","suratkuEntryDate","suratkuEntryOrigin","suratkuEntrySubject","suratkuEntryCode"];
+ const missing=ids.find(id=>!document.getElementById(id)?.value.trim());
+ if(missing){const el=document.getElementById(missing);suratkuNotify("Lengkapi semua kolom wajib, termasuk kode akses pengelola.","error");el?.focus();return}
+ const code=document.getElementById("suratkuEntryCode").value.trim();
  const record={
   nomorSurat:document.getElementById("suratkuEntryNo").value.trim(),
   tglMasuk:inputToDate(document.getElementById("suratkuEntryDate").value),
@@ -262,8 +266,10 @@ async function submitSuratkuEntry(event){
   status:document.getElementById("suratkuEntryStatus").value
  };
  suratkuLoading(true,suratkuEditingRow?"Memperbarui surat":"Menyimpan surat","Mengirim perubahan ke Google Spreadsheet…");
- try{await suratkuSubmitPost({action:suratkuEditingRow?"update":"add",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code,record});suratkuNotify(suratkuEditingRow?"Data surat berhasil diperbarui.":"Surat berhasil ditambahkan.","success")}
- catch(error){suratkuNotify(error.message,"error")}
+ try{
+  await suratkuSubmitPost({action:suratkuEditingRow?"update":"add",quarter:currentSuratkuQuarter,rowNumber:suratkuEditingRow,accessCode:code,record});
+  suratkuNotify(suratkuEditingRow?"Data surat berhasil diperbarui.":"Surat berhasil ditambahkan.","success");
+ }catch(error){suratkuNotify(error.message||"Penyimpanan gagal.","error")}
  finally{suratkuLoading(false)}
 }
 async function deleteSuratkuEntry(){
@@ -286,7 +292,7 @@ async function renderPersuratan(){
    '<div class="suratku-data-head"><div><h3>'+quarterData.title+'</h3><p>'+quarterData.period+' · '+quarterData.sheet+'</p></div><span class="suratku-total" id="suratkuTotal"><strong>'+quarterData.count+'</strong> surat tercatat</span></div>'+
    '<div class="suratku-entry-toolbar"><button type="button" class="suratku-add-button" id="suratkuAdd" disabled><i data-lucide="plus"></i> Tambah Surat</button><span class="suratku-mode-note" id="suratkuModeNote"></span></div>'+
    '<form class="suratku-entry-form" id="suratkuEntryForm" hidden><div class="suratku-entry-heading"><div><span class="suratku-eyebrow">FORMULIR SURAT MASUK</span><h3 id="suratkuEntryTitle">Tambah Surat Masuk</h3></div><button type="button" class="suratku-close-entry" id="suratkuEntryClose"><i data-lucide="x"></i></button></div><div class="suratku-entry-grid">'+
-   '<label>Nomor Surat<input id="suratkuEntryNo" required></label><label>Tanggal Surat Masuk<input id="suratkuEntryDate" type="date" required></label><label>Asal Surat<input id="suratkuEntryOrigin" required></label><label>Perihal<input id="suratkuEntrySubject" required></label><label>Tanggal Pelaksanaan<input id="suratkuEntryEventDate" type="date"></label><label>Disposisi<input id="suratkuEntryDisposition"></label><label>Keterangan<input id="suratkuEntryNotes"></label><label>Via<select id="suratkuEntryVia"><option>Suratku</option><option>SRIKANDI</option><option>Konvensional</option><option>Email</option><option>Lainnya</option></select></label><label>Status Tindak Lanjut<select id="suratkuEntryStatus"><option>Belum diproses</option><option>Menunggu tindak lanjut</option><option>Sudah didisposisikan</option><option>Selesai</option></select></label><label>Kode Akses Pengelola<input id="suratkuEntryCode" type="password" autocomplete="current-password" required></label></div><div class="suratku-entry-actions"><button type="button" class="suratku-cancel-button" id="suratkuEntryCancel">Batal</button><button type="button" class="suratku-delete-button" id="suratkuEntryDelete" hidden>Hapus</button><button type="submit" class="suratku-save-button"><i data-lucide="save"></i> Simpan ke Spreadsheet</button></div></form>'+
+   '<label>Nomor Surat<input id="suratkuEntryNo" required></label><label>Tanggal Surat Masuk<input id="suratkuEntryDate" type="date" required></label><label>Asal Surat<input id="suratkuEntryOrigin" required></label><label>Perihal<input id="suratkuEntrySubject" required></label><label>Tanggal Pelaksanaan<input id="suratkuEntryEventDate" type="date"></label><label>Disposisi<input id="suratkuEntryDisposition"></label><label>Keterangan<input id="suratkuEntryNotes"></label><label>Via<select id="suratkuEntryVia"><option>Suratku</option><option>SRIKANDI</option><option>Konvensional</option><option>Email</option><option>Lainnya</option></select></label><label>Status Tindak Lanjut<select id="suratkuEntryStatus"><option>Belum diproses</option><option>Menunggu tindak lanjut</option><option>Sudah didisposisikan</option><option>Selesai</option></select></label><label>Kode Akses Pengelola<input id="suratkuEntryCode" type="password" autocomplete="current-password" required></label></div><div class="suratku-entry-actions"><button type="button" class="suratku-cancel-button" id="suratkuEntryCancel">Batal</button><button type="button" class="suratku-delete-button" id="suratkuEntryDelete" hidden>Hapus</button><button type="button" class="suratku-save-button" id="suratkuSaveButton"><i data-lucide="save"></i> Simpan ke Spreadsheet</button></div></form>'+
    '<div class="suratku-filterbar"><label class="suratku-search"><i data-lucide="search"></i><input type="search" id="suratkuSearch" placeholder="Cari nomor surat, asal surat, atau perihal..."></label><span class="suratku-filter-note">Kolom mengikuti susunan Excel</span></div>'+
    '<div class="suratku-table-wrap"><table class="suratku-table"><thead><tr><th>NO</th><th>NOMOR SURAT</th><th>TGL SURAT MASUK</th><th>ASAL SURAT</th><th>PERIHAL</th><th>TGL PELAKSANAAN</th><th>DISPOSISI</th><th>KETERANGAN</th><th>VIA</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="suratkuRows"><tr><td colspan="11">Memuat data surat…</td></tr></tbody></table></div><p class="table-empty" id="suratkuEmpty" hidden></p><p class="save-feedback" id="suratkuSaveFeedback" aria-live="polite"></p>'+
    '<div class="suratku-footnote"><i data-lucide="info"></i><span>Data lama dipertahankan. Status tindak lanjut memakai kolom L; kolom pegawai mulai M tidak diubah.</span></div></section>';
@@ -300,6 +306,7 @@ async function renderPersuratan(){
  const search=document.getElementById("suratkuSearch");if(search)search.addEventListener("input",renderSuratkuRows);
  document.getElementById("suratkuAdd")?.addEventListener("click",()=>openSuratkuEntry(null));
  document.getElementById("suratkuEntryForm")?.addEventListener("submit",submitSuratkuEntry);
+ document.getElementById("suratkuSaveButton")?.addEventListener("click",()=>{const form=document.getElementById("suratkuEntryForm");if(form)submitSuratkuEntry({preventDefault:()=>{}})});
  document.getElementById("suratkuEntryClose")?.addEventListener("click",closeSuratkuEntry);
  document.getElementById("suratkuEntryCancel")?.addEventListener("click",closeSuratkuEntry);
  document.getElementById("suratkuEntryDelete")?.addEventListener("click",deleteSuratkuEntry);
