@@ -381,7 +381,7 @@ function navigate(page,sub){
 }
 toggle.addEventListener("click",()=>{if(mobile()){sidebar.classList.toggle("mobile-open");overlay.classList.toggle("show",sidebar.classList.contains("mobile-open"));overlay.setAttribute("aria-hidden",String(!sidebar.classList.contains("mobile-open")))}else body.classList.toggle("nav-collapsed")});
 overlay.addEventListener("click",closeNav);
-document.addEventListener("click",e=>{const link=e.target.closest("[data-page-link],[data-page]");if(!link)return;e.preventDefault();const page=link.dataset.pageLink||link.dataset.page;history.pushState({page},"","#"+page);navigate(page)});
+document.addEventListener("click",e=>{const target=e.target&&e.target.nodeType===1?e.target:e.target?.parentElement;const link=target?.closest?.("[data-page-link],[data-page]");if(!link)return;e.preventDefault();const page=link.dataset.pageLink||link.dataset.page;if(!page)return;if(location.hash!=="#"+page)history.pushState({page},"","#"+page);navigate(page)},true);
 window.addEventListener("popstate",()=>{const parts=location.hash.slice(1).split("/"),page=parts[0]||"dashboard";if(page==="dashboard")location.reload();else navigate(page,parts[1]||null)});
 dates();const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
 })();
@@ -395,10 +395,15 @@ function suratkuEnsureFeedbackUI(){
  }
 }
 function suratkuLoading(show,title,text){
- suratkuEnsureFeedbackUI();const layer=document.getElementById("suratkuFeedbackLayer");
- document.getElementById("suratkuFeedbackTitle").textContent=title||"Memproses data";
- document.getElementById("suratkuFeedbackText").textContent=text||"Mohon tunggu sebentar…";
+ suratkuEnsureFeedbackUI();
+ const layer=document.getElementById("suratkuFeedbackLayer");
+ if(!layer)return;
+ const heading=document.getElementById("suratkuFeedbackTitle"),detail=document.getElementById("suratkuFeedbackText");
+ if(heading)heading.textContent=title||"Memproses data";
+ if(detail)detail.textContent=text||"Mohon tunggu sebentar…";
  layer.classList.toggle("show",!!show);
+ layer.setAttribute("aria-hidden",String(!show));
+ document.body.classList.toggle("suratku-is-loading",!!show);
 }
 function suratkuNotify(message,type){
  suratkuEnsureFeedbackUI();const stack=document.getElementById("suratkuAlertStack"),item=document.createElement("div");
