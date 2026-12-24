@@ -9,15 +9,15 @@ function doGet(e) {
   if(callback&&!/^[A-Za-z_$][0-9A-Za-z_$]*(\.[A-Za-z_$][0-9A-Za-z_$]*)*$/.test(callback)) return jsonOutput_({success:false,error:"INVALID_CALLBACK",message:"Callback tidak valid."});
   if(action==="health") return output_({success:true,app:"RUANG TU",service:"Google Apps Script",status:"ready",timestamp:new Date().toISOString()},callback);
   if(action==="employees"){
-    try { verifyAccessCode_(p.access_code); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
+    try { verifySession_(p.session_token); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
   if(action==="entry_list"){
-    try { var channel=String(p.channel||"").toLowerCase(); if(channel!=="srikandi"&&channel!=="konvensional")throw new Error("Kanal tidak valid."); return suratkuOutput_({ok:true,rows:otherChannelRead_(channel)},callback); }
+    try { verifySession_(p.session_token); var channel=String(p.channel||"").toLowerCase(); if(channel!=="srikandi"&&channel!=="konvensional")throw new Error("Kanal tidak valid."); return suratkuOutput_({ok:true,rows:otherChannelRead_(channel)},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data gagal dibaca."},callback); }
   }
   if(action==="list"||action==="suratku_list"){
-    try { var year=Number(p.year||2026),ss=suratkuSpreadsheet_(year); return suratkuOutput_({ok:true,year:year,spreadsheetUrl:ss.getUrl(),...suratkuReadAll_(year)},callback); }
+    try { verifySession_(p.session_token); var year=Number(p.year||2026),ss=suratkuSpreadsheet_(year); return suratkuOutput_({ok:true,year:year,spreadsheetUrl:ss.getUrl(),...suratkuReadAll_(year)},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data SURATKU gagal dibaca."},callback); }
   }
   return output_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi tidak ditemukan."},callback);
@@ -26,6 +26,15 @@ function verifyAccessCode_(input){
   var saved=PropertiesService.getScriptProperties().getProperty("ACCESS_CODE");
   if(!saved) throw apiError_("SERVER_NOT_CONFIGURED","Kode akses belum dikonfigurasi administrator.");
   if(!input||input!==saved) throw apiError_("ACCESS_DENIED","Kode akses tidak sesuai.");
+}
+function createPortalSession_(accessCode){
+  verifyAccessCode_(String(accessCode||""));
+  var token=Utilities.getUuid().replace(/-/g,"")+Utilities.getUuid().replace(/-/g,"");
+  CacheService.getScriptCache().put("RUANGTU_SESSION_"+token,"1",21600);return token;
+}
+function verifySession_(token){
+  token=String(token||"");
+  if(!/^[a-f0-9]{64}$/i.test(token)||CacheService.getScriptCache().get("RUANGTU_SESSION_"+token)!=="1")throw apiError_("ACCESS_DENIED","Sesi akses tidak valid atau sudah berakhir. Masukkan kode akses kembali.");
 }
 function readEmployees_(){
   var props=PropertiesService.getScriptProperties(), id=props.getProperty("SPREADSHEET_ID");
@@ -96,6 +105,8 @@ function doPost(e) {
   var payload;
   try {
     var p=(e&&e.parameter)||{}; payload=JSON.parse(p.payload||"{}");
+    if(payload.action==="login"){var token=createPortalSession_(payload.accessCode);return portalAuthResponse_(true,token,"Akses berhasil.",payload.requestId);}
+    verifySession_(payload.sessionToken);
     var channel=String(payload.channel||"suratku").toLowerCase();
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
     var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
@@ -122,7 +133,7 @@ function doPost(e) {
       sh.getRange(row,1,1,12).clearContent();return suratkuPostResponse_(true,"Surat berhasil dihapus.",payload.requestId);
     }
     throw new Error("Aksi SURATKU tidak dikenal.");
-  } catch(err) { return suratkuPostResponse_(false,err.message||String(err),payload&&payload.requestId||""); }
+  } catch(err) { if(payload&&payload.action==="login")return portalAuthResponse_(false,"",err.message||String(err),payload.requestId||""); return suratkuPostResponse_(false,err.message||String(err),payload&&payload.requestId||""); }
 }
 function otherChannelSpreadsheet_(channel){
   var key=channel==="srikandi"?"SRIKANDI_SPREADSHEET_ID":"KONVENSIONAL_SPREADSHEET_ID";
@@ -248,8 +259,13 @@ function testSuratkuConnection(){
 }
 
 
+function portalAuthResponse_(ok,token,message,requestId){
+  var result={type:"RUANGTU_AUTH_RESULT",ok:!!ok,token:String(token||""),message:String(message||""),requestId:String(requestId||"")};
+  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", 'https://admenld1.github.io');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
+  return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
 function suratkuPostResponse_(ok,message,requestId){
   var result={type:"RUANGTU_SURATKU_RESULT",ok:!!ok,message:String(message||""),requestId:String(requestId||"")};
-  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
+  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", 'https://admenld1.github.io');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
