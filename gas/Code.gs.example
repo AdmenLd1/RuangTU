@@ -101,7 +101,7 @@ function doPost(e) {
     suratkuEnsureStatusColumn_(sh);
     if(payload.action==="add"){
       var r=suratkuValidateRecord_(payload.record), row=suratkuLastDataRow_(sh)+1;
-      sh.getRange(row,1,12).setValues([[suratkuNextNumber_(sh),r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan),r.disposisi[0]||"",r.disposisi[1]||"",r.disposisi[2]||"",r.keterangan,r.via,r.status]]);
+      sh.getRange(row,1,1,12).setValues([[suratkuNextNumber_(sh),r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan),r.disposisi[0]||"",r.disposisi[1]||"",r.disposisi[2]||"",r.keterangan,r.via,r.status]]);
       return suratkuPostResponse_(true,"Surat berhasil ditambahkan.",payload.requestId);
     }
     if(payload.action==="update"){
@@ -109,7 +109,7 @@ function doPost(e) {
       if(!Number.isInteger(row)||row<7||row>suratkuLastDataRow_(sh)||!sh.getRange(row,2).getValue())throw new Error("Baris data tidak valid.");
       var r=suratkuValidateRecord_(payload.record);
       sh.getRange(row,2,1,5).setValues([[r.nomorSurat,suratkuParseDate_(r.tglMasuk),r.asal,r.perihal,suratkuParseDate_(r.tglPelaksanaan)]]);
-      sh.getRange(row,7).setValue(r.disposisi);
+      sh.getRange(row,7,1,3).setValues([[r.disposisi[0]||"",r.disposisi[1]||"",r.disposisi[2]||""]]);
       sh.getRange(row,10,1,3).setValues([[r.keterangan,r.via,r.status]]);
       return suratkuPostResponse_(true,"Surat berhasil diperbarui.",payload.requestId);
     }
