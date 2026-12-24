@@ -12,6 +12,10 @@ function doGet(e) {
     try { verifySession_(p.session_token); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
+  if(action==="simanja_data"){
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""))},callback); }
+    catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data SIMANJA gagal dibaca."},callback); }
+  }
   if(action==="archive_list"){
     try { verifySession_(p.session_token); return suratkuOutput_({ok:true,rows:archiveReadAll_()},callback); }
     catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data arsip gagal dibaca."},callback); }
@@ -118,6 +122,7 @@ function doPost(e) {
     var channel=String(payload.channel||"suratku").toLowerCase();
     if(channel==="cuti") return cutiPost_(payload);
     if(channel==="archive") return archivePost_(payload);
+    if(channel==="simanja") return simanjaPost_(payload);
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
     var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
     if(!sheetName) throw new Error("Triwulan tidak valid.");
@@ -146,6 +151,44 @@ function doPost(e) {
   } catch(err) { if(payload&&payload.action==="login")return portalAuthResponse_(false,"",err.message||String(err),payload.requestId||""); return suratkuPostResponse_(false,err.message||String(err),payload&&payload.requestId||""); }
 }
 
+
+
+/* ========================= SIMANJA — PRESENSI =========================
+ * Pegawai selalu dibaca dari DATA PEGAWAI TERPADU.
+ * Data presensi disimpan pada tab khusus SIMANJA di spreadsheet yang sama.
+ */
+var SIMANJA_APEL_CATEGORIES_=["Hadir","Tidak Hadir","Cuti","Ijin","Turun Jaga","Sakit","Dinas Luar"];
+var SIMANJA_LOKMIN_CATEGORIES_=["Hadir","Tidak Hadir","Dinas Luar","Ijin","Turun Jaga","Cuti"];
+function simanjaSheet_(kind){
+  var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"));
+  var apel=kind==="apel",name=apel?"SIMANJA_APEL":"SIMANJA_LOKMIN",headers=["TANGGAL","ID PEGAWAI","NIP","NAMA PEGAWAI","STATUS KEHADIRAN","WAKTU INPUT","PENGINPUT"];
+  var sh=ss.getSheetByName(name);if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}
+  return sh;
+}
+function simanjaEmployeeId_(p){return String(p.nip||"").trim()||("NAMA:"+normalizeName_(p.nama||""))}
+function simanjaRead_(date){
+  var employees=readEmployees_().filter(function(p){return String(p.status||"").trim()&&String(p.nama||"").trim()}).map(function(p){return {id:simanjaEmployeeId_(p),nip:String(p.nip||""),nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit}});
+  var tz=Session.getScriptTimeZone(),today=Utilities.formatDate(new Date(),tz,"yyyy-MM-dd"),target=date||today;
+  function read(kind){var sh=simanjaSheet_(kind),last=sh.getLastRow(),map={};if(last<2)return map;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===target)map[String(r[1])]=String(r[4]||"Hadir")});return map}
+  var apel=read("apel"),lokmin=read("lokmin");
+  function counts(map,categories){var out={};categories.forEach(function(k){out[k]=0});employees.forEach(function(p){var k=map[p.id]||"Belum Diisi";out[k]=(out[k]||0)+1});return out}
+  function list(map,categories,kind){return employees.map(function(p){var category=map[p.id]||"Hadir";return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit,kategori:category,categories:categories,autoLocked:kind==="lokmin"&&(category==="Cuti"||category==="Turun Jaga")}})}
+  var todayApelMap=target===today?apel:(function(){var sh=simanjaSheet_("apel"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})();
+  return {date:target,today:today,employees:employees,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(todayApelMap,SIMANJA_APEL_CATEGORIES_),lokmin:counts(target===today?lokmin:(function(){var sh=simanjaSheet_("lokmin"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})(),SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
+}
+function simanjaPost_(payload){
+  try{
+    var kind=String(payload.kind||""),date=String(payload.date||""),rows=payload.rows||[],categories=kind==="apel"?SIMANJA_APEL_CATEGORIES_:kind==="lokmin"?SIMANJA_LOKMIN_CATEGORIES_:null;
+    if(!categories)throw new Error("Jenis presensi tidak dikenal.");
+    var parsed=new Date(date+"T00:00:00");if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(parsed.getTime())||Utilities.formatDate(parsed,Session.getScriptTimeZone(),"yyyy-MM-dd")!==date)throw new Error("Tanggal presensi tidak valid.");
+    var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
+    var sh=simanjaSheet_(kind),last=sh.getLastRow(),existing={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r,i){var d=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[0]||"");if(d===date)existing[String(r[1])]=i+2});
+    var now=new Date(),updates=[],adds=[];
+    rows.forEach(function(item){var id=String(item.id||""),employee=byId[id],category=String(item.kategori||"");if(!employee)throw new Error("Ada pegawai yang tidak ditemukan pada DATA PEGAWAI TERPADU.");if(categories.indexOf(category)<0)throw new Error("Kategori kehadiran tidak valid untuk "+employee.nama+".");var values=[parsed,id,String(employee.nip||""),String(employee.nama||""),category,now,String(payload.operator||"Admin RUANG TU")];if(existing[id])updates.push({row:existing[id],values:values});else adds.push(values)});
+    updates.forEach(function(x){sh.getRange(x.row,1,1,7).setValues([x.values])});if(adds.length)sh.getRange(sh.getLastRow()+1,1,adds.length,7).setValues(adds);
+    return suratkuPostResponse_(true,"Presensi "+(kind==="apel"?"apel":"Lokmin")+" berhasil disimpan.",payload.requestId);
+  }catch(err){return suratkuPostResponse_(false,err.message||String(err),payload.requestId)}
+}
 
 /* ========================= ARSIP DOKUMEN API =========================
  * Metadata disimpan pada tab ARSIP DOKUMEN di SPREADSHEET_ID.
