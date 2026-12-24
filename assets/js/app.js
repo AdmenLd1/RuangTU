@@ -209,7 +209,7 @@ function openSuratkuEntry(rowNumber){
  document.getElementById("suratkuEntryOrigin").value=item?.asal||"";
  document.getElementById("suratkuEntrySubject").value=item?.perihal||"";
  document.getElementById("suratkuEntryEventDate").value=dateToInput(item?.tglPelaksanaan);
- suratkuSelectedRecipients=Array.isArray(item?.disposisi)?item.disposisi.slice(0,3):(item?.disposisi?String(item.disposisi).split(/\\s*;\\s*/).slice(0,3):[]);renderSuratkuDispositionOptions();document.getElementById("suratkuEntryCode").value=suratkuAccessCode;
+ suratkuSelectedRecipients=Array.isArray(item?.disposisi)?item.disposisi.slice(0,3):(item?.disposisi?String(item.disposisi).split(/\s*;\s*/).slice(0,3):[]);renderSuratkuDispositionOptions();document.getElementById("suratkuEntryCode").value=suratkuAccessCode;
  document.getElementById("suratkuEntryNotes").value=item?.keterangan||"";
  document.getElementById("suratkuEntryVia").value=item?.via||"Suratku";
  document.getElementById("suratkuEntryStatus").value=item?.status||"Sudah didisposisikan";
