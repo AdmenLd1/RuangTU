@@ -1200,3 +1200,19 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 .leave-roster-empty p{max-width:760px;margin:5px 0 0;color:#7d9097;font-size:10px;line-height:1.6}
 @media(max-width:760px){.leave-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.leave-roster-heading{align-items:flex-start;flex-direction:column}.leave-roster-panel{padding:15px}}
 @media(max-width:420px){.leave-category-card{min-height:68px;padding:9px;gap:8px}.leave-category-icon{width:32px;height:32px}.leave-category-copy strong{font-size:10px}.leave-category-copy small{font-size:8px}.leave-roster-empty{align-items:flex-start;padding:14px}}
+
+/* Employee leave roster */
+.leave-category-card{transition:none}
+.leave-category-card:hover{transform:none;box-shadow:none}
+.leave-category-card.active{box-shadow:inset 0 0 0 1px #168e9120}
+.leave-roster-refresh{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid #dce7e9;border-radius:8px;background:#fff;color:#45636e;font-size:10px;font-weight:650;cursor:pointer}
+.leave-roster-refresh svg{width:14px;height:14px}
+.leave-roster-refresh:hover{background:#f4f8f8}
+.leave-roster-state{margin:0 0 10px;color:#8a999e;font-size:11px}
+.leave-roster-table-wrap{overflow-x:auto;border:1px solid #e7edef;border-radius:10px}
+.leave-roster-table{width:100%;border-collapse:collapse;min-width:560px}
+.leave-roster-table th{padding:11px 13px;background:#f5f8f9;color:#70838b;text-align:left;font-size:9px;letter-spacing:.5px;font-weight:800}
+.leave-roster-table td{padding:12px 13px;border-top:1px solid #edf1f2;color:#536c76;font-size:11px;vertical-align:middle}
+.leave-roster-table td strong{color:#284754;font-weight:700}
+.leave-roster-table tbody tr:hover{background:#fbfdfd}
+@media(max-width:640px){.leave-roster-refresh{align-self:flex-start}}
