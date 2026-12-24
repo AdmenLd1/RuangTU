@@ -1245,3 +1245,187 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 .suratku-alert.error .suratku-alert-icon{background:#ffd8d3;color:#b52d24}
 .suratku-alert button{color:inherit}
 @media(max-width:600px){#suratkuAlertStack{top:12px!important;right:12px!important;width:calc(100vw - 24px)!important}}
+
+/* =========================================================
+   RUANG TU — UI/UX consistency pass
+   Compact spacing, balanced typography and high text contrast
+   ========================================================= */
+:root{
+ --lensa-muted:#111827;
+ --lensa-border:#dce4e8;
+ --radius-card:12px;
+ --shadow-card:0 4px 14px rgba(16,70,77,.045);
+}
+body{font-size:13px;line-height:1.55;color:#111827}
+.content{padding:24px 30px 18px;max-width:1480px}
+.topbar{height:60px;padding-inline:28px}
+.page-heading{margin-bottom:16px}
+.page-heading h1{font-size:21px;line-height:1.3;margin:4px 0}
+.page-heading p{font-size:12px;line-height:1.5}
+.heading-date{font-size:11px;color:#111827}
+.eyebrow,.panel-overline,.workspace-kicker,.employee-placeholder-kicker,.employee-card-kicker{font-size:9px;letter-spacing:.9px}
+.module-headerbar{min-height:46px;padding:5px 7px;margin-bottom:14px;border-radius:11px}
+.employee-tab,.module-tab,.archive-tab{height:35px;min-height:35px;padding-inline:12px;font-size:11px}
+.numbering-tabs{gap:7px;margin-bottom:12px}
+.numbering-tab{padding:8px 11px;font-size:11px}
+.numbering-table-panel,.archive-workspace,.employee-workspace,.leave-roster-panel,.suratku-workspace{padding:15px;border-radius:12px}
+.table-panel-heading,.archive-heading,.leave-roster-heading{margin-bottom:12px}
+.table-panel-heading h2,.archive-heading h2,.leave-roster-heading h2{font-size:15px}
+.archive-heading p,.leave-roster-heading p,.employee-heading p{font-size:11px;line-height:1.5}
+.archive-entry,.leave-entry-form,.suratku-entry-form{padding:13px;border-radius:10px}
+.archive-form-grid,.leave-entry-form{gap:10px}
+.archive-form-grid label,.leave-field,.suratku-entry-grid label{font-size:11px;color:#111827}
+.archive-form-grid input,.archive-form-grid select,.archive-form-grid textarea,
+.leave-field input,.leave-field select,.leave-field textarea{min-height:36px;padding:8px 10px;font-size:12px;color:#111827}
+.archive-add-toggle,.archive-submit,.archive-cancel,.leave-form-toggle,.leave-date-add,.leave-date-remove,
+.save-table-button,.entry-form button,.save-table-button{min-height:35px;font-size:11px}
+.archive-toolbar{margin:2px 0 10px}
+.archive-search{height:36px}
+.archive-search input{font-size:12px}
+.archive-count{font-size:11px;color:#111827}
+.simple-data-table{font-size:11px}
+.simple-data-table th,.simple-data-table td{padding:9px 10px;font-size:11px;line-height:1.45}
+.row-action{width:30px;height:30px;border-radius:7px}
+.row-action svg{width:14px;height:14px}
+.table-empty{padding:16px;font-size:11px;color:#111827}
+.employee-placeholder{min-height:220px;padding:22px}
+.employee-placeholder-icon{width:44px;height:44px}
+.employee-placeholder h3{font-size:16px}
+.employee-placeholder p,.employee-placeholder-note{font-size:11px;color:#111827}
+.leave-workspace{gap:12px}
+.leave-category-grid{gap:8px}
+.leave-category-card{min-height:64px;padding:9px 11px;border-radius:10px}
+.leave-category-icon{width:34px;height:34px}
+.leave-category-copy{gap:3px}
+.leave-category-copy strong{font-size:11px}
+.leave-category-copy small{font-size:10px;color:#111827;line-height:1.35}
+.leave-roster-panel{padding:15px}
+.leave-roster-heading{gap:12px}
+.leave-roster-heading h2{font-size:16px}
+.leave-roster-refresh{min-height:32px;font-size:11px}
+.leave-roster-table{min-width:580px}
+.leave-roster-table th{padding:9px 10px;font-size:10px;color:#111827}
+.leave-roster-table td{padding:9px 10px;font-size:11px;color:#111827}
+.leave-roster-table td small{font-size:10px;color:#111827}
+.leave-roster-empty{padding:15px}
+.leave-roster-empty strong{font-size:12px;color:#111827}
+.leave-roster-empty p{font-size:11px;color:#111827}
+.leave-entry-toolbar{margin:6px 0 10px;padding-top:12px}
+.leave-entry-toolbar strong,.leave-record-heading h3{font-size:13px;color:#111827}
+.leave-entry-toolbar span,.leave-record-heading p{font-size:11px;color:#111827}
+.leave-entry-form{gap:10px;padding:13px}
+.leave-field{gap:5px}
+.leave-field input,.leave-field select,.leave-field textarea{min-height:36px;font-size:12px}
+.leave-form-actions button{min-height:35px}
+.leave-record-heading{margin-top:19px}
+.leave-date-list{gap:7px}
+.leave-date-remove,.leave-date-add{min-height:32px;font-size:11px}
+.employee-status-overview,.employee-breakdown-card,.employee-summary-card{border-radius:12px}
+.employee-status-overview{padding:16px}
+.employee-status-overview-title h2{font-size:27px}
+.employee-status-grid{gap:8px}
+.employee-status-item{min-height:58px;padding:9px 11px}
+.employee-status-item span{font-size:11px}
+.employee-status-item strong{font-size:20px}
+.employee-breakdown-heading{margin:18px 0 10px}
+.employee-breakdown-heading h2{font-size:16px}
+.employee-breakdown-heading p,.employee-data-note{font-size:11px;color:#111827}
+.employee-breakdown-card{padding:12px}
+.employee-breakdown-card-head h3{font-size:13px}
+.employee-breakdown-card-head span{font-size:10px}
+.employee-breakdown-row{padding:8px 0;font-size:11px}
+.employee-data-table th,.employee-data-table td{padding:9px 10px;font-size:11px}
+.suratku-toolbar h2{font-size:18px}
+.suratku-filterbar,.suratku-entry-toolbar{gap:9px}
+.suratku-quarter-tabs{gap:7px}
+.suratku-quarter{min-height:58px;padding:8px 10px}
+.suratku-quarter strong{font-size:17px}
+.suratku-quarter span,.suratku-quarter small{font-size:10px}
+.suratku-table th,.suratku-table td{padding:9px 10px;font-size:11px}
+.suratku-multi-trigger{min-height:38px;font-size:12px}
+.suratku-entry-grid input,.suratku-entry-grid select{min-height:37px;font-size:12px}
+.suratku-entry-actions button{min-height:37px;font-size:11px}
+.agenda-section,.system-status-panel{padding:16px;border-radius:12px}
+.section-block{margin-top:21px}
+.section-heading{margin-bottom:10px}
+.section-heading h2{font-size:15px}
+.section-heading p{font-size:11px;line-height:1.5}
+.announcement-strip{height:56px;margin-top:12px}
+.hero.hero-compact{min-height:172px;padding:21px 25px;border-radius:13px}
+.hero-compact h2{font-size:22px}
+.panel{padding:15px;border-radius:12px}
+.bottom-grid{gap:11px;margin-top:19px}
+.page-footer{padding-top:16px;font-size:9px}
+
+/* Dark, readable text for explanatory copy and neutral metadata.
+   Preserve semantic status colors and white text on branded surfaces. */
+#mainContent :where(p,small,label,th,td,.archive-count,.archive-file-hint,
+ .archive-storage-note,.employee-placeholder-note,.employee-data-note,
+ .employee-auth-message,.leave-roster-state,.leave-roster-heading p,
+ .leave-category-copy small,.leave-entry-toolbar span,.leave-record-heading p,
+ .leave-record-table td small,.status-footnote,.section-heading p,
+ .agenda-empty p,.suratku-year-hint,.detail-placeholder p,.numbering-empty p){
+ color:#111827!important;
+}
+#mainContent :where(.employee-status-pill,.archive-status,.suratku-status,.status-tag,
+ .detail-status,.section-count,.employee-status-item,.employee-position-symbol){
+ /* retain their intentional semantic/status palette */
+}
+input::placeholder,textarea::placeholder{color:#4b5563;opacity:1}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #078f91;outline-offset:2px
+}
+@media(max-width:900px){
+ .content{padding:20px 20px 17px}
+ .topbar{padding-inline:20px}
+}
+@media(max-width:680px){
+ .content{padding:17px 13px 18px}
+ .topbar{height:56px;padding-inline:12px}
+ .page-heading{gap:7px;margin-bottom:14px}
+ .page-heading h1{font-size:20px}
+ .page-heading p{font-size:12px}
+ .heading-date{font-size:10px}
+ .module-headerbar{margin-bottom:11px;padding:5px}
+ .employee-tab,.module-tab,.archive-tab{height:34px;min-height:34px;font-size:10px}
+ .employee-workspace,.archive-workspace,.leave-roster-panel,.numbering-table-panel{padding:12px}
+ .leave-category-grid{gap:7px}
+ .leave-category-card{min-height:58px;padding:8px;gap:7px}
+ .leave-category-icon{width:30px;height:30px}
+ .leave-category-copy strong{font-size:10px}
+ .leave-category-copy small{font-size:9px}
+ .leave-roster-heading h2{font-size:15px}
+ .leave-entry-form{grid-template-columns:1fr 1fr;gap:9px;padding:11px}
+ .leave-field-wide,.leave-form-actions{grid-column:span 2}
+ .leave-field{font-size:10px}
+ .leave-field input,.leave-field select,.leave-field textarea{font-size:12px}
+ .leave-entry-toolbar{align-items:center;flex-direction:row}
+ .leave-form-toggle{min-height:33px;padding-inline:9px;font-size:10px}
+ .archive-heading{gap:8px}
+ .archive-heading h2{font-size:13px}
+ .archive-add-toggle{min-height:34px}
+ .archive-form-grid{gap:9px}
+ .simple-data-table th,.simple-data-table td{padding:8px;font-size:10px}
+ .employee-status-overview{padding:13px}
+ .employee-status-overview-title h2{font-size:24px}
+ .employee-status-item{min-height:48px;padding:7px}
+ .employee-status-item strong{font-size:18px}
+ .hero.hero-compact{min-height:160px;padding:18px 16px}
+ .hero-compact h2{font-size:20px}
+ .hero-compact .hero-content p{font-size:10px}
+ .announcement-strip{height:52px}
+ .agenda-section,.system-status-panel{padding:13px}
+ .section-heading h2{font-size:14px}
+ .section-heading p{font-size:10px}
+ .bottom-grid{margin-top:15px}
+ .panel{padding:13px}
+ .page-footer{font-size:9px}
+}
+@media(max-width:420px){
+ .leave-entry-form{grid-template-columns:1fr}
+ .leave-field-wide,.leave-form-actions{grid-column:span 1}
+ .leave-entry-toolbar{align-items:flex-start;flex-direction:column}
+ .leave-form-toggle{align-self:flex-start}
+ .leave-category-copy small{font-size:8.5px}
+ .archive-heading{align-items:flex-start;flex-direction:column}
+}
