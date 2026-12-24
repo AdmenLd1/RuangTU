@@ -111,25 +111,35 @@ const employeeSections=[
 ];
 let currentEmployeeSection="ringkasan";
 
-let employeeRows=[],employeeAccessCode="";
+let employeeRows=[],portalSessionToken="",portalLoginPromise=null;
+function portalLogin(code){
+ if(portalLoginPromise)return portalLoginPromise;
+ const endpoint=(employeeConfig().GAS_WEB_APP_URL||"").trim();if(!endpoint)return Promise.reject(new Error("URL backend belum dikonfigurasi."));
+ portalLoginPromise=new Promise((resolve,reject)=>{
+  const requestId="auth"+Date.now()+Math.random().toString(36).slice(2),frame=document.createElement("iframe"),name="portalAuth"+requestId,form=document.createElement("form");
+  frame.name=name;frame.hidden=true;frame.setAttribute("aria-hidden","true");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
+  const input=document.createElement("input");input.type="hidden";input.name="payload";input.value=JSON.stringify({action:"login",accessCode:code,requestId});form.appendChild(input);
+  let done=false,timer;const cleanup=()=>{clearTimeout(timer);window.removeEventListener("message",handler);frame.remove();form.remove();portalLoginPromise=null};
+  const finish=(err,token)=>{if(done)return;done=true;cleanup();if(err)reject(new Error(err));else{portalSessionToken=token;resolve(token)}};
+  const handler=e=>{const d=e.data;if(e.source!==frame.contentWindow||!d||d.type!=="RUANGTU_AUTH_RESULT"||d.requestId!==requestId)return;if(!d.ok||!d.token){finish(d.message||"Kode akses tidak valid.");return}finish("",d.token)};
+  window.addEventListener("message",handler);document.body.append(frame,form);timer=setTimeout(()=>finish("Login tidak mendapat respons dari backend."),20000);try{form.submit()}catch(err){finish(err.message||"Login gagal.")}
+ });return portalLoginPromise;
+}
+async function ensurePortalSession(){if(portalSessionToken)return portalSessionToken;const code=window.prompt("Masukkan kode akses RUANG TU untuk membuka data internal:");if(!code)throw new Error("Akses dibatalkan.");return portalLogin(code.trim())}
 function employeeConfig(){return window.RUANGTU_CONFIG||{}}
 function employeeMessage(message,type){const el=document.getElementById("employeeAuthMessage");if(!el)return;el.textContent=message;el.className="employee-auth-message "+(type||"")}
 function employeePanel(){return '<section class="employee-data-panel"><div class="employee-access-card"><div class="employee-access-icon"><i data-lucide="users"></i></div><div class="employee-access-copy"><strong>Direktori pegawai Puskesmas Lendah I</strong><p>Masukkan kode akses bersama untuk membuka direktori pegawai.</p></div><form id="employeeAccessForm" class="employee-access-form"><div class="employee-password-wrap"><input id="employeeAccessCode" type="password" autocomplete="current-password" placeholder="Kode akses" aria-label="Kode akses" required><button type="button" class="employee-password-toggle" id="employeePasswordToggle" aria-label="Lihat kode akses" title="Lihat kode akses"><i data-lucide="eye"></i></button></div><button type="submit" id="employeeAccessSubmit"><i data-lucide="lock-keyhole"></i><span>Buka data</span></button></form></div><p id="employeeAuthMessage" class="employee-auth-message" aria-live="polite">Akses terbatas untuk pengguna yang memiliki kode.</p><section id="employeeDataContent" class="employee-data-content" hidden><div class="employee-data-toolbar"><label class="employee-search"><i data-lucide="search"></i><input id="employeeSearch" type="search" placeholder="Cari nama, NIP, jabatan, atau status..."></label><button type="button" class="employee-refresh" id="employeeRefresh"><i data-lucide="refresh-cw"></i><span>Muat ulang</span></button><button type="button" class="employee-signout" id="employeeSignout">Kunci</button></div><div class="employee-data-meta"><strong id="employeeCount">0 pegawai</strong><span>Data dibaca langsung dari spreadsheet induk</span></div><div class="table-scroll employee-table-scroll"><table class="simple-data-table employee-data-table"><colgroup><col style="width:64px"><col style="width:220px"><col style="width:68px"><col style="width:140px"><col style="width:110px"><col style="width:65px"><col style="width:160px"><col style="width:160px"><col style="width:240px"><col style="width:130px"><col style="width:150px"><col style="width:150px"><col style="width:120px"><col style="width:150px"><col style="width:150px"><col style="width:90px"><col style="width:130px"></colgroup><thead><tr class="employee-group-row"><th colspan="6">IDENTITAS PEGAWAI</th><th colspan="7">DATA KEPEGAWAIAN</th><th colspan="4">KUALIFIKASI &amp; KONTAK</th></tr><tr class="employee-column-row"><th>No.</th><th>Nama</th><th>L/P</th><th>Tempat Lahir</th><th>Tgl Lahir</th><th>Umur</th><th>NIP / No Pegawai</th><th>NIK</th><th>Jabatan</th><th>Pendidikan</th><th>No. STR</th><th>No. SIP</th><th>Unit</th><th>Status Bekerja</th><th>Pangkat</th><th>Golongan</th><th>No. WA</th></tr></thead><tbody id="employeeRows"></tbody></table></div><p class="employee-table-empty" id="employeeTableEmpty" hidden>Tidak ada data yang sesuai dengan pencarian.</p></section></section>'}
 function initEmployeeData(){
  const gasUrl=(employeeConfig().GAS_WEB_APP_URL||"").trim(),form=document.getElementById("employeeAccessForm");
  if(!gasUrl){employeeMessage("URL Web App GAS belum diatur pada assets/js/config.js.","warning");return}
- const toggle=document.getElementById("employeePasswordToggle"),password=document.getElementById("employeeAccessCode");if(toggle&&password)toggle.addEventListener("click",()=>{const show=password.type==="password";password.type=show?"text":"password";toggle.innerHTML=show?'<i data-lucide="eye-off"></i>':'<i data-lucide="eye"></i>';toggle.setAttribute("aria-label",show?"Sembunyikan kode akses":"Lihat kode akses");if(window.lucide)window.lucide.createIcons()});if(form)form.addEventListener("submit",e=>{e.preventDefault();const code=(document.getElementById("employeeAccessCode")?.value||"").trim();if(!code){employeeMessage("Masukkan kode akses terlebih dahulu.","warning");return}employeeAccessCode=code;requestEmployeeRows(code)});
+ const toggle=document.getElementById("employeePasswordToggle"),password=document.getElementById("employeeAccessCode");if(toggle&&password)toggle.addEventListener("click",()=>{const show=password.type==="password";password.type=show?"text":"password";toggle.innerHTML=show?'<i data-lucide="eye-off"></i>':'<i data-lucide="eye"></i>';toggle.setAttribute("aria-label",show?"Sembunyikan kode akses":"Lihat kode akses");if(window.lucide)window.lucide.createIcons()});if(form)form.addEventListener("submit",e=>{e.preventDefault();const code=(document.getElementById("employeeAccessCode")?.value||"").trim();if(!code){employeeMessage("Masukkan kode akses terlebih dahulu.","warning");return}requestEmployeeRows(code)});
 }
-function requestEmployeeRows(code){
- const base=(employeeConfig().GAS_WEB_APP_URL||"").trim();if(!base){employeeMessage("URL GAS belum diatur.","error");return}
- const callback="__ruangtuEmployee_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),script=document.createElement("script");let finished=false,timer;
- const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();if(timer)clearTimeout(timer)};
- const submit=document.getElementById("employeeAccessSubmit");if(submit){submit.disabled=true;submit.textContent="Memeriksa…"}
- employeeMessage("Memeriksa kode akses dan mengambil data pegawai…","loading");
- timer=setTimeout(()=>{cleanup();if(submit){submit.disabled=false;submit.textContent="Buka data"}employeeMessage("Permintaan melewati batas waktu. Periksa URL deployment GAS dan koneksi internet.","error")},20000);
- window[callback]=data=>{cleanup();if(submit){submit.disabled=false;submit.textContent="Buka data"}if(!data||!data.success){employeeAccessCode="";employeeMessage((data&&data.message)||"Kode akses salah atau data tidak dapat dibaca.","error");return}employeeRows=Array.isArray(data.rows)?data.rows:[];employeeMessage("Akses berhasil. "+employeeRows.length+" data pegawai dimuat.","success");const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=false;const input=document.getElementById("employeeAccessCode");if(input)input.value="";renderEmployeeRows()};
- script.onerror=()=>{cleanup();if(submit){submit.disabled=false;submit.textContent="Buka data"}employeeMessage("Gagal menghubungi GAS. Pastikan URL berakhiran /exec dan akses Web App sudah diatur.","error")};
- script.src=base+(base.includes("?")?"&":"?")+"action=employees&callback="+encodeURIComponent(callback)+"&access_code="+encodeURIComponent(code);document.head.appendChild(script);
+async function requestEmployeeRows(code){
+ const submit=document.getElementById("employeeAccessSubmit");if(submit){submit.disabled=true;submit.textContent="Memeriksa…"}employeeMessage("Memeriksa kode akses dan mengambil data pegawai…","loading");
+ try{const token=await portalLogin(code),base=(employeeConfig().GAS_WEB_APP_URL||"").trim();
+ const data=await new Promise((resolve,reject)=>{const callback="__ruangtuEmployee_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),script=document.createElement("script");let finished=false,timer;const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();if(timer)clearTimeout(timer)};timer=setTimeout(()=>{cleanup();reject(new Error("Permintaan melewati batas waktu."))},20000);window[callback]=result=>{cleanup();resolve(result)};script.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi backend."))};script.src=base+(base.includes("?")?"&":"?")+"action=employees&callback="+encodeURIComponent(callback)+"&session_token="+encodeURIComponent(token);document.head.appendChild(script)});
+ if(!data||!data.success)throw new Error(data?.message||"Data pegawai tidak dapat dibaca.");employeeRows=Array.isArray(data.rows)?data.rows:[];employeeMessage("Akses berhasil. "+employeeRows.length+" data pegawai dimuat.","success");const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=false;const input=document.getElementById("employeeAccessCode");if(input)input.value="";renderEmployeeRows();
+ }catch(error){employeeMessage(error.message||"Kode akses salah atau data tidak dapat dibaca.","error")}finally{if(submit){submit.disabled=false;submit.innerHTML='<i data-lucide="lock-keyhole"></i><span>Buka data</span>';icons()}}
 }
 function renderEmployeeRows(){
  const tbody=document.getElementById("employeeRows"),search=document.getElementById("employeeSearch");if(!tbody)return;
@@ -139,7 +149,7 @@ function renderEmployeeRows(){
  const count=document.getElementById("employeeCount"),empty=document.getElementById("employeeTableEmpty");if(count)count.textContent=filtered.length+" dari "+employeeRows.length+" pegawai";if(empty)empty.hidden=filtered.length>0;
 }
 function escapeEmployeeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function signOutEmployee(){employeeAccessCode="";employeeRows=[];const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=true;const search=document.getElementById("employeeSearch");if(search)search.value="";const input=document.getElementById("employeeAccessCode");if(input)input.value="";employeeMessage("Direktori dikunci kembali.","");}
+function signOutEmployee(){employeeRows=[];const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=true;const search=document.getElementById("employeeSearch");if(search)search.value="";const input=document.getElementById("employeeAccessCode");if(input)input.value="";employeeMessage("Direktori dikunci kembali.","");}
 const persuratanSections=[
  {id:"suratku",title:"SURATKU",icon:"mail"},
  {id:"srikandi",title:"SRIKANDI",icon:"file-check-2"},
@@ -157,7 +167,7 @@ async function suratkuJsonp(params){
   const timer=setTimeout(()=>{cleanup();reject(new Error("Waktu koneksi habis."))},20000);
   function cleanup(){clearTimeout(timer);delete window[callback];script.remove()}
   window[callback]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.message||"Permintaan gagal."))};
-  script.src=endpoint+(endpoint.includes("?")?"&":"?")+new URLSearchParams({...params,callback}).toString();
+  script.src=endpoint+(endpoint.includes("?")?"&":"?")+new URLSearchParams({...params,session_token:sessionToken,callback}).toString();
   script.onerror=()=>{cleanup();reject(new Error("Tidak dapat menghubungi backend SURATKU."))};
   document.head.appendChild(script);
  });
@@ -233,7 +243,7 @@ function suratkuSubmitPost(payload){
   const endpoint=(window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"").trim();
   if(!endpoint){reject(new Error("URL backend belum dikonfigurasi."));return}
   const requestId="st"+Date.now()+Math.random().toString(36).slice(2);
-  payload.requestId=requestId;
+  payload.requestId=requestId;payload.sessionToken=portalSessionToken;
   const frame=document.createElement("iframe"),name="suratkuPost"+requestId;
   frame.name=name;frame.hidden=true;frame.setAttribute("aria-hidden","true");
   const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";
@@ -381,7 +391,7 @@ function openOtherEntry(row){
 function closeOtherEntry(){document.getElementById("otherEntryForm").hidden=true;otherChannelEditingRow=null}
 async function postOtherChannel(payload){
  const endpoint=(window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"").trim();if(!endpoint)throw new Error("URL backend belum dikonfigurasi.");
- const requestId="oc"+Date.now()+Math.random().toString(36).slice(2),frame=document.createElement("iframe"),name="otherPost"+requestId;payload.requestId=requestId;payload.channel=currentPersuratanSection;
+ const requestId="oc"+Date.now()+Math.random().toString(36).slice(2),frame=document.createElement("iframe"),name="otherPost"+requestId;payload.requestId=requestId;payload.channel=currentPersuratanSection;payload.sessionToken=portalSessionToken;
  frame.name=name;frame.hidden=true;const form=document.createElement("form");form.method="POST";form.action=endpoint;form.target=name;form.style.display="none";const input=document.createElement("input");input.type="hidden";input.name="payload";input.value=JSON.stringify(payload);form.appendChild(input);
  return new Promise((resolve,reject)=>{let done=false;const cleanup=()=>{clearTimeout(timer);window.removeEventListener("message",handler);frame.remove();form.remove()};const finish=e=>{if(done)return;done=true;cleanup();e?reject(new Error(e)):resolve()};const handler=async e=>{const d=e.data;if(!d||d.type!=="RUANGTU_SURATKU_RESULT"||d.requestId!==requestId)return;if(!d.ok){finish(d.message);return}try{await loadOtherChannel();renderOtherChannelRows();closeOtherEntry();finish()}catch(err){finish(err.message)}};window.addEventListener("message",handler);document.body.append(frame,form);const timer=setTimeout(()=>finish("Tidak menerima konfirmasi dari GAS. Perbarui deployment backend."),30000);form.submit()});
 }
