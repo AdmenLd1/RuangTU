@@ -159,6 +159,40 @@ function doPost(e) {
  */
 var SIMANJA_APEL_CATEGORIES_=["Hadir","Tidak Hadir Apel","Tidak Hadir Kerja","Cuti","Ijin","Turun Jaga","Sakit","Dinas Luar"];
 var SIMANJA_LOKMIN_CATEGORIES_=["Hadir","Tidak Hadir","Dinas Luar","Ijin","Turun Jaga","Cuti"];
+function simanjaSettingsSheet_(){
+ var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),sh=ss.getSheetByName("SIMANJA_PENGATURAN");
+ var defaults=[["KEY","VALUE"],["JAPEL_DASAR",2000000],["TARGET_KONTAK_SEHAT",170],["REWARD_KONTAK_SEHAT",100000],["TARGET_KONTAK_SAKIT",85],["REWARD_KONTAK_SAKIT",100000],["DENDA_APEL_TIDAK_HADIR",50000],["DENDA_APEL_IJIN",15000],["DENDA_APEL_TIDAK_HADIR_KERJA",50000],["DENDA_LOKMIN_TIDAK_HADIR",50000],["DENDA_LOKMIN_IJIN",15000]];
+ if(!sh){sh=ss.insertSheet("SIMANJA_PENGATURAN");sh.getRange(1,1,defaults.length,2).setValues(defaults);sh.getRange(1,1,1,2).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}
+ var data=sh.getDataRange().getValues(),map={};for(var i=1;i<data.length;i++)if(data[i][0])map[String(data[i][0])]=Number(data[i][1])||0;
+ defaults.slice(1).forEach(function(r){if(map[r[0]]===undefined){sh.appendRow(r);map[r[0]]=r[1]}});return map;
+}
+function simanjaJapelSheet_(){
+ var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),sh=ss.getSheetByName("SIMANJA_JAPEL");
+ if(!sh){sh=ss.insertSheet("SIMANJA_JAPEL");sh.getRange(1,1,1,4).setValues([["ID PEGAWAI","NAMA PEGAWAI","JAPEL DASAR","PAJAK (%)"]]);sh.getRange(1,1,1,4).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh;
+}
+function simanjaSaveSettings_(settings){
+ var sh=simanjaSettingsSheet_(),current=simanjaSettingsSheet_(),allowed=["JAPEL_DASAR","TARGET_KONTAK_SEHAT","REWARD_KONTAK_SEHAT","TARGET_KONTAK_SAKIT","REWARD_KONTAK_SAKIT","DENDA_APEL_TIDAK_HADIR","DENDA_APEL_IJIN","DENDA_APEL_TIDAK_HADIR_KERJA","DENDA_LOKMIN_TIDAK_HADIR","DENDA_LOKMIN_IJIN"];
+ allowed.forEach(function(k){if(settings[k]!==undefined){var v=Number(settings[k]);if(!isFinite(v)||v<0)throw new Error("Nilai pengaturan "+k+" tidak valid.");current[k]=v}});
+ var rows=[["KEY","VALUE"]];Object.keys(current).forEach(function(k){rows.push([k,current[k]])});sh.clearContents();sh.getRange(1,1,rows.length,2).setValues(rows);sh.getRange(1,1,1,2).setFontWeight("bold");return suratkuPostResponse_(true,"Pengaturan SIMANJA berhasil disimpan.");
+}
+function simanjaSaveJapel_(records){
+ if(!Array.isArray(records))throw new Error("Data Japel tidak valid.");
+ var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
+ var sh=simanjaJapelSheet_(),rows=[["ID PEGAWAI","NAMA PEGAWAI","JAPEL DASAR","PAJAK (%)"]],seen={};
+ records.forEach(function(r){var id=String(r.id||""),p=byId[id];if(!p||seen[id])return;var nominal=Number(r.nominal),tax=Number(r.pajak);if(!isFinite(nominal)||nominal<0||!isFinite(tax)||tax<0||tax>100)throw new Error("Nominal Japel atau pajak tidak valid untuk "+p.nama+".");seen[id]=true;rows.push([id,String(p.nama),nominal,tax])});
+ employees.forEach(function(p){var id=simanjaEmployeeId_(p);if(!seen[id])rows.push([id,String(p.nama),Number(simanjaSettingsSheet_().JAPEL_DASAR)||0,0])});
+ sh.clearContents();sh.getRange(1,1,rows.length,4).setValues(rows);sh.getRange(1,1,1,4).setFontWeight("bold");return suratkuPostResponse_(true,"Pengaturan Japel dan pajak per pegawai berhasil disimpan.");
+}
+function simanjaBuildJapel_(employees,month,contactRows){
+ var settings=simanjaSettingsSheet_(),apel=simanjaSheet_("apel"),lok=simanjaSheet_("lokmin"),tz=Session.getScriptTimeZone(),start=month+"-01",end=Utilities.formatDate(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0),tz,"yyyy-MM-dd"),ids={};
+ employees.forEach(function(p){ids[p.id]={p:p,apel:{},lokmin:{}}});
+ function collect(sh,key){var last=sh.getLastRow();if(last<2)return;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||""),id=String(r[1]||""),cat=String(r[4]||"");if(d>=start&&d<=end&&ids[id]){if(key==="apel"&&cat==="Tidak Hadir")cat="Tidak Hadir Apel";ids[id][key][cat]=(ids[id][key][cat]||0)+1}})}
+ collect(apel,"apel");collect(lok,"lokmin");
+ var sh=simanjaJapelSheet_(),data=sh.getDataRange().getValues(),cfg={};for(var i=1;i<data.length;i++)if(data[i][0])cfg[String(data[i][0])]={nominal:Number(data[i][2])||0,pajak:Number(data[i][3])||0};
+ return employees.map(function(p){var a=ids[p.id].apel,l=ids[p.id].lokmin,ca=a["Tidak Hadir Apel"]||0,cw=a["Tidak Hadir Kerja"]||0,ai=a.Ijin||0,ln=l["Tidak Hadir"]||0,li=l.Ijin||0,da=ca*(settings.DENDA_APEL_TIDAK_HADIR||0)+cw*(settings.DENDA_APEL_TIDAK_HADIR_KERJA||0)+ai*(settings.DENDA_APEL_IJIN||0),dl=ln*(settings.DENDA_LOKMIN_TIDAK_HADIR||0)+li*(settings.DENDA_LOKMIN_IJIN||0),k=contactRows[p.id]||{rewardSehat:0,rewardSakit:0},c=cfg[p.id]||{nominal:settings.JAPEL_DASAR||0,pajak:0},gross=Math.max(0,c.nominal-da-dl+(k.rewardSehat||0)+(k.rewardSakit||0)),tax=Math.round(gross*c.pajak/100);
+ return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,japelDasar:c.nominal,dendaApel:da,dendaLokmin:dl,rewardSehat:k.rewardSehat||0,rewardSakit:k.rewardSakit||0,penerimaanKotor:gross,pajakPersen:c.pajak,pajak:tax,penerimaanBersih:gross-tax};
+ });
+}
 function simanjaContactSheet_(){
   var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),name="SIMANJA_KONTAK",sh=ss.getSheetByName(name),headers=["BULAN","ID PEGAWAI","NAMA PEGAWAI","KONTAK SEHAT","KONTAK SAKIT","WAKTU INPUT","PENGINPUT","KETERANGAN"];
   if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh;
@@ -192,10 +226,13 @@ function simanjaRead_(date,month){
   var contactSettings=simanjaContactSettings_(),contactMap={},contactSheet=simanjaContactSheet_(),contactLast=contactSheet.getLastRow();
   if(contactLast>1)contactSheet.getRange(2,1,contactLast-1,8).getValues().forEach(function(r){if(String(r[0])===targetMonth)contactMap[String(r[1])]={sehatVal:Number(r[3])||0,sakitVal:Number(r[4])||0}});
   var kontak=employees.map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
-  return {date:target,today:today,month:targetMonth,employees:employees,kontak:kontak,contactSettings:contactSettings,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(todayApelMap,SIMANJA_APEL_CATEGORIES_),lokmin:counts(target===today?lokmin:(function(){var sh=simanjaSheet_("lokmin"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})(),SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
+  var settings=simanjaSettingsSheet_(),japel=simanjaBuildJapel_(employees,targetMonth,Object.keys(contactMap).reduce(function(o,id){var v=contactMap[id],rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);o[id]={rewardSehat:rh,rewardSakit:rs};return o},{}));
+  return {date:target,today:today,month:targetMonth,employees:employees,kontak:kontak,contactSettings:contactSettings,settings:settings,japel:japel,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(todayApelMap,SIMANJA_APEL_CATEGORIES_),lokmin:counts(target===today?lokmin:(function(){var sh=simanjaSheet_("lokmin"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})(),SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
 }
 function simanjaPost_(payload){
   if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
+  if(String(payload.action||"")==="save_settings"){try{return simanjaSaveSettings_(payload.settings||{})}catch(e){return suratkuPostResponse_(false,e.message||String(e),payload.requestId)}}
+  if(String(payload.action||"")==="save_japel"){try{return simanjaSaveJapel_(payload.rows||[])}catch(e){return suratkuPostResponse_(false,e.message||String(e),payload.requestId)}}
   try{
     var kind=String(payload.kind||""),date=String(payload.date||""),rows=payload.rows||[],categories=kind==="apel"?SIMANJA_APEL_CATEGORIES_:kind==="lokmin"?SIMANJA_LOKMIN_CATEGORIES_:null;
     if(!categories)throw new Error("Jenis presensi tidak dikenal.");
