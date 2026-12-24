@@ -13,7 +13,7 @@ function doGet(e) {
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
   if(action==="simanja_data"){
-    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""),String(p.month||""))},callback); }
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""),String(p.month||""),String(p.rangeStart||""),String(p.rangeEnd||""))},callback); }
     catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data SIMANJA gagal dibaca."},callback); }
   }
   if(action==="archive_list"){
@@ -183,14 +183,19 @@ function simanjaSaveJapel_(records){
  employees.forEach(function(p){var id=simanjaEmployeeId_(p);if(!seen[id])rows.push([id,String(p.nama),Number(simanjaSettingsSheet_().JAPEL_DASAR)||0,0])});
  sh.clearContents();sh.getRange(1,1,rows.length,4).setValues(rows);sh.getRange(1,1,1,4).setFontWeight("bold");return suratkuPostResponse_(true,"Pengaturan Japel dan pajak per pegawai berhasil disimpan.");
 }
-function simanjaBuildJapel_(employees,month,contactRows){
- var settings=simanjaSettingsSheet_(),apel=simanjaSheet_("apel"),lok=simanjaSheet_("lokmin"),tz=Session.getScriptTimeZone(),start=month+"-01",end=Utilities.formatDate(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0),tz,"yyyy-MM-dd"),ids={};
+function simanjaBuildJapel_(employees,start,end){
+ var settings=simanjaSettingsSheet_(),apel=simanjaSheet_("apel"),lok=simanjaSheet_("lokmin"),tz=Session.getScriptTimeZone(),ids={},contactSettings=simanjaContactSettings_(),contactSheet=simanjaContactSheet_(),contactLast=contactSheet.getLastRow(),contacts={},monthKeys=[];
  employees.forEach(function(p){ids[p.id]={p:p,apel:{},lokmin:{}}});
  function collect(sh,key){var last=sh.getLastRow();if(last<2)return;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||""),id=String(r[1]||""),cat=String(r[4]||"");if(d>=start&&d<=end&&ids[id]){if(key==="apel"&&cat==="Tidak Hadir")cat="Tidak Hadir Apel";ids[id][key][cat]=(ids[id][key][cat]||0)+1}})}
  collect(apel,"apel");collect(lok,"lokmin");
+ var firstMonth=start.slice(0,7),lastMonth=end.slice(0,7),cursor=new Date(Number(firstMonth.slice(0,4)),Number(firstMonth.slice(5,7))-1,1),lastDate=new Date(Number(lastMonth.slice(0,4)),Number(lastMonth.slice(5,7))-1,1);
+ while(cursor<=lastDate){monthKeys.push(Utilities.formatDate(cursor,tz,"yyyy-MM"));cursor.setMonth(cursor.getMonth()+1)}
+ if(contactLast>1)contactSheet.getRange(2,1,contactLast-1,8).getValues().forEach(function(r){var m=String(r[0]||""),id=String(r[1]||"");if(monthKeys.indexOf(m)>=0&&ids[id]){contacts[id]=contacts[id]||{};contacts[id][m]={sehat:Number(r[3])||0,sakit:Number(r[4])||0}}});
  var sh=simanjaJapelSheet_(),data=sh.getDataRange().getValues(),cfg={};for(var i=1;i<data.length;i++)if(data[i][0])cfg[String(data[i][0])]={nominal:Number(data[i][2])||0,pajak:Number(data[i][3])||0};
- return employees.map(function(p){var a=ids[p.id].apel,l=ids[p.id].lokmin,ca=a["Tidak Hadir Apel"]||0,cw=a["Tidak Hadir Kerja"]||0,ai=a.Ijin||0,ln=l["Tidak Hadir"]||0,li=l.Ijin||0,da=ca*(settings.DENDA_APEL_TIDAK_HADIR||0)+cw*(settings.DENDA_APEL_TIDAK_HADIR_KERJA||0)+ai*(settings.DENDA_APEL_IJIN||0),dl=ln*(settings.DENDA_LOKMIN_TIDAK_HADIR||0)+li*(settings.DENDA_LOKMIN_IJIN||0),k=contactRows[p.id]||{rewardSehat:0,rewardSakit:0},c=cfg[p.id]||{nominal:settings.JAPEL_DASAR||0,pajak:0},gross=Math.max(0,c.nominal-da-dl+(k.rewardSehat||0)+(k.rewardSakit||0)),tax=Math.round(gross*c.pajak/100);
- return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,japelDasar:c.nominal,dendaApel:da,dendaLokmin:dl,rewardSehat:k.rewardSehat||0,rewardSakit:k.rewardSakit||0,penerimaanKotor:gross,pajakPersen:c.pajak,pajak:tax,penerimaanBersih:gross-tax};
+ return employees.map(function(p){var a=ids[p.id].apel,l=ids[p.id].lokmin,ca=a["Tidak Hadir Apel"]||0,cw=a["Tidak Hadir Kerja"]||0,ai=a.Ijin||0,ln=l["Tidak Hadir"]||0,li=l.Ijin||0,da=ca*(settings.DENDA_APEL_TIDAK_HADIR||0)+cw*(settings.DENDA_APEL_TIDAK_HADIR_KERJA||0)+ai*(settings.DENDA_APEL_IJIN||0),dl=ln*(settings.DENDA_LOKMIN_TIDAK_HADIR||0)+li*(settings.DENDA_LOKMIN_IJIN||0),rewardSehat=0,rewardSakit=0;
+ monthKeys.forEach(function(m){var v=(contacts[p.id]||{})[m]||{sehat:0,sakit:0};rewardSehat+=simanjaContactReward_(v.sehat,contactSettings.targetSehat,contactSettings.rewardSehat);rewardSakit+=simanjaContactReward_(v.sakit,contactSettings.targetSakit,contactSettings.rewardSakit)});
+ var c=cfg[p.id]||{nominal:settings.JAPEL_DASAR||0,pajak:0},gross=Math.max(0,c.nominal-da-dl+rewardSehat+rewardSakit),tax=Math.round(gross*c.pajak/100);
+ return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,japelDasar:c.nominal,dendaApel:da,dendaLokmin:dl,hadirApel:a.Hadir||0,tidakHadirApel:ca,tidakHadirKerja:cw,ijinApel:ai,hadirLokmin:l.Hadir||0,tidakHadirLokmin:ln,ijinLokmin:li,rewardSehat:rewardSehat,rewardSakit:rewardSakit,penerimaanKotor:gross,pajakPersen:c.pajak,pajak:tax,penerimaanBersih:gross-tax};
  });
 }
 function simanjaContactSheet_(){
@@ -215,19 +220,22 @@ function simanjaSheet_(kind){
   return sh;
 }
 function simanjaEmployeeId_(p){return String(p.nip||"").trim()||("NAMA:"+normalizeName_(p.nama||""))}
-function simanjaRead_(date,month){
-  var employees=readEmployees_().filter(function(p){return String(p.status||"").trim()&&String(p.nama||"").trim()}).map(function(p){return {id:simanjaEmployeeId_(p),nip:String(p.nip||""),nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit}});
-  var tz=Session.getScriptTimeZone(),today=Utilities.formatDate(new Date(),tz,"yyyy-MM-dd"),target=date||today;
-  function read(kind){var sh=simanjaSheet_(kind),last=sh.getLastRow(),map={};if(last<2)return map;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===target){var value=String(r[4]||"Hadir");if(kind==="apel"&&value==="Tidak Hadir")value="Tidak Hadir Apel";map[String(r[1])]=value}});return map}
-  var apel=read("apel"),lokmin=read("lokmin"),targetMonth=month||Utilities.formatDate(new Date(),tz,"yyyy-MM");
-  function counts(map,categories){var out={};categories.forEach(function(k){out[k]=0});employees.forEach(function(p){var k=map[p.id]||"Belum Diisi";out[k]=(out[k]||0)+1});return out}
-  function list(map,categories,kind){return employees.map(function(p){var auto=kind==="lokmin"&&(apel[p.id]==="Cuti"||apel[p.id]==="Turun Jaga")?apel[p.id]:"",category=auto||map[p.id]||"Hadir";return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit,kategori:category,categories:categories,autoLocked:!!auto}})}
-  var todayApelMap=target===today?apel:(function(){var sh=simanjaSheet_("apel"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today){var v=String(r[4]||"Hadir");if(v==="Tidak Hadir")v="Tidak Hadir Apel";m[String(r[1])]=v}});return m})();
-  var contactSettings=simanjaContactSettings_(),contactMap={},contactSheet=simanjaContactSheet_(),contactLast=contactSheet.getLastRow();
-  if(contactLast>1)contactSheet.getRange(2,1,contactLast-1,8).getValues().forEach(function(r){if(String(r[0])===targetMonth)contactMap[String(r[1])]={sehatVal:Number(r[3])||0,sakitVal:Number(r[4])||0}});
-  var kontak=employees.map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
-  var settings=simanjaSettingsSheet_(),japel=simanjaBuildJapel_(employees,targetMonth,Object.keys(contactMap).reduce(function(o,id){var v=contactMap[id],rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);o[id]={rewardSehat:rh,rewardSakit:rs};return o},{}));
-  return {date:target,today:today,month:targetMonth,employees:employees,kontak:kontak,contactSettings:contactSettings,settings:settings,japel:japel,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(todayApelMap,SIMANJA_APEL_CATEGORIES_),lokmin:counts(target===today?lokmin:(function(){var sh=simanjaSheet_("lokmin"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})(),SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
+function simanjaRead_(date,month,rangeStart,rangeEnd){
+ var employees=readEmployees_().filter(function(p){return String(p.status||"").trim()&&String(p.nama||"").trim()}).map(function(p){return {id:simanjaEmployeeId_(p),nip:String(p.nip||""),nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit}});
+ var tz=Session.getScriptTimeZone(),today=Utilities.formatDate(new Date(),tz,"yyyy-MM-dd"),target=date||today,targetMonth=month||target.slice(0,7);
+ function readDay(kind,day){var sh=simanjaSheet_(kind),last=sh.getLastRow(),map={};if(last<2)return map;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===day){var v=String(r[4]||"Hadir");if(kind==="apel"&&v==="Tidak Hadir")v="Tidak Hadir Apel";map[String(r[1])]=v}});return map}
+ var apel=readDay("apel",target),lokmin=readDay("lokmin",target);
+ function counts(map,categories){var out={};categories.forEach(function(k){out[k]=0});employees.forEach(function(p){var k=map[p.id]||"Belum Diisi";out[k]=(out[k]||0)+1});return out}
+ function list(map,categories,kind){return employees.map(function(p){var auto=kind==="lokmin"&&(apel[p.id]==="Cuti"||apel[p.id]==="Turun Jaga")?apel[p.id]:"",category=auto||map[p.id]||"Hadir";return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit,kategori:category,categories:categories,autoLocked:!!auto}})}
+ var contactSettings=simanjaContactSettings_(),contactMap={},contactSheet=simanjaContactSheet_(),contactLast=contactSheet.getLastRow();
+ if(contactLast>1)contactSheet.getRange(2,1,contactLast-1,8).getValues().forEach(function(r){if(String(r[0])===targetMonth)contactMap[String(r[1])]={sehatVal:Number(r[3])||0,sakitVal:Number(r[4])||0}});
+ var kontak=employees.map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
+ var settings=simanjaSettingsSheet_(),japel=simanjaBuildJapel_(employees,rangeStart||targetMonth+"-01",rangeEnd||Utilities.formatDate(new Date(Number(targetMonth.slice(0,4)),Number(targetMonth.slice(5,7)),0),tz,"yyyy-MM-dd"));
+ var apelRange={},apelRows={},lokminRange={};
+ function rangeCount(kind,into){var sh=simanjaSheet_(kind),last=sh.getLastRow();if(last<2)return;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||""),id=String(r[1]||""),cat=String(r[4]||"");if(d>=(rangeStart||targetMonth+"-01")&&d<=(rangeEnd||targetMonth+"-31")&&id){if(kind==="apel"&&cat==="Tidak Hadir")cat="Tidak Hadir Apel";into[cat]=(into[cat]||0)+1;if(kind==="apel"){apelRows[id]=apelRows[id]||{};apelRows[id][cat]=(apelRows[id][cat]||0)+1}}})}
+ rangeCount("apel",apelRange);rangeCount("lokmin",lokminRange);
+ var rekapApel=employees.map(function(p){var v=apelRows[p.id]||{};return {id:p.id,nama:p.nama,status:p.status,hadir:v.Hadir||0,tidakHadirApel:v["Tidak Hadir Apel"]||0,tidakHadirKerja:v["Tidak Hadir Kerja"]||0,cuti:v.Cuti||0,ijin:v.Ijin||0,turunJaga:v["Turun Jaga"]||0,sakit:v.Sakit||0,dinasLuar:v["Dinas Luar"]||0}});
+ return {date:target,today:today,month:targetMonth,rangeStart:rangeStart||targetMonth+"-01",rangeEnd:rangeEnd||Utilities.formatDate(new Date(Number(targetMonth.slice(0,4)),Number(targetMonth.slice(5,7)),0),tz,"yyyy-MM-dd"),employees:employees,kontak:kontak,contactSettings:contactSettings,settings:settings,japel:japel,rekapApel:rekapApel,apelSummary:apelRange,lokminSummary:lokminRange,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(apel,SIMANJA_APEL_CATEGORIES_),lokmin:counts(lokmin,SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
 }
 function simanjaPost_(payload){
   if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
