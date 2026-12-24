@@ -12,6 +12,10 @@ function doGet(e) {
     try { verifySession_(p.session_token); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
+  if(action==="archive_list"){
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,rows:archiveReadAll_()},callback); }
+    catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data arsip gagal dibaca."},callback); }
+  }
   if(action==="cuti_list"){
     try { verifySession_(p.session_token); return suratkuOutput_({ok:true,rows:cutiReadAll_()},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data cuti gagal dibaca."},callback); }
@@ -113,6 +117,7 @@ function doPost(e) {
     verifySession_(payload.sessionToken);
     var channel=String(payload.channel||"suratku").toLowerCase();
     if(channel==="cuti") return cutiPost_(payload);
+    if(channel==="archive") return archivePost_(payload);
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
     var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
     if(!sheetName) throw new Error("Triwulan tidak valid.");
@@ -139,6 +144,78 @@ function doPost(e) {
     }
     throw new Error("Aksi SURATKU tidak dikenal.");
   } catch(err) { if(payload&&payload.action==="login")return portalAuthResponse_(false,"",err.message||String(err),payload.requestId||""); return suratkuPostResponse_(false,err.message||String(err),payload&&payload.requestId||""); }
+}
+
+
+/* ========================= ARSIP DOKUMEN API =========================
+ * Metadata disimpan pada tab ARSIP DOKUMEN di SPREADSHEET_ID.
+ * File asli disimpan di Google Drive. ARCHIVE_FOLDER_ID opsional;
+ * jika kosong, folder RUANG TU - ARSIP DOKUMEN dibuat otomatis.
+ */
+function archiveSheet_(){
+  var id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if(!id)throw new Error("Script Property SPREADSHEET_ID belum diatur.");
+  var ss=SpreadsheetApp.openById(id),sh=ss.getSheetByName("ARSIP DOKUMEN");
+  var headers=["ID DOKUMEN","TANGGAL INPUT","NAMA DOKUMEN","KATEGORI","NOMOR DOKUMEN","TAHUN","TANGGAL DOKUMEN","STATUS","KETERANGAN","FILE ID","NAMA FILE","MIME TYPE","UKURAN FILE","URL FILE","TERAKHIR DIUBAH"];
+  if(!sh){sh=ss.insertSheet("ARSIP DOKUMEN");sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}
+  return sh;
+}
+function archiveFolder_(){
+  var props=PropertiesService.getScriptProperties(),id=props.getProperty("ARCHIVE_FOLDER_ID");
+  if(id){try{return DriveApp.getFolderById(id)}catch(e){throw new Error("Folder arsip Drive tidak dapat diakses. Periksa ARCHIVE_FOLDER_ID.")}}
+  var folder=DriveApp.createFolder("RUANG TU - ARSIP DOKUMEN");props.setProperty("ARCHIVE_FOLDER_ID",folder.getId());return folder;
+}
+function archiveReadAll_(){
+  var sh=archiveSheet_(),last=sh.getLastRow(),out=[];if(last<2)return out;
+  sh.getRange(2,1,last-1,15).getValues().forEach(function(r){
+    if(!r[0])return;
+    var fileId=String(r[9]||""),url=String(r[13]||"");
+    out.push({id:String(r[0]),createdAt:r[1] instanceof Date?r[1].toISOString():String(r[1]||""),name:String(r[2]||""),category:String(r[3]||""),number:String(r[4]||""),year:String(r[5]||""),date:r[6] instanceof Date?Utilities.formatDate(r[6],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[6]||""),status:String(r[7]||"Aktif"),description:String(r[8]||""),fileId:fileId,fileName:String(r[10]||""),mimeType:String(r[11]||""),size:Number(r[12])||0,fileUrl:url,previewUrl:fileId?"https://drive.google.com/file/d/"+encodeURIComponent(fileId)+"/view":url,updatedAt:r[14] instanceof Date?r[14].toISOString():String(r[14]||"")});
+  });
+  return out.sort(function(a,b){return String(b.updatedAt).localeCompare(String(a.updatedAt))});
+}
+function archiveValidate_(r){
+  var categories=["sk","sop","regulasi","surat","kepegawaian","akreditasi","perencanaan","notulen","laporan","lainnya"];
+  var year=Number(r.year),name=String(r.name||"").trim(),category=String(r.category||"").toLowerCase();
+  if(!name||name.length>180)throw new Error("Nama dokumen wajib diisi (maksimal 180 karakter).");
+  if(categories.indexOf(category)<0)throw new Error("Kategori dokumen tidak valid.");
+  if(!Number.isInteger(year)||year<1990||year>2100)throw new Error("Tahun dokumen tidak valid.");
+  var status=String(r.status||"Aktif");if(status!=="Aktif"&&status!=="Tidak Aktif")throw new Error("Status dokumen tidak valid.");
+  return {name:name,category:category,number:String(r.number||"").trim(),year:year,date:String(r.date||""),status:status,description:String(r.description||"").trim()};
+}
+function archiveSaveFile_(file){
+  if(!file||!file.data)return null;
+  var name=String(file.name||"dokumen").replace(/[\\/:*?"<>|]/g,"_"),mime=String(file.mimeType||"application/octet-stream"),data=String(file.data||"");
+  if(data.length>7*1024*1024)throw new Error("Ukuran file melebihi batas 5 MB.");
+  var bytes=Utilities.base64Decode(data),blob=Utilities.newBlob(bytes,mime,name);
+  if(blob.getBytes().length>5*1024*1024)throw new Error("Ukuran file maksimal 5 MB.");
+  var created=archiveFolder_().createFile(blob);return {id:created.getId(),name:created.getName(),mime:created.getMimeType(),size:created.getSize(),url:created.getUrl()};
+}
+function archivePost_(payload){
+  try{
+    var sh=archiveSheet_(),action=String(payload.action||""),record=payload.record||{},last=sh.getLastRow(),row=-1,rows=last>=2?sh.getRange(2,1,last-1,15).getValues():[];
+    if(action==="add"||action==="update"){
+      var r=archiveValidate_(record),file=archiveSaveFile_(payload.file);
+      if(action==="add"&&!file)throw new Error("Pilih file dokumen yang akan diunggah.");
+      if(action==="add"){
+        var id=Utilities.getUuid(),now=new Date(),f=file||{};
+        sh.appendRow([id,now,r.name,r.category,r.number,r.year,r.date?new Date(r.date+"T00:00:00"): "",r.status,r.description,f.id||"",f.name||"",f.mime||"",f.size||0,f.url||"",now]);
+        return suratkuPostResponse_(true,"Dokumen berhasil diunggah ke Google Drive.",payload.requestId);
+      }
+      var target=String(record.id||"");for(var i=0;i<rows.length;i++)if(String(rows[i][0])===target){row=i+2;break}
+      if(row<2)throw new Error("Dokumen arsip tidak ditemukan.");
+      var old=rows[row-2],now=new Date();
+      sh.getRange(row,3,1,13).setValues([[r.name,r.category,r.number,r.year,r.date?new Date(r.date+"T00:00:00"):"",r.status,r.description,file?file.id:String(old[9]||""),file?file.name:String(old[10]||""),file?file.mime:String(old[11]||""),file?file.size:Number(old[12])||0,file?file.url:String(old[13]||""),now]]);
+      return suratkuPostResponse_(true,"Informasi dokumen berhasil diperbarui.",payload.requestId);
+    }
+    if(action==="deactivate"){
+      var target=String(record.id||"");for(var j=0;j<rows.length;j++)if(String(rows[j][0])===target){row=j+2;break}
+      if(row<2)throw new Error("Dokumen arsip tidak ditemukan.");
+      sh.getRange(row,8).setValue("Tidak Aktif");sh.getRange(row,15).setValue(new Date());
+      return suratkuPostResponse_(true,"Dokumen berhasil dinonaktifkan. File asli tetap tersimpan.",payload.requestId);
+    }
+    throw new Error("Aksi arsip tidak dikenal.");
+  }catch(err){return suratkuPostResponse_(false,err.message||String(err),payload.requestId)}
 }
 
 /* ========================= CUTI API =========================
