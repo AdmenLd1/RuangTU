@@ -1563,3 +1563,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .simanja-kind-tabs button{flex:1;justify-content:center;padding-inline:7px}
  .simanja-entry-actions{align-items:flex-start;flex-direction:column}
 }
+
+/* SIMANJA monthly contact entry */
+.simanja-contact-table{min-width:900px}
+.simanja-contact-table th,.simanja-contact-table td{white-space:nowrap}
+.simanja-contact-input{width:92px;height:32px;padding:0 8px;border:1px solid #d7e3e6;border-radius:7px;background:#fff;color:#111827;font:600 11px var(--font-primary);text-align:right}
+.simanja-contact-input:focus{outline:2px solid #168d91;outline-offset:1px}
+.simanja-contact-table .simanja-reward{font-size:10px;font-weight:700;color:#123b4b}
+.simanja-contact-table .simanja-reward-total{color:#087f83}
+.simanja-kind-tabs button{transition:none!important;animation:none!important;transform:none!important}
+@media(max-width:600px){.simanja-contact-input{width:78px}.simanja-contact-table{min-width:850px}}
