@@ -12,6 +12,10 @@ function doGet(e) {
     try { verifySession_(p.session_token); var rows=readEmployees_(); return output_({success:true,count:rows.length,rows:rows,updatedAt:new Date().toISOString()},callback); }
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
+  if(action==="cuti_list"){
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,rows:cutiReadAll_()},callback); }
+    catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data cuti gagal dibaca."},callback); }
+  }
   if(action==="entry_list"){
     try { verifySession_(p.session_token); var channel=String(p.channel||"").toLowerCase(); if(channel!=="srikandi"&&channel!=="konvensional")throw new Error("Kanal tidak valid."); return suratkuOutput_({ok:true,rows:otherChannelRead_(channel)},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data gagal dibaca."},callback); }
@@ -108,6 +112,7 @@ function doPost(e) {
     if(payload.action==="login"){var token=createPortalSession_(payload.accessCode);return portalAuthResponse_(true,token,"Akses berhasil.",payload.requestId);}
     verifySession_(payload.sessionToken);
     var channel=String(payload.channel||"suratku").toLowerCase();
+    if(channel==="cuti") return cutiPost_(payload);
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
     var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
     if(!sheetName) throw new Error("Triwulan tidak valid.");
@@ -135,6 +140,18 @@ function doPost(e) {
     throw new Error("Aksi SURATKU tidak dikenal.");
   } catch(err) { if(payload&&payload.action==="login")return portalAuthResponse_(false,"",err.message||String(err),payload.requestId||""); return suratkuPostResponse_(false,err.message||String(err),payload&&payload.requestId||""); }
 }
+
+/* ========================= CUTI API =========================
+ * Catatan cuti disimpan pada tab DATA CUTI di spreadsheet pegawai (SPREADSHEET_ID).
+ * Sheet pegawai sumber tidak diubah.
+ */
+function cutiSheet_(){var id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");if(!id)throw new Error("Script Property SPREADSHEET_ID belum diatur.");var ss=SpreadsheetApp.openById(id),sh=ss.getSheetByName("DATA CUTI");var headers=["ID CUTI","TANGGAL INPUT","NIP PEGAWAI","NAMA PEGAWAI","STATUS PEGAWAI","JABATAN","UNIT KERJA","JENIS CUTI","TANGGAL MULAI","TANGGAL SELESAI","LAMA CUTI","PELIMPAHAN TUGAS","KETERANGAN"];if(!sh){sh=ss.insertSheet("DATA CUTI");sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh}
+function cutiReadAll_(){var sh=cutiSheet_(),last=sh.getLastRow(),out=[];if(last<2)return out;sh.getRange(2,1,last-1,13).getValues().forEach(function(r){if(!r[0])return;out.push({id:String(r[0]),nipPegawai:String(r[2]||""),namaPegawai:String(r[3]||""),statusPegawai:String(r[4]||""),jabatan:String(r[5]||""),unit:String(r[6]||""),jenisCuti:String(r[7]||""),tanggalMulaiISO:cutiIsoDate_(r[8]),tanggalSelesaiISO:cutiIsoDate_(r[9]),tanggalMulai:cutiFormatDate_(r[8]),tanggalSelesai:cutiFormatDate_(r[9]),lamaCuti:Number(r[10])||0,pelimpahanTugas:String(r[11]||""),keterangan:String(r[12]||"")})});return out}
+function cutiIsoDate_(v){if(!v)return "";var d=v instanceof Date?v:new Date(v);return isNaN(d.getTime())?"":Utilities.formatDate(d,Session.getScriptTimeZone(),"yyyy-MM-dd")}
+function cutiFormatDate_(v){if(!v)return "";var d=v instanceof Date?v:new Date(v);return isNaN(d.getTime())?String(v):Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy")}
+function cutiValidate_(r){if(!r||!r.namaPegawai||!r.statusPegawai||!r.jenisCuti||!r.tanggalMulai||!r.tanggalSelesai)throw new Error("Pegawai, jenis cuti, tanggal mulai, dan tanggal selesai wajib diisi.");var start=String(r.tanggalMulai),end=String(r.tanggalSelesai),a=new Date(start+"T00:00:00"),b=new Date(end+"T00:00:00");if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||isNaN(a.getTime())||isNaN(b.getTime())||b<a)throw new Error("Rentang tanggal cuti tidak valid.");var employees=readEmployees_(),employee=employees.find(function(e){return r.nipPegawai?String(e.nip||"")===String(r.nipPegawai):String(e.nama||"").toUpperCase()===String(r.namaPegawai).toUpperCase()});if(!employee||String(employee.nama||"")!==String(r.namaPegawai)||String(employee.status||"")!==String(r.statusPegawai))throw new Error("Pegawai tidak cocok dengan database pegawai. Muat ulang daftar pegawai.");return {nip:String(employee.nip||""),nama:String(employee.nama),status:String(employee.status),jabatan:String(employee.jabatan||""),unit:String(employee.unit||""),jenis:String(r.jenisCuti).trim(),start:start,end:end,duration:Math.floor((b-a)/86400000)+1,delegation:String(r.pelimpahanTugas||"").trim(),notes:String(r.keterangan||"").trim()}}
+function cutiPost_(payload){try{var sh=cutiSheet_(),action=String(payload.action||""),record=payload.record||{},last=sh.getLastRow();if(action==="add"){var r=cutiValidate_(record),id=Utilities.getUuid();sh.appendRow([id,new Date(),r.nip,r.nama,r.status,r.jabatan,r.unit,r.jenis,new Date(r.start+"T00:00:00"),new Date(r.end+"T00:00:00"),r.duration,r.delegation,r.notes]);return suratkuPostResponse_(true,"Catatan cuti berhasil ditambahkan.",payload.requestId)}var target=String(record.id||""),values=last>=2?sh.getRange(2,1,last-1,13).getValues():[],row=-1;for(var i=0;i<values.length;i++)if(String(values[i][0])===target){row=i+2;break}if(row<2)throw new Error("Catatan cuti tidak ditemukan.");if(action==="update"){var r=cutiValidate_(record);sh.getRange(row,3,1,11).setValues([[r.nip,r.nama,r.status,r.jabatan,r.unit,r.jenis,new Date(r.start+"T00:00:00"),new Date(r.end+"T00:00:00"),r.duration,r.delegation,r.notes]]);return suratkuPostResponse_(true,"Catatan cuti berhasil diperbarui.",payload.requestId)}if(action==="delete"){sh.deleteRow(row);return suratkuPostResponse_(true,"Catatan cuti berhasil dihapus.",payload.requestId)}throw new Error("Aksi CUTI tidak dikenal.")}catch(err){return suratkuPostResponse_(false,err.message||String(err),payload.requestId)}}
+
 function otherChannelSpreadsheet_(channel){
   var key=channel==="srikandi"?"SRIKANDI_SPREADSHEET_ID":"KONVENSIONAL_SPREADSHEET_ID";
   var id=PropertiesService.getScriptProperties().getProperty(key);
