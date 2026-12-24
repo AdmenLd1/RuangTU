@@ -13,7 +13,7 @@ function doGet(e) {
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
   if(action==="simanja_data"){
-    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""))},callback); }
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""),String(p.month||""))},callback); }
     catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data SIMANJA gagal dibaca."},callback); }
   }
   if(action==="archive_list"){
@@ -194,7 +194,8 @@ function simanjaRead_(date,month){
   var kontak=employees.map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
   return {date:target,today:today,month:targetMonth,employees:employees,kontak:kontak,contactSettings:contactSettings,apel:list(apel,SIMANJA_APEL_CATEGORIES_,"apel"),lokmin:list(lokmin,SIMANJA_LOKMIN_CATEGORIES_,"lokmin"),summary:{apel:counts(todayApelMap,SIMANJA_APEL_CATEGORIES_),lokmin:counts(target===today?lokmin:(function(){var sh=simanjaSheet_("lokmin"),last=sh.getLastRow(),m={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d===today)m[String(r[1])]=String(r[4]||"Hadir")});return m})(),SIMANJA_LOKMIN_CATEGORIES_)},employeeCount:employees.length};
 }
-function simanjaPost_(payload){\n  if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
+function simanjaPost_(payload){
+  if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
   try{
     var kind=String(payload.kind||""),date=String(payload.date||""),rows=payload.rows||[],categories=kind==="apel"?SIMANJA_APEL_CATEGORIES_:kind==="lokmin"?SIMANJA_LOKMIN_CATEGORIES_:null;
     if(!categories)throw new Error("Jenis presensi tidak dikenal.");
