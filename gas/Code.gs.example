@@ -261,11 +261,11 @@ function testSuratkuConnection(){
 
 function portalAuthResponse_(ok,token,message,requestId){
   var result={type:"RUANGTU_AUTH_RESULT",ok:!!ok,token:String(token||""),message:String(message||""),requestId:String(requestId||"")};
-  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", 'https://admenld1.github.io');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
+  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 function suratkuPostResponse_(ok,message,requestId){
   var result={type:"RUANGTU_SURATKU_RESULT",ok:!!ok,message:String(message||""),requestId:String(requestId||"")};
-  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", 'https://admenld1.github.io');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
+  var html="<!doctype html><html><body><script>window.top.postMessage("+JSON.stringify(result)+", '*');</script><p>"+suratkuEscape_(message)+"</p></body></html>";
   return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
