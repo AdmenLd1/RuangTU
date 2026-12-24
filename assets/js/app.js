@@ -267,11 +267,11 @@ async function submitSuratkuEntry(event){
   tglMasuk:inputToDate(document.getElementById("suratkuEntryDate").value),
   asal:document.getElementById("suratkuEntryOrigin").value.trim(),
   perihal:document.getElementById("suratkuEntrySubject").value.trim(),
-  tglPelaksanaan:inputToDate(document.getElementById("suratkuEntryEventDate").value),
+  tglPelaksanaan:inputToDate(document.getElementById("suratkuEntryEventDate")?.value||""),
   disposisi:suratkuSelectedRecipients.slice(0,3),
-  keterangan:document.getElementById("suratkuEntryNotes").value.trim(),
-  via:document.getElementById("suratkuEntryVia").value.trim(),
-  status:document.getElementById("suratkuEntryStatus").value
+  keterangan:(document.getElementById("suratkuEntryNotes")?.value||"").trim(),
+  via:(document.getElementById("suratkuEntryVia")?.value||"Suratku").trim(),
+  status:document.getElementById("suratkuEntryStatus")?.value||"Belum diproses"
  };
  suratkuLoading(true,suratkuEditingRow?"Memperbarui surat":"Menyimpan surat","Menyimpan perubahan…");
  try{
