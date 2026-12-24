@@ -17,7 +17,7 @@ function doGet(e) {
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data gagal dibaca."},callback); }
   }
   if(action==="list"||action==="suratku_list"){
-    try { var year=Number(p.year||2026); return suratkuOutput_({ok:true,year:year,...suratkuReadAll_(year)},callback); }
+    try { var year=Number(p.year||2026),ss=suratkuSpreadsheet_(year); return suratkuOutput_({ok:true,year:year,spreadsheetUrl:ss.getUrl(),...suratkuReadAll_(year)},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data SURATKU gagal dibaca."},callback); }
   }
   return output_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi tidak ditemukan."},callback);
