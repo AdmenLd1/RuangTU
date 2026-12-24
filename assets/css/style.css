@@ -1105,3 +1105,29 @@ button:disabled{cursor:not-allowed;opacity:.62}
 .suratku-quarter strong{font-size:19px;line-height:1.1}
 .suratku-quarter small{font-size:10px;line-height:1.3}
 @media(max-width:760px){.suratku-quarter-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.suratku-quarter{min-height:62px;padding:8px 10px}.suratku-quarter strong{font-size:18px}}
+
+
+/* RUANG TU portal sign-in screen */
+.portal-login-overlay{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 15% 10%,rgba(23,190,185,.24),transparent 38%),radial-gradient(ellipse at 90% 85%,rgba(80,190,145,.2),transparent 35%),rgba(7,25,43,.76);backdrop-filter:blur(10px);animation:portalFadeIn .22s ease-out}
+.portal-login-card{position:relative;width:min(100%,430px);padding:34px 36px 26px;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(155deg,#fff 0%,#f7fcfc 100%);box-shadow:0 28px 90px rgba(0,20,35,.32);text-align:center;animation:portalCardIn .28s ease-out}
+.portal-login-close{position:absolute;right:17px;top:14px;width:34px;height:34px;border:0;border-radius:50%;background:#edf5f5;color:#547078;font-size:24px;line-height:1;cursor:pointer}
+.portal-login-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:23px;color:#42636b;font-size:10px;font-weight:800;letter-spacing:1.05px}
+.portal-login-brand img{width:38px;height:38px;object-fit:contain}
+.portal-login-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:18px;background:linear-gradient(145deg,#d9f7f2,#e8f4ff);color:#087f83;font-size:27px}
+.portal-login-eyebrow{color:#07878a;font-size:10px;font-weight:800;letter-spacing:1.7px}
+.portal-login-card h2{margin:8px 0 9px;color:#142f43;font-size:24px;line-height:1.25;font-weight:800}
+.portal-login-description{max-width:315px;margin:0 auto 25px;color:#617582;font-size:12px;line-height:1.7}
+.portal-login-form{text-align:left}
+.portal-login-form>label{display:block;margin:0 0 8px;color:#263f50;font-size:11px;font-weight:750}
+.portal-login-input-wrap{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 13px;border:1px solid #d5e3e5;border-radius:12px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.portal-login-input-wrap:focus-within{border-color:#159b9b;box-shadow:0 0 0 3px rgba(21,155,155,.12)}
+.portal-login-input-wrap input{width:100%;min-width:0;height:43px;border:0;outline:0;background:transparent;color:#18394a;font:500 13px var(--font-primary,Arial)}
+.portal-login-toggle{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:#f0f7f7;color:#58747b;cursor:pointer}
+.portal-login-error{min-height:18px;margin:7px 1px 8px;color:#bd3e3e;font-size:11px;line-height:1.5}
+.portal-login-submit{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:47px;border:0;border-radius:12px;background:linear-gradient(105deg,#087e83,#079e9a);box-shadow:0 8px 18px rgba(0,126,131,.2);color:#fff;font:700 12px var(--font-primary,Arial);cursor:pointer;transition:transform .18s,filter .18s}
+.portal-login-submit:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.portal-login-submit:disabled{opacity:.7;cursor:wait;transform:none}
+.portal-login-foot{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;color:#7c9098;font-size:10px}
+.portal-login-foot svg{width:13px;height:13px}
+@keyframes portalFadeIn{from{opacity:0}to{opacity:1}}@keyframes portalCardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.portal-login-overlay{padding:15px}.portal-login-card{padding:30px 23px 23px;border-radius:21px}.portal-login-card h2{font-size:21px}}
