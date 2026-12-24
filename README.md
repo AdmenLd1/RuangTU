@@ -14,7 +14,14 @@ Fondasi frontend v0.1.0: dashboard awal, navigasi modul, responsive desktop/tabl
 Buka `index.html` di browser atau aktifkan GitHub Pages melalui Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
 
 ## Backend
-URL deployment GAS belum ditentukan. Jangan menaruh kredensial rahasia dalam frontend publik. Tentukan kontrak API, validasi server, dan mekanisme akses sebelum integrasi data.
+Backend Google Apps Script menggunakan Script Properties untuk menyimpan konfigurasi dan kode akses. Frontend hanya memuat URL deployment GAS; jangan menaruh password, kode akses, token sesi, ID spreadsheet privat, atau data pegawai di repository.
+
+### Keamanan akses
+1. Endpoint data pegawai, SURATKU, SRIKANDI, dan KONVENSIONAL memerlukan sesi backend setelah kode akses diverifikasi.
+2. Kode akses dikirim melalui POST untuk memperoleh token sesi sementara; kode akses tidak disimpan di frontend atau URL permintaan data.
+3. Token sesi disimpan di CacheService maksimal 6 jam dan diverifikasi di server pada setiap permintaan baca/tulis.
+4. Simpan ACCESS_CODE, SPREADSHEET_ID, SHEET_NAME, HEADER_ROW, SURATKU_SPREADSHEET_ID, SRIKANDI_SPREADSHEET_ID, KONVENSIONAL_SPREADSHEET_ID, dan SURATKU_2027_SPREADSHEET_ID (jika sudah dibuat) pada Script Properties.
+5. Deploy ulang Google Apps Script sebagai versi baru setelah memperbarui backend. Jangan mengubah akses spreadsheet menjadi publik.
 
 ## Design system
 Mengikuti LENSA UI/UX Design System General v1.0: palet teal/turquoise/green/lime/navy, Poppins, pola sidebar/topbar, dan tampilan responsif.
