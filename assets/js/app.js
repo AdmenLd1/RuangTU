@@ -1,6 +1,7 @@
 (function(){
 "use strict";
 const body=document.body,sidebar=document.getElementById("sidebar"),overlay=document.getElementById("mobileOverlay"),toggle=document.getElementById("sidebarToggle"),breadcrumb=document.getElementById("breadcrumbCurrent");
+const dashboardMarkup=document.getElementById("mainContent").innerHTML;
 window.addEventListener("error",function(event){try{let box=document.getElementById("ruangtu-runtime-error");if(!box){box=document.createElement("div");box.id="ruangtu-runtime-error";box.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:12px 14px;background:#fff1f0;border:1px solid #e5a09a;border-radius:10px;color:#842b24;font:12px/1.5 Arial,sans-serif;box-shadow:0 6px 24px #0002";document.body.appendChild(box)}box.textContent="RUANG TU mengalami kesalahan saat menjalankan aplikasi: "+(event.message||"Kesalahan JavaScript")+". Muat ulang halaman dan kirimkan pesan ini kepada pengelola."}catch(_){}});
 const names={dashboard:"Dashboard",umum:"Umum",persuratan:"Persuratan",blud:"Keuangan BLUD",bok:"Keuangan BOK",kepegawaian:"Kepegawaian",arsip:"Arsip Dokumen"};
 const numberingItems=[{id:"surat-keluar",title:"Penomoran Surat Keluar"},{id:"pb-blud",title:"Penomoran Pemindahbukuan BLUD"},{id:"pb-bok",title:"Penomoran Pemindahbukuan BOK"}];
@@ -497,7 +498,7 @@ function navigate(page,sub){
  if(!names[page])page="dashboard";
  document.querySelectorAll("[data-page]").forEach(a=>{const active=a.dataset.page===page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  breadcrumb.textContent=names[page];const main=document.getElementById("mainContent");
- if(page==="dashboard"){location.hash="dashboard";location.reload();return}
+ if(page==="dashboard"){location.hash="dashboard";main.innerHTML=dashboardMarkup;breadcrumb.textContent=names.dashboard;icons();dates();if(mobile())closeNav();return}
  if(page==="umum"){if(sub&&umumSections.some(x=>x.id===sub))currentUmumSection=sub;if(sub&&numberingItems.some(x=>x.id===sub)){currentUmumSection="penomoran";currentNumbering=sub}if(currentUmumSection==="penomoran")loadRows();renderUmum()}
  else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else if(page==="persuratan"){renderPersuratan()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
  if(mobile())closeNav();
@@ -505,7 +506,7 @@ function navigate(page,sub){
 toggle.addEventListener("click",()=>{if(mobile()){sidebar.classList.toggle("mobile-open");overlay.classList.toggle("show",sidebar.classList.contains("mobile-open"));overlay.setAttribute("aria-hidden",String(!sidebar.classList.contains("mobile-open")))}else body.classList.toggle("nav-collapsed")});
 overlay.addEventListener("click",closeNav);
 document.addEventListener("click",e=>{const target=e.target&&e.target.nodeType===1?e.target:e.target?.parentElement;const link=target?.closest?.("[data-page-link],[data-page]");if(!link)return;e.preventDefault();const page=link.dataset.pageLink||link.dataset.page;if(!page)return;if(location.hash!=="#"+page)history.pushState({page},"","#"+page);navigate(page)},true);
-window.addEventListener("popstate",()=>{const parts=location.hash.slice(1).split("/"),page=parts[0]||"dashboard";if(page==="dashboard")location.reload();else navigate(page,parts[1]||null)});
+window.addEventListener("popstate",()=>{const parts=location.hash.slice(1).split("/"),page=parts[0]||"dashboard";navigate(page,parts[1]||null)});
 ensurePortalSession().catch(()=>{});dates();setInterval(dates,1000);const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
 })();
 // Central loading and alert UI for SURATKU
