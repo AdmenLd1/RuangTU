@@ -162,7 +162,7 @@ async function suratkuJsonp(params){
   document.head.appendChild(script);
  });
 }
-let suratkuLiveMode=false,suratkuEditingRow=null;
+let suratkuLiveMode=false,suratkuEditingRow=null,suratkuSpreadsheetUrl="";
 async function loadSuratkuData(){
  if(suratkuIsLoading)return null;
  suratkuIsLoading=true;suratkuLoadError="";
@@ -173,7 +173,7 @@ async function loadSuratkuData(){
   else{const response=await fetch("assets/suratku-data.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);data=await response.json();suratkuLiveMode=false}
   if(!data||!["tb1","tb2","tb3","tb4"].every(key=>Array.isArray(data[key])))throw new Error("Format data tidak sesuai");
   if(!Array.isArray(data.tb1))data.tb1=[];if(!Array.isArray(data.tb2))data.tb2=[];
-  suratkuDataCache=data;return data;
+  suratkuSpreadsheetUrl=data.spreadsheetUrl||"";suratkuDataCache=data;return data;
  }catch(error){suratkuLoadError="Data SURATKU belum dapat dimuat: "+error.message;return null}
  finally{suratkuIsLoading=false}
 }
@@ -298,7 +298,7 @@ function exportSuratkuPdf(){const rows=suratkuDataCache?.[currentSuratkuQuarter]
  const tabs='<nav class="module-headerbar correspondence-headerbar" aria-label="Kategori Persuratan">'+persuratanSections.map(x=>'<button type="button" class="correspondence-tab '+(x.id===currentPersuratanSection?'active':'')+'" data-correspondence="'+x.id+'"><i data-lucide="'+x.icon+'"></i><span>'+x.title+'</span></button>').join("")+'</nav>';
  let body='';
  if(currentPersuratanSection==="suratku"){
-  body='<section class="suratku-workspace"><div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk</h2><p>Rekapitulasi surat masuk berdasarkan data SURATKU.</p></div><div class="suratku-toolbar-actions"><button type="button" class="suratku-export-button" id="suratkuExportPdf"><i data-lucide="file-down"></i><span>Export Laporan PDF</span></button><a class="suratku-source-link" href="https://docs.google.com/spreadsheets/d/1fYrSpGmCpcbcOJsTn_9BhuvvG3gsNG5N6pIsv83uAeo/edit" target="_blank" rel="noopener"><i data-lucide="external-link"></i><span>Buka Spreadsheet</span></a></div></div>'+
+  body='<section class="suratku-workspace"><div class="suratku-toolbar"><div><span class="suratku-eyebrow">KENDALI SURAT MASUK</span><h2>Data Surat Masuk</h2><p>Rekapitulasi surat masuk berdasarkan data SURATKU.</p></div><div class="suratku-toolbar-actions"><button type="button" class="suratku-export-button" id="suratkuExportPdf"><i data-lucide="file-down"></i><span>Export Laporan PDF</span></button><a class="suratku-source-link" id="suratkuSourceLink" href="https://docs.google.com/spreadsheets/d/1fYrSpGmCpcbcOJsTn_9BhuvvG3gsNG5N6pIsv83uAeo/edit" target="_blank" rel="noopener"><i data-lucide="external-link"></i><span>Buka Spreadsheet</span></a></div></div>'+
    '<div class="suratku-year-bar"><label for="suratkuYear">TAHUN ARSIP</label><select id="suratkuYear"><option value="2026" '+(currentSuratkuYear==="2026"?"selected":"")+' >2026</option><option value="2027" '+(currentSuratkuYear==="2027"?"selected":"")+' >2027</option></select><span class="suratku-year-hint">Arsip tiap tahun tersimpan terpisah</span></div>'+
    '<div class="suratku-quarter-tabs">'+Object.keys(quarterMeta).map(key=>{const q=quarterMeta[key],enabled=currentSuratkuYear!=="2026"||key==="tb3"||key==="tb4";return '<button type="button" class="suratku-quarter '+(quarter===key?"active":"")+(enabled?"":" is-unavailable")+'" data-quarter="'+key+'" '+(enabled?"":"disabled")+'><span>'+q.title+'</span><strong>'+counts[key]+'</strong><small>'+q.period+' '+currentSuratkuYear+'</small></button>'}).join("")+'</div>'+
    '<div class="suratku-data-head"><div><h3>'+quarterData.title+'</h3><p>'+quarterData.period+" "+currentSuratkuYear+' · '+quarterData.sheet+'</p></div><span class="suratku-total" id="suratkuTotal"><strong>'+counts[quarter]+'</strong> surat tercatat</span></div>'+
@@ -324,7 +324,7 @@ function exportSuratkuPdf(){const rows=suratkuDataCache?.[currentSuratkuQuarter]
  document.getElementById("suratkuEntryCancel")?.addEventListener("click",closeSuratkuEntry);
  document.getElementById("suratkuEntryDelete")?.addEventListener("click",deleteSuratkuEntry);
  icons();dates();
- if(currentPersuratanSection==="suratku"){await loadSuratkuData();renderSuratkuRows();if(suratkuLoadError){const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}}
+ if(currentPersuratanSection==="suratku"){await loadSuratkuData();const sourceLink=document.getElementById("suratkuSourceLink");if(sourceLink&&suratkuSpreadsheetUrl)sourceLink.href=suratkuSpreadsheetUrl;renderSuratkuRows();if(suratkuLoadError){const empty=document.getElementById("suratkuEmpty");if(empty){empty.hidden=false;empty.textContent=suratkuLoadError}}}
  else{await loadOtherChannel();renderOtherChannelRows();bindOtherChannelForm();}
 }
 
