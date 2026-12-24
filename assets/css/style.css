@@ -1216,3 +1216,8 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 .leave-roster-table td strong{color:#284754;font-weight:700}
 .leave-roster-table tbody tr:hover{background:#fbfdfd}
 @media(max-width:640px){.leave-roster-refresh{align-self:flex-start}}
+
+/* Leave category switching: intentionally no motion */
+.leave-category-card,.leave-category-card:hover,.leave-category-card:focus-visible,.leave-category-card.active{transition:none!important;transform:none!important;animation:none!important}
+.leave-category-card:hover{box-shadow:none!important}
+.leave-category-card:active{transform:none!important}
