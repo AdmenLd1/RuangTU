@@ -17,7 +17,7 @@ function doGet(e) {
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data gagal dibaca."},callback); }
   }
   if(action==="list"||action==="suratku_list"){
-    try { return suratkuOutput_({ok:true,...suratkuReadAll_()},callback); }
+    try { var year=Number(p.year||2026); return suratkuOutput_({ok:true,year:year,...suratkuReadAll_(year)},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data SURATKU gagal dibaca."},callback); }
   }
   return output_({success:false,error:"ACTION_NOT_FOUND",message:"Aksi tidak ditemukan."},callback);
@@ -98,9 +98,10 @@ function doPost(e) {
     var p=(e&&e.parameter)||{}; payload=JSON.parse(p.payload||"{}");
     var channel=String(payload.channel||"suratku").toLowerCase();
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
-    var sheetName=({tb3:"SURATKU TB III",tb4:"SURATKU TB IV"})[String(payload.quarter||"")];
+    var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
     if(!sheetName) throw new Error("Triwulan tidak valid.");
-    var sh=suratkuSpreadsheet_().getSheetByName(sheetName);
+    if(year===2026&&payload.quarter!=="tb3"&&payload.quarter!=="tb4")throw new Error("Arsip 2026 hanya memiliki Triwulan III dan IV.");
+    var sh=suratkuSpreadsheet_(year).getSheetByName(sheetName);
     if(!sh) throw new Error("Sheet '"+sheetName+"' tidak ditemukan.");
     suratkuEnsureStatusColumn_(sh);
     if(payload.action==="add"){
@@ -165,19 +166,43 @@ function otherChannelPost_(payload,channel){
   }catch(err){return suratkuPostResponse_(false,err.message||String(err),payload.requestId);}
 }
 
-function suratkuSpreadsheet_(){
-  var id=PropertiesService.getScriptProperties().getProperty("SURATKU_SPREADSHEET_ID");
-  if(!id)throw new Error("Script Property SURATKU_SPREADSHEET_ID belum diatur.");
-  return SpreadsheetApp.openById(id);
+function suratkuQuarterSheetName_(quarter){
+  return ({tb1:"SURATKU TB I",tb2:"SURATKU TB II",tb3:"SURATKU TB III",tb4:"SURATKU TB IV"})[String(quarter||"")]||"";
 }
-function suratkuReadAll_(){
-  var ss=suratkuSpreadsheet_(),out={tb3:[],tb4:[]};
-  [{key:"tb3",name:"SURATKU TB III"},{key:"tb4",name:"SURATKU TB IV"}].forEach(function(item){
-    var sh=ss.getSheetByName(item.name);if(!sh)throw new Error("Sheet '"+item.name+"' tidak ditemukan.");
+function suratkuSpreadsheet_(year){
+  year=Number(year||2026);
+  var props=PropertiesService.getScriptProperties();
+  if(year===2026){
+    var legacy=props.getProperty("SURATKU_SPREADSHEET_ID");
+    if(!legacy)throw new Error("Script Property SURATKU_SPREADSHEET_ID belum diatur.");
+    return SpreadsheetApp.openById(legacy);
+  }
+  if(year!==2027)throw new Error("Arsip tahun "+year+" belum dikonfigurasi.");
+  var key="SURATKU_2027_SPREADSHEET_ID",id=props.getProperty(key);
+  if(id)return SpreadsheetApp.openById(id);
+  var ss=SpreadsheetApp.create("SURATKU 2027 - UPT Puskesmas Lendah I");
+  var first=ss.getSheets()[0];first.setName("SURATKU TB I");
+  ["SURATKU TB II","SURATKU TB III","SURATKU TB IV"].forEach(function(name){ss.insertSheet(name);});
+  var headers=["NO","NOMOR SURAT","TGL SURAT MASUK","ASAL SURAT","PERIHAL","TGL PELAKSANAAN","DISPOSISI 1","DISPOSISI 2","DISPOSISI 3","KETERANGAN","VIA","STATUS TINDAK LANJUT"];
+  ss.getSheets().forEach(function(sh){
+    sh.getRange(6,1,1,headers.length).setValues([headers]);
+    sh.getRange(6,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7").setWrap(true);
+    sh.setFrozenRows(6);
+  });
+  props.setProperty(key,ss.getId());
+  return ss;
+}
+function suratkuReadAll_(year){
+  year=Number(year||2026);
+  var ss=suratkuSpreadsheet_(year),out={tb1:[],tb2:[],tb3:[],tb4:[]};
+  ["tb1","tb2","tb3","tb4"].forEach(function(key){
+    if(year===2026&&(key==="tb1"||key==="tb2"))return;
+    var name=suratkuQuarterSheetName_(key),sh=ss.getSheetByName(name);
+    if(!sh)throw new Error("Sheet '"+name+"' tidak ditemukan.");
     suratkuEnsureStatusColumn_(sh);var last=suratkuLastDataRow_(sh);if(last<7)return;
     sh.getRange(7,1,last-6,12).getValues().forEach(function(r,i){
       if(!r[1])return;
-      out[item.key].push({rowNumber:7+i,no:r[0]||out[item.key].length+1,nomorSurat:String(r[1]||""),tglMasuk:suratkuFormatDate_(r[2]),asal:String(r[3]||""),perihal:String(r[4]||""),tglPelaksanaan:suratkuFormatDate_(r[5]),disposisi:[r[6],r[7],r[8]].map(function(v){return String(v||"").trim();}).filter(Boolean),keterangan:String(r[9]||""),via:String(r[10]||""),status:String(r[11]||"Belum diproses")});
+      out[key].push({rowNumber:7+i,no:r[0]||out[key].length+1,nomorSurat:String(r[1]||""),tglMasuk:suratkuFormatDate_(r[2]),asal:String(r[3]||""),perihal:String(r[4]||""),tglPelaksanaan:suratkuFormatDate_(r[5]),disposisi:[r[6],r[7],r[8]].map(function(v){return String(v||"").trim();}).filter(Boolean),keterangan:String(r[9]||""),via:String(r[10]||""),status:String(r[11]||"Belum diproses")});
     });
   });return out;
 }
