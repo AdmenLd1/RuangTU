@@ -113,7 +113,7 @@ const employeeSections=[
 let currentEmployeeSection="ringkasan";
 let currentCutiCategory="pns";
 
-let employeeRows=[],portalSessionToken="",portalLoginPromise=null;
+let employeeRows=[],employeeRowsLoaded=false,employeeRowsLoading=false,portalSessionToken="",portalLoginPromise=null;
 function portalLogin(code){
  if(portalLoginPromise)return portalLoginPromise;
  const endpoint=(employeeConfig().GAS_WEB_APP_URL||"").trim();if(!endpoint)return Promise.reject(new Error("URL backend belum dikonfigurasi."));
@@ -157,11 +157,11 @@ function initEmployeeData(){
  requestEmployeeRows();
 }
 async function requestEmployeeRows(){
- employeeMessage("Mengambil data pegawai…","loading");
+ if(employeeRowsLoading)return;employeeRowsLoading=true;employeeMessage("Mengambil data pegawai…","loading");
  try{const token=await ensurePortalSession(),base=(employeeConfig().GAS_WEB_APP_URL||"").trim();
  const data=await new Promise((resolve,reject)=>{const callback="__ruangtuEmployee_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),script=document.createElement("script");let finished=false,timer;const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();if(timer)clearTimeout(timer)};timer=setTimeout(()=>{cleanup();reject(new Error("Permintaan melewati batas waktu."))},20000);window[callback]=result=>{cleanup();resolve(result)};script.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi backend."))};script.src=base+(base.includes("?")?"&":"?")+"action=employees&callback="+encodeURIComponent(callback)+"&session_token="+encodeURIComponent(token);document.head.appendChild(script)});
- if(!data||!data.success)throw new Error(data?.message||"Data pegawai tidak dapat dibaca.");employeeRows=Array.isArray(data.rows)?data.rows:[];employeeMessage("Akses portal aktif. "+employeeRows.length+" data pegawai dimuat.","success");const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=false;renderEmployeeRows();
- }catch(error){employeeMessage(error.message||"Data pegawai tidak dapat dimuat.","error")}
+ if(!data||!data.success)throw new Error(data?.message||"Data pegawai tidak dapat dibaca.");employeeRows=Array.isArray(data.rows)?data.rows:[];employeeRowsLoaded=true;employeeMessage("Akses portal aktif. "+employeeRows.length+" data pegawai dimuat.","success");const panel=document.getElementById("employeeDataContent");if(panel)panel.hidden=false;renderEmployeeRows();if(currentEmployeeSection==="cuti")renderKepegawaian();
+ }catch(error){employeeMessage(error.message||"Data pegawai tidak dapat dimuat.","error");const state=document.getElementById("leaveRosterState");if(state)state.textContent=error.message||"Data pegawai tidak dapat dimuat."}finally{employeeRowsLoading=false}
 }
 function renderEmployeeRows(){
  const tbody=document.getElementById("employeeRows"),search=document.getElementById("employeeSearch");if(!tbody)return;
@@ -482,7 +482,11 @@ function renderKepegawaian(){
   }else if(section.id==="cuti"){
    const categories=[{id:"pns",title:"CUTI PNS",icon:"briefcase-business",tone:"pns",desc:"Pegawai berstatus PNS"},{id:"pppk",title:"CUTI PPPK",icon:"users",tone:"pppk",desc:"Pegawai berstatus PPPK"},{id:"pppkpw",title:"CUTI PPPK PARUH WAKTU",icon:"user-round",tone:"paruh-waktu",desc:"Pegawai berstatus PPPK Paruh Waktu"},{id:"blud",title:"CUTI BLUD",icon:"building-2",tone:"blud",desc:"Pegawai berstatus BLUD"}];
    const selected=categories.find(x=>x.id===currentCutiCategory)||categories[0];
-   content='<section class="leave-workspace"><div class="leave-category-grid">'+categories.map(x=>'<button type="button" class="leave-category-card '+x.tone+(x.id===selected.id?' active':'')+'" data-leave-category="'+x.id+'" aria-pressed="'+(x.id===selected.id)+'"><span class="leave-category-icon"><i data-lucide="'+x.icon+'"></i></span><span class="leave-category-copy"><strong>'+x.title+'</strong><small>'+x.desc+'</small></span></button>').join('')+'</div><div class="leave-roster-panel"><div class="leave-roster-heading"><div><span class="employee-placeholder-kicker">KENDALI ADMINISTRASI CUTI</span><h2>'+selected.title+'</h2><p>Daftar pegawai berdasarkan status kepegawaian.</p></div><span class="leave-roster-status"><i data-lucide="users"></i> '+selected.desc+'</span></div><div class="leave-roster-empty"><span class="leave-roster-empty-icon"><i data-lucide="clipboard-list"></i></span><div><strong>Daftar pegawai '+selected.title+' akan ditampilkan di sini</strong><p>Data pegawai akan dikelompokkan otomatis sesuai status kepegawaiannya. Pencatatan jenis cuti, tanggal, lama cuti, dan pelimpahan tugas akan ditambahkan pada tahap berikutnya.</p></div></div></div></section>';
+   const statusKey=value=>String(value||"").toLocaleUpperCase("id").replace(/[^A-Z0-9]/g,"");
+   const matches=employeeRows.filter(r=>{const v=statusKey(r.status);if(selected.id==="pppkpw")return v.includes("PPPKPARUHWAKTU")||v.includes("PPPKPW");if(selected.id==="pppk")return v.includes("PPPK")&&!v.includes("PARUHWAKTU")&&!v.includes("PPPKPW");return v.includes(selected.id.toUpperCase())});
+   const roster=matches.length?'<div class="leave-roster-table-wrap"><table class="leave-roster-table"><thead><tr><th>NO</th><th>NAMA PEGAWAI</th><th>JABATAN</th><th>UNIT KERJA</th></tr></thead><tbody>'+matches.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+escapeEmployeeHtml(r.nama||"—")+'</strong></td><td>'+escapeEmployeeHtml(r.jabatan||"—")+'</td><td>'+escapeEmployeeHtml(r.unit||"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="leave-roster-empty"><span class="leave-roster-empty-icon"><i data-lucide="users"></i></span><div><strong>Belum ada pegawai dengan status '+selected.title+'</strong><p>Belum ditemukan data dengan status tersebut pada database pegawai.</p></div></div>';
+   content='<section class="leave-workspace"><div class="leave-category-grid">'+categories.map(x=>'<button type="button" class="leave-category-card '+x.tone+(x.id===selected.id?' active':'')+'" data-leave-category="'+x.id+'" aria-pressed="'+(x.id===selected.id)+'"><span class="leave-category-icon"><i data-lucide="'+x.icon+'"></i></span><span class="leave-category-copy"><strong>'+x.title+'</strong><small>'+x.desc+'</small></span></button>').join('')+'</div><div class="leave-roster-panel"><div class="leave-roster-heading"><div><span class="employee-placeholder-kicker">KENDALI ADMINISTRASI CUTI</span><h2>'+selected.title+'</h2><p>'+matches.length+' pegawai terdaftar · sumber: database pegawai</p></div><button type="button" class="leave-roster-refresh" data-leave-refresh><i data-lucide="refresh-cw"></i> Muat ulang</button></div><div id="leaveRosterState" class="leave-roster-state">'+(employeeRowsLoaded?"":employeeRowsLoading?"Mengambil data pegawai…":"Memuat data pegawai…")+'</div>'+ (employeeRowsLoaded?roster:"")+'</div></section>';
+   if(!employeeRowsLoaded&&!employeeRowsLoading){} 
   }else{
    content='<section class="employee-workspace"><div class="employee-placeholder"><span class="employee-placeholder-icon"><i data-lucide="'+section.icon+'"></i></span><span class="employee-placeholder-kicker">AREA KERJA KEPEGAWAIAN</span><h3>'+section.title+'</h3><p>Halaman ini disiapkan untuk pengembangan berikutnya.</p><span class="employee-placeholder-note"><i data-lucide="info"></i> Halaman disiapkan; belum menggunakan data contoh.</span></div></section>';
   }
@@ -490,6 +494,8 @@ function renderKepegawaian(){
  main.innerHTML='<section class="page-heading"><div><span class="eyebrow">ADMINISTRASI SUMBER DAYA MANUSIA</span><h1>Kepegawaian</h1><p>Informasi data pegawai.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section>'+tabs+content;
  main.querySelectorAll("[data-employee]").forEach(b=>b.addEventListener("click",()=>{currentEmployeeSection=b.dataset.employee;renderKepegawaian()}));
  main.querySelectorAll("[data-leave-category]").forEach(b=>b.addEventListener("click",()=>{currentCutiCategory=b.dataset.leaveCategory;renderKepegawaian()}));
+ main.querySelector("[data-leave-refresh]")?.addEventListener("click",()=>{employeeRowsLoaded=false;requestEmployeeRows()});
+ if(section.id==="cuti"&&!employeeRowsLoaded&&!employeeRowsLoading)requestEmployeeRows();
  if(section.id==="data-pegawai"){
   initEmployeeData();
   const search=document.getElementById("employeeSearch");if(search)search.addEventListener("input",renderEmployeeRows);
