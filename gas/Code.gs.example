@@ -85,15 +85,13 @@ function testDatabaseConnection(){
 }
 
 /* ========================= SURATKU API =========================
- * Script Properties tambahan: SURATKU_SPREADSHEET_ID, SURATKU_ACCESS_CODE
+ * Script Properties tambahan: SURATKU_SPREADSHEET_ID
  * Data status memakai kolom L; kolom M dan seterusnya tidak disentuh.
  */
 function doPost(e) {
   try {
     var p=(e&&e.parameter)||{}, payload=JSON.parse(p.payload||"{}");
-    var expected=PropertiesService.getScriptProperties().getProperty("SURATKU_ACCESS_CODE");
-    if(!expected) throw new Error("Script Property SURATKU_ACCESS_CODE belum diatur.");
-    if(String(payload.accessCode||"")!==expected) throw new Error("Kode akses pengelola SURATKU salah.");
+
     var sheetName=({tb3:"SURATKU TB III",tb4:"SURATKU TB IV"})[String(payload.quarter||"")];
     if(!sheetName) throw new Error("Triwulan tidak valid.");
     var sh=suratkuSpreadsheet_().getSheetByName(sheetName);
