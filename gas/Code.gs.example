@@ -175,7 +175,7 @@ function archiveReadAll_(){
   return out.sort(function(a,b){return String(b.updatedAt).localeCompare(String(a.updatedAt))});
 }
 function archiveValidate_(r){
-  var categories=["sk","sop","regulasi","surat","kepegawaian","akreditasi","perencanaan","notulen","laporan","lainnya"];
+  var categories=["sk","sop","regulasi","notulen","lainnya"];
   var year=Number(r.year),name=String(r.name||"").trim(),category=String(r.category||"").toLowerCase();
   if(!name||name.length>180)throw new Error("Nama dokumen wajib diisi (maksimal 180 karakter).");
   if(categories.indexOf(category)<0)throw new Error("Kategori dokumen tidak valid.");
