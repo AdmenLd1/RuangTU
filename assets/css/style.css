@@ -1171,3 +1171,32 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 .portal-logout-button svg{width:15px;height:15px}
 .portal-logout-button:hover{border-color:#e7b7b4;background:#fff6f5;color:#b33f38}
 @media(max-width:640px){.portal-login-brand img{width:55px;height:55px}.portal-logout-button{min-height:34px;margin-left:6px;padding:0 9px}.portal-logout-button span{display:none}}
+
+/* Compact employee leave category navigation */
+.leave-workspace{display:grid;gap:16px}
+.leave-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.leave-category-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:12px;border:1px solid #e2eaed;border-radius:12px;background:#fff;text-align:left;color:#294654;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.leave-category-card:hover{border-color:#9fc9cb;box-shadow:0 5px 16px #1a58600d}
+.leave-category-card.active{border-color:#168e91;background:#f0f9f8;box-shadow:inset 0 0 0 1px #168e9120}
+.leave-category-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:#eef4f5;color:#54717b}
+.leave-category-icon svg{width:19px;height:19px}
+.leave-category-card.pns .leave-category-icon{background:#f7f0df;color:#a47b2e}
+.leave-category-card.pppk .leave-category-icon{background:#eaf2fc;color:#3979c0}
+.leave-category-card.paruh-waktu .leave-category-icon{background:#e8f5ed;color:#278553}
+.leave-category-card.blud .leave-category-icon{background:#f1ebfa;color:#8057b3}
+.leave-category-copy{display:grid;gap:4px;min-width:0}
+.leave-category-copy strong{font-size:11px;line-height:1.35;font-weight:800;letter-spacing:.1px}
+.leave-category-copy small{font-size:9px;line-height:1.35;color:#82949b}
+.leave-roster-panel{padding:20px;border:1px solid #e5ecee;border-radius:14px;background:#fff}
+.leave-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.leave-roster-heading h2{margin:5px 0 4px;color:#183b4b;font-size:19px}
+.leave-roster-heading p{margin:0;color:#82939a;font-size:11px}
+.leave-roster-status{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:9px;background:#f2f7f8;color:#56717b;font-size:10px;font-weight:600}
+.leave-roster-status svg{width:14px;height:14px}
+.leave-roster-empty{display:flex;align-items:center;gap:14px;padding:20px;border:1px dashed #d8e4e7;border-radius:11px;background:#fbfdfd}
+.leave-roster-empty-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:11px;background:#edf6f6;color:#168e91}
+.leave-roster-empty-icon svg{width:20px;height:20px}
+.leave-roster-empty strong{display:block;color:#31515e;font-size:12px}
+.leave-roster-empty p{max-width:760px;margin:5px 0 0;color:#7d9097;font-size:10px;line-height:1.6}
+@media(max-width:760px){.leave-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.leave-roster-heading{align-items:flex-start;flex-direction:column}.leave-roster-panel{padding:15px}}
+@media(max-width:420px){.leave-category-card{min-height:68px;padding:9px;gap:8px}.leave-category-icon{width:32px;height:32px}.leave-category-copy strong{font-size:10px}.leave-category-copy small{font-size:8px}.leave-roster-empty{align-items:flex-start;padding:14px}}
