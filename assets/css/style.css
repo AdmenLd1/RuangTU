@@ -1163,3 +1163,11 @@ body.portal-auth-active .app-shell,body.portal-auth-active .mobile-overlay{displ
 @media(max-width:850px){.portal-login-page{grid-template-columns:minmax(0,1fr) minmax(360px,.9fr)}.portal-login-showcase{padding:35px}.portal-login-showcase-copy h1{font-size:clamp(34px,5vw,48px)}.portal-login-panel{padding:35px 28px}}
 @media(max-width:640px){.portal-login-page{display:block;overflow-y:auto;background:linear-gradient(150deg,#f4fbfa,#fff 48%)}.portal-login-showcase{min-height:255px;padding:24px 25px 28px}.portal-login-brand img{width:42px;height:42px}.portal-login-brand strong{font-size:10px}.portal-login-brand small{font-size:8px}.portal-login-showcase-copy{margin:30px 0 12px}.portal-login-showcase-copy h1{margin:10px 0;font-size:31px;letter-spacing:-.8px}.portal-login-showcase-copy>p{font-size:11px;line-height:1.6}.portal-login-feature,.portal-login-showcase-foot,.portal-login-orb{display:none}.portal-login-panel{display:block;padding:35px 25px 40px;background:transparent}.portal-login-panel-inner{max-width:430px;margin:auto}.portal-login-panel-icon{width:46px;height:46px;margin-bottom:20px}.portal-login-panel h2{font-size:25px}.portal-login-description{margin-bottom:25px}.portal-login-copyright{margin-top:36px}}
 @media(prefers-reduced-motion:reduce){.portal-login-submit{transition:none}}
+
+/* Portal identity and global sign-out */
+.portal-login-brand img{width:76px;height:76px;padding:7px;border-radius:19px;box-shadow:0 8px 22px #00394b30}
+.portal-login-mobile-brand img{width:52px;height:52px;object-fit:contain;padding:5px;border-radius:13px;background:#fff;box-shadow:0 4px 14px #00394b20}
+.portal-logout-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;margin-left:14px;padding:0 13px;border:1px solid #d6e4e7;border-radius:9px;background:#fff;color:#375967;font:600 11px var(--font-primary,Arial);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.portal-logout-button svg{width:15px;height:15px}
+.portal-logout-button:hover{border-color:#e7b7b4;background:#fff6f5;color:#b33f38}
+@media(max-width:640px){.portal-login-brand img{width:55px;height:55px}.portal-logout-button{min-height:34px;margin-left:6px;padding:0 9px}.portal-logout-button span{display:none}}
