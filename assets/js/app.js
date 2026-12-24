@@ -252,7 +252,7 @@ function suratkuSubmitPost(payload){
   };
   window.addEventListener("message",onMessage);
   document.body.appendChild(frame);document.body.appendChild(form);
-  timer=setTimeout(()=>finish("Tidak menerima konfirmasi dari GAS. Pastikan Code.gs terbaru sudah disimpan dan deployment diperbarui."),30000);
+  timer=setTimeout(()=>finish("Tidak menerima konfirmasi dari GAS. Periksa koneksi backend dan deployment."),30000);
   try{form.submit()}catch(err){finish(err.message||"Formulir gagal dikirim.")}
  });
 }
@@ -262,7 +262,6 @@ async function submitSuratkuEntry(event){
  const ids=["suratkuEntryNo","suratkuEntryDate","suratkuEntryOrigin","suratkuEntrySubject"];
  const missing=ids.find(id=>!document.getElementById(id)?.value.trim());
  if(missing){const el=document.getElementById(missing);suratkuNotify("Lengkapi semua kolom wajib.","error");el?.focus();return}
- const code=document.getElementById("suratkuEntryCode").value.trim();
  const record={
   nomorSurat:document.getElementById("suratkuEntryNo").value.trim(),
   tglMasuk:inputToDate(document.getElementById("suratkuEntryDate").value),
@@ -345,7 +344,7 @@ function renderOtherChannelRows(){
  const tbody=document.getElementById("otherRows");if(!tbody)return;
  const q=(document.getElementById("otherFilter")?.value||"").toLocaleLowerCase("id");
  const list=otherChannelRows.filter(r=>[r.no,r.nomorSurat,r.tglMasuk,r.asal,r.perihal,r.tglPelaksanaan,r.disposisi,r.keterangan,r.via,r.status].join(" ").toLocaleLowerCase("id").includes(q));
- tbody.innerHTML=list.map(r=>{const st=r.status||"Belum diproses",cls=st==="Selesai"?"done":st==="Menunggu tindak lanjut"?"waiting":st==="Sudah didisposisikan"?"disposed":"pending";return '<tr><td>'+escapeEmployeeHtml(r.no)+'</td><td>'+escapeEmployeeHtml(r.nomorSurat)+'</td><td>'+escapeEmployeeHtml(r.tglMasuk)+'</td><td>'+escapeEmployeeHtml(r.asal)+'</td><td>'+escapeEmployeeHtml(r.perihal)+'</td><td>'+escapeEmployeeHtml(r.tglPelaksanaan)+'</td><td>'+escapeEmployeeHtml((r.disposisi||[]).join("\\n")).replace(/\\n/g,"<br>")+'</td><td>'+escapeEmployeeHtml(r.keterangan||"")+'</td><td>'+escapeEmployeeHtml(r.via||"")+'</td><td><span class="suratku-status '+cls+'">'+escapeEmployeeHtml(st)+'</span></td><td class="suratku-row-actions"><button type="button" class="suratku-edit" data-other-edit="'+r.rowNumber+'"><i data-lucide="pencil"></i></button></td></tr>'}).join("");
+ tbody.innerHTML=list.map(r=>{const st=r.status||"Belum diproses",cls=st==="Selesai"?"done":st==="Menunggu tindak lanjut"?"waiting":st==="Sudah didisposisikan"?"disposed":"pending";return '<tr><td>'+escapeEmployeeHtml(r.no)+'</td><td>'+escapeEmployeeHtml(r.nomorSurat)+'</td><td>'+escapeEmployeeHtml(r.tglMasuk)+'</td><td>'+escapeEmployeeHtml(r.asal)+'</td><td>'+escapeEmployeeHtml(r.perihal)+'</td><td>'+escapeEmployeeHtml(r.tglPelaksanaan)+'</td><td>'+escapeEmployeeHtml((r.disposisi||[]).join("\\n")).replace(/\\n/g,"<br>")+'</td><td>'+escapeEmployeeHtml(r.keterangan||"")+'</td><td>'+escapeEmployeeHtml(r.via||"")+'</td><td><span class="suratku-status '+cls+'">'+escapeEmployeeHtml(st)+'</span></td><td class="suratku-row-actions"><button type="button" class="suratku-edit" aria-label="Edit surat '+escapeEmployeeHtml(r.nomorSurat)+'" data-other-edit="'+r.rowNumber+'"><i data-lucide="pencil"></i></button></td></tr>'}).join("");
  const total=document.getElementById("otherTotal");if(total)total.textContent=list.length+" dari "+otherChannelRows.length+" surat";
  document.getElementById("otherEmpty").hidden=list.length>0;
  tbody.querySelectorAll("[data-other-edit]").forEach(b=>b.addEventListener("click",()=>openOtherEntry(Number(b.dataset.otherEdit))));
