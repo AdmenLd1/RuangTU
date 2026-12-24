@@ -147,7 +147,7 @@ const persuratanSections=[
 ];
 let currentPersuratanSection="suratku";
 let currentSuratkuQuarter="tb3";
-let suratkuDataCache=null,suratkuLoading=false,suratkuLoadError="";
+let suratkuDataCache=null,suratkuIsLoading=false,suratkuLoadError="";
 async function suratkuJsonp(params){
  const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
  if(!endpoint)throw new Error("Backend SURATKU belum dikonfigurasi.");
@@ -164,8 +164,8 @@ async function suratkuJsonp(params){
 }
 let suratkuLiveMode=false,suratkuEditingRow=null;
 async function loadSuratkuData(){
- if(suratkuLoading)return null;
- suratkuLoading=true;suratkuLoadError="";
+ if(suratkuIsLoading)return null;
+ suratkuIsLoading=true;suratkuLoadError="";
  try{
   const endpoint=window.RUANGTU_CONFIG?.SURATKU_GAS_WEB_APP_URL||window.RUANGTU_CONFIG?.GAS_WEB_APP_URL||"";
   let data;
@@ -174,7 +174,7 @@ async function loadSuratkuData(){
   if(!data||!Array.isArray(data.tb3)||!Array.isArray(data.tb4))throw new Error("Format data tidak sesuai");
   suratkuDataCache=data;return data;
  }catch(error){suratkuLoadError="Data SURATKU belum dapat dimuat: "+error.message;return null}
- finally{suratkuLoading=false}
+ finally{suratkuIsLoading=false}
 }
 function dateToInput(value){const m=String(value||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:""}
 function inputToDate(value){if(!value)return "";const p=value.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
