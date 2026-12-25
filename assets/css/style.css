@@ -1758,3 +1758,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .simanja-validation-person-state{min-width:92px;text-align:right}
 @media(max-width:900px){.simanja-validation-person{grid-template-columns:1fr;gap:8px}.simanja-validation-person-state{text-align:left}.simanja-validation-statuses{gap:5px}}
 @media(max-width:520px){.simanja-status-choice{flex:1 1 calc(50% - 5px);justify-content:flex-start}.simanja-validation-person{padding:10px}.simanja-validation-person-info strong{font-size:12px}}
+
+/* SIMANJA: presensi apel memakai kartu status interaktif seperti validasi */
+.simanja-entry-roster{margin-top:10px}
+.simanja-entry-person{grid-template-columns:minmax(145px,210px) minmax(0,1fr);}
+.simanja-entry-person .simanja-validation-person-info strong{font-size:11px}
+@media(max-width:900px){.simanja-entry-person{grid-template-columns:1fr;gap:8px}}
