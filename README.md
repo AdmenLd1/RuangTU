@@ -63,3 +63,14 @@ Direktori default menampilkan nomor urut, nama, NIP, jabatan, unit, status beker
 - Endpoint memverifikasi Google ID token dan membatasi akses berdasarkan email allowlist di Script Properties.
 - URL Web App dan Client ID boleh ada pada konfigurasi frontend karena bukan rahasia; akses data tetap dilindungi verifikasi token di server.
 - Setelah perubahan Code.gs, buat deployment versi baru.
+
+## SIMANJA — Akun Admin PJ UNIT
+
+- Login Admin Utama tetap menggunakan `ACCESS_CODE` pada Script Properties.
+- Login Admin PJ UNIT menggunakan username dan password yang dibuat oleh Admin Utama melalui Kepegawaian → SIMANJA → Akun PJ UNIT.
+- Backend membuat sheet `SIMANJA_AKUN_PJ` secara otomatis. Password disimpan sebagai hash SHA-256 dengan salt, bukan sebagai teks asli.
+- Setiap akun PJ UNIT terikat ke satu nama unit yang harus cocok dengan kolom Unit pada `DATA PEGAWAI TERPADU`.
+- Akun PJ UNIT hanya dapat membaca rekap pegawai unitnya, memvalidasi apel unit, dan menyimpan validasi Japel unit.
+- Validasi Japel unit menjadi prasyarat finalisasi. Admin Utama hanya dapat mengesahkan dan mengunci periode Japel setelah semua unit memiliki akun aktif dan menyimpan validasinya.
+- Sheet `SIMANJA_VALIDASI_JAPEL_UNIT` dibuat otomatis untuk mencatat persetujuan per unit dan periode.
+- Setelah memperbarui `gas/Code.gs.example`, salin seluruh isinya ke project Apps Script yang aktif, lalu buat deployment versi baru. Frontend GitHub Pages tidak dapat memperbarui deployment Apps Script secara otomatis.
