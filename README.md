@@ -69,8 +69,11 @@ Direktori default menampilkan nomor urut, nama, NIP, jabatan, unit, status beker
 - Login Admin Utama tetap menggunakan `ACCESS_CODE` pada Script Properties.
 - Login Admin PJ UNIT menggunakan username dan password yang dibuat oleh Admin Utama melalui Kepegawaian → SIMANJA → Akun PJ UNIT.
 - Backend membuat sheet `SIMANJA_AKUN_PJ` secara otomatis. Password disimpan sebagai hash SHA-256 dengan salt, bukan sebagai teks asli.
-- Setiap akun PJ UNIT terikat ke satu nama unit yang harus cocok dengan kolom Unit pada `DATA PEGAWAI TERPADU`.
-- Akun PJ UNIT hanya dapat membaca rekap pegawai unitnya, memvalidasi apel unit, dan menyimpan validasi Japel unit.
-- Validasi Japel unit menjadi prasyarat finalisasi. Admin Utama hanya dapat mengesahkan dan mengunci periode Japel setelah semua unit memiliki akun aktif dan menyimpan validasinya.
+- Login Admin Utama tersedia di halaman utama RUANG TU. Login PJ UNIT tersedia terpisah di `https://admenld1.github.io/RuangTU/simanja.html`; halaman ini hanya menerima akun PJ UNIT dan langsung membuka SIMANJA tanpa navigasi atau identitas RUANG TU.
+- Ada lima kelompok akun PJ UNIT: TU / ADMEN; UKM; KIA; FARMASI–LAB–PENDAFTARAN–GIGI (satu akun untuk empat unit); dan BP UMUM.
+- Penugasan pegawai mengikuti kolom UNIT / UNIT KERJA pada `DATA PEGAWAI TERPADU`. PJ hanya dapat membaca dan memvalidasi pegawai yang unitnya masuk ke kelompok tanggung jawab akun tersebut.
+- Akun PJ UNIT hanya dapat memvalidasi apel pegawai dalam kelompoknya dan menyimpan validasi Japel kelompoknya.
+- Validasi Japel unit menjadi prasyarat finalisasi. Admin Utama hanya dapat mengesahkan dan mengunci periode Japel setelah kelima kelompok memiliki akun aktif dan sudah menyimpan validasi.
+- Pastikan nomenklatur pada kolom UNIT / UNIT KERJA dapat dipetakan ke lima kelompok di atas. Pegawai aktif yang tidak terpetakan akan ditampilkan sebagai kendala saat finalisasi.
 - Sheet `SIMANJA_VALIDASI_JAPEL_UNIT` dibuat otomatis untuk mencatat persetujuan per unit dan periode.
 - Setelah memperbarui `gas/Code.gs.example`, salin seluruh isinya ke project Apps Script yang aktif, lalu buat deployment versi baru. Frontend GitHub Pages tidak dapat memperbarui deployment Apps Script secara otomatis.
