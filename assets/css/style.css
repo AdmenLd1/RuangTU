@@ -1766,3 +1766,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .simanja-entry-person{grid-template-columns:minmax(145px,210px) minmax(0,1fr);}
 .simanja-entry-person .simanja-validation-person-info strong{font-size:11px}
 @media(max-width:900px){.simanja-entry-person{grid-template-columns:1fr;gap:8px}}
+
+/* SIMANJA standalone workspace for PJ UNIT */
+body.simanja-standalone .sidebar{display:none!important}
+body.simanja-standalone .main-area{margin-left:0!important;width:100%}
+body.simanja-standalone .topbar{justify-content:flex-end;min-height:64px}
+body.simanja-standalone .topbar-left{display:none!important}
+body.simanja-standalone .topbar-right{margin-left:auto}
+body.simanja-standalone .profile-avatar{background:#e6f6f3;color:#087f83}
+body.simanja-standalone .content{max-width:1500px;margin:0 auto}
+body.simanja-standalone .simanja-intro{border-color:#cfe7e4;background:linear-gradient(115deg,#effaf8,#f5f9ff)}
+body.simanja-standalone .simanja-intro .employee-placeholder-kicker{color:#087f83}
+body.simanja-standalone .simanja-intro h2{letter-spacing:.02em}
+body.simanja-standalone .simanja-mark{background:#e4f5f1;color:#087f83}
+body.simanja-standalone .portal-logout-button{margin-left:8px}
+@media(max-width:680px){body.simanja-standalone .topbar{padding:10px 14px}body.simanja-standalone .topbar-right{gap:8px}body.simanja-standalone .profile-chip small{max-width:130px}}
