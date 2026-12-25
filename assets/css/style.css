@@ -1734,3 +1734,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .simanja-japel-validation textarea{width:100%;padding:8px;border:1px solid #d5dfe1;border-radius:7px;background:#fff;color:#111827;font:500 10px var(--font-primary);resize:vertical}
 .simanja-japel-validation .simanja-validation-actions{grid-column:1/-1;margin:0}
 @media(max-width:700px){.simanja-validation-head{flex-direction:column}.simanja-japel-validation{grid-template-columns:1fr}.simanja-japel-validation .simanja-validation-actions{grid-column:auto}.simanja-validation-actions{align-items:stretch;flex-direction:column}.simanja-validation-actions button{width:100%}}
+
+/* SIMANJA clickable status cards for daily appeal validation */
+.simanja-validation-roster{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.simanja-validation-person{display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid #dfe8eb;border-radius:11px;background:#fff;box-shadow:0 2px 7px rgba(20,55,70,.035)}
+.simanja-validation-person-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.simanja-validation-person-info strong{font-size:11px;line-height:1.35;color:#102f3b}
+.simanja-validation-person-info span{font-size:9px;color:#536873}
+.simanja-validation-statuses{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.simanja-status-choice{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:31px;padding:6px 9px;border:1px solid var(--choice-border);border-radius:8px;background:var(--choice-bg);color:var(--choice-text);font:700 9px var(--font-primary);white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s,transform .16s}
+.simanja-status-choice svg{width:13px;height:13px;flex:none}
+.simanja-status-choice:hover{transform:translateY(-1px);box-shadow:0 3px 9px rgba(15,45,60,.1)}
+.simanja-status-choice.is-selected{border-color:var(--choice-border);background:var(--choice-bg);box-shadow:inset 0 0 0 1px var(--choice-border),0 0 0 2px rgba(15,75,95,.08)}
+.simanja-status-choice.is-selected:after{content:"✓";font-size:10px;font-weight:900;margin-left:1px}
+.simanja-status-choice.present{--choice-bg:#e8f7ee;--choice-border:#8bc9a5;--choice-text:#17643a}
+.simanja-status-choice.absent{--choice-bg:#fff0ef;--choice-border:#e7aaa5;--choice-text:#a52e28}
+.simanja-status-choice.work-absent{--choice-bg:#ffebe7;--choice-border:#e8a18f;--choice-text:#9d351f}
+.simanja-status-choice.leave{--choice-bg:#f0edff;--choice-border:#c1b5f0;--choice-text:#51419b}
+.simanja-status-choice.permission{--choice-bg:#fff7df;--choice-border:#e8d08a;--choice-text:#85620a}
+.simanja-status-choice.shift{--choice-bg:#e8f3ff;--choice-border:#9fc5ed;--choice-text:#245b91}
+.simanja-status-choice.sick{--choice-bg:#ffedf4;--choice-border:#e8b0c7;--choice-text:#9a3e65}
+.simanja-status-choice.outside{--choice-bg:#e8f6f6;--choice-border:#9acdcc;--choice-text:#176b6b}
+.simanja-validation-person-state{min-width:92px;text-align:right}
+@media(max-width:900px){.simanja-validation-person{grid-template-columns:1fr;gap:8px}.simanja-validation-person-state{text-align:left}.simanja-validation-statuses{gap:5px}}
+@media(max-width:520px){.simanja-status-choice{flex:1 1 calc(50% - 5px);justify-content:flex-start}.simanja-validation-person{padding:10px}.simanja-validation-person-info strong{font-size:12px}}
