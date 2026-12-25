@@ -220,7 +220,7 @@ function simanjaSaveSettings_(settings){
 function simanjaSaveJapel_(records){
  if(simanjaHasLockedJapel_())throw new Error("Pengaturan Japel tidak dapat diubah selama masih ada periode Japel yang disahkan. Buka kembali periode terkait terlebih dahulu.");
  if(!Array.isArray(records))throw new Error("Data Japel tidak valid.");
- var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
+ var employees=readEmployees_().filter(simanjaContactEligible_),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
  var sh=simanjaJapelSheet_(),rows=[["ID PEGAWAI","NAMA PEGAWAI","JAPEL DASAR","PAJAK (%)"]],seen={};
  records.forEach(function(r){var id=String(r.id||""),p=byId[id];if(!p||seen[id])return;var nominal=Number(r.nominal),tax=Number(r.pajak);if(!isFinite(nominal)||nominal<0||!isFinite(tax)||tax<0||tax>100)throw new Error("Nominal Japel atau pajak tidak valid untuk "+p.nama+".");seen[id]=true;rows.push([id,String(p.nama),nominal,tax])});
  employees.forEach(function(p){var id=simanjaEmployeeId_(p);if(!seen[id])rows.push([id,String(p.nama),Number(simanjaSettingsSheet_().JAPEL_DASAR)||0,0])});
@@ -291,6 +291,7 @@ function simanjaSheet_(kind){
   return sh;
 }
 function simanjaEmployeeId_(p){return String(p.nip||"").trim()||("NAMA:"+normalizeName_(p.nama||""))}
+function simanjaContactEligible_(p){var status=String(p&&p.status||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim(),name=normalizeName_(p&&p.nama||"");if(name.indexOf("BAGYO")!==-1)return false;return status.indexOf("BLUD")!==-1||status.indexOf("PPPK PARUH WAKTU")!==-1;}
 function simanjaRead_(date,month,rangeStart,rangeEnd,session){
  var employees=simanjaUnitEmployees_(session).map(function(p){return {id:simanjaEmployeeId_(p),nip:String(p.nip||""),nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit}});
  var tz=Session.getScriptTimeZone(),today=Utilities.formatDate(new Date(),tz,"yyyy-MM-dd"),target=date||today,targetMonth=month||target.slice(0,7),periodStart=rangeStart||targetMonth+"-01",periodEnd=rangeEnd||Utilities.formatDate(new Date(Number(targetMonth.slice(0,4)),Number(targetMonth.slice(5,7)),0),tz,"yyyy-MM-dd");
@@ -303,7 +304,7 @@ function simanjaRead_(date,month,rangeStart,rangeEnd,session){
  function list(map,categories,kind){return employees.map(function(p){var auto=kind==="lokmin"&&(apel[p.id]==="Cuti"||apel[p.id]==="Turun Jaga")?apel[p.id]:"",category=auto||map[p.id]||"Hadir";return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit,kategori:category,categories:categories,autoLocked:!!auto}})}
  var contactSettings=simanjaContactSettings_(),contactMap={},contactSheet=simanjaContactSheet_(),contactLast=contactSheet.getLastRow();
  if(contactLast>1)contactSheet.getRange(2,1,contactLast-1,8).getValues().forEach(function(r){if(String(r[0])===targetMonth)contactMap[String(r[1])]={sehatVal:Number(r[3])||0,sakitVal:Number(r[4])||0}});
- var kontak=employees.map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
+ var kontak=employees.filter(simanjaContactEligible_).map(function(p){var v=contactMap[p.id]||{sehatVal:0,sakitVal:0},rh=simanjaContactReward_(v.sehatVal,contactSettings.targetSehat,contactSettings.rewardSehat),rs=simanjaContactReward_(v.sakitVal,contactSettings.targetSakit,contactSettings.rewardSakit);return {id:p.id,nip:p.nip,nama:p.nama,status:p.status,jabatan:p.jabatan,sehatVal:v.sehatVal,sakitVal:v.sakitVal,rewardSehat:rh,rewardSakit:rs,totalReward:rh+rs}});
  var settings=simanjaSettingsSheet_(),japel=simanjaBuildJapel_(employees,periodStart,periodEnd);
  var apelRange={},apelRows={},lokminRange={};
  function rangeCount(kind,into){var sh=simanjaSheet_(kind),last=sh.getLastRow(),approved={};if(kind==="apel"){var vs=simanjaAppealValidationSheet_(),vl=vs.getLastRow();if(vl>1)vs.getRange(2,1,vl-1,8).getValues().forEach(function(v){var vd=v[0] instanceof Date?Utilities.formatDate(v[0],tz,"yyyy-MM-dd"):String(v[0]||"");if(vd>=periodStart&&vd<=periodEnd){approved[vd]=approved[vd]||{};approved[vd][String(v[1])]=String(v[4]||"")}})}if(last<2)return;sh.getRange(2,1,last-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||""),id=String(r[1]||""),cat=String(r[4]||"");if(d>=periodStart&&d<=periodEnd&&id){if(kind==="apel"){cat=(approved[d]||{})[id]||cat;if(cat==="Tidak Hadir")cat="Tidak Hadir Apel"}into[cat]=(into[cat]||0)+1;if(kind==="apel"){apelRows[id]=apelRows[id]||{};apelRows[id][cat]=(apelRows[id][cat]||0)+1}}})}
