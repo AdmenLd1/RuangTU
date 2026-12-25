@@ -176,6 +176,7 @@ function simanjaSaveSettings_(settings){
  var rows=[["KEY","VALUE"]];Object.keys(current).forEach(function(k){rows.push([k,current[k]])});sh.clearContents();sh.getRange(1,1,rows.length,2).setValues(rows);sh.getRange(1,1,1,2).setFontWeight("bold");return suratkuPostResponse_(true,"Pengaturan SIMANJA berhasil disimpan.");
 }
 function simanjaSaveJapel_(records){
+ if(simanjaHasLockedJapel_())throw new Error("Pengaturan Japel tidak dapat diubah selama masih ada periode Japel yang disahkan. Buka kembali periode terkait terlebih dahulu.");
  if(!Array.isArray(records))throw new Error("Data Japel tidak valid.");
  var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
  var sh=simanjaJapelSheet_(),rows=[["ID PEGAWAI","NAMA PEGAWAI","JAPEL DASAR","PAJAK (%)"]],seen={};
@@ -234,9 +235,8 @@ function simanjaContactReward_(value,target,reward){value=Math.max(0,Number(valu
 function simanjaSaveContacts_(payload){
   try{var month=String(payload.month||""),rows=payload.rows||[];if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error("Periode bulan tidak valid.");if(!Array.isArray(rows))throw new Error("Data kontak tidak valid.");
     var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
+    var monthStart=month+"-01",monthEnd=Utilities.formatDate(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0),Session.getScriptTimeZone(),"yyyy-MM-dd");if(simanjaIsJapelRangeLocked_(monthStart,monthEnd))throw new Error("Entry Kontak termasuk periode Japel yang sudah disahkan. Buka kembali periode Japel sebelum mengubah data kontak.");
     var sh=simanjaContactSheet_(),last=sh.getLastRow(),old={};if(last>1)sh.getRange(2,1,last-1,8).getValues().forEach(function(r,i){if(String(r[0])===month)old[String(r[1])]=i+2});
-    if(kind==="apel"&&simanjaIsAppealValidated_(date))throw new Error("Presensi tanggal ini sudah divalidasi. Buka kembali validasi tanggal sebelum mengubah data.");
-    if((kind==="apel"||kind==="lokmin")&&simanjaIsJapelLocked_(date))throw new Error("Tanggal ini termasuk periode Japel yang sudah divalidasi dan dikunci. Buka kembali periode Japel sebelum mengubah presensi.");
     var now=new Date(),updates=[],adds=[];rows.forEach(function(r){var id=String(r.id||""),p=byId[id];if(!p)throw new Error("Pegawai tidak ditemukan pada DATA PEGAWAI TERPADU.");var sehat=Math.max(0,Math.floor(Number(r.sehatVal)||0)),sakit=Math.max(0,Math.floor(Number(r.sakitVal)||0)),values=[month,id,String(p.nama||""),sehat,sakit,now,String(payload.operator||"Admin RUANG TU"),""];if(old[id])updates.push({row:old[id],values:values});else adds.push(values)});
     updates.forEach(function(x){sh.getRange(x.row,1,1,8).setValues([x.values])});if(adds.length)sh.getRange(sh.getLastRow()+1,1,adds.length,8).setValues(adds);
     return suratkuPostResponse_(true,"Entry Kontak bulan "+month+" berhasil disimpan.",payload.requestId);
@@ -294,6 +294,8 @@ function simanjaSaveJapelValidation_(p){
  if(n>1)sh.getRange(2,1,n-1,6).clearContent();sh.getRange(2,1,keep.length,6).setValues(keep);
  return suratkuPostResponse_(true,status==="VALIDATED"?"Periode Japel berhasil divalidasi dan dikunci.":"Periode Japel dibuka kembali untuk koreksi.",p.requestId);
 }
+function simanjaHasLockedJapel_(){var sh=simanjaJapelValidationSheet_(),n=sh.getLastRow(),locked=false;if(n>1)sh.getRange(2,1,n-1,6).getValues().forEach(function(r){if(String(r[2])==="VALIDATED")locked=true});return locked}
+function simanjaIsJapelRangeLocked_(start,end){var sh=simanjaJapelValidationSheet_(),n=sh.getLastRow(),locked=false;if(n>1)sh.getRange(2,1,n-1,6).getValues().forEach(function(r){var s=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[0]||""),e=r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[1]||"");if(String(r[2])==="VALIDATED"&&start<=e&&end>=s)locked=true});return locked}
 function simanjaIsJapelLocked_(date){var sh=simanjaJapelValidationSheet_(),n=sh.getLastRow(),locked=false;if(n>1)sh.getRange(2,1,n-1,6).getValues().forEach(function(r){var s=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[0]||""),e=r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[1]||"");if(String(r[2])==="VALIDATED"&&date>=s&&date<=e)locked=true});return locked}
 function simanjaPost_(payload){
   if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
@@ -309,6 +311,8 @@ function simanjaPost_(payload){
     var parsed=new Date(date+"T00:00:00");if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(parsed.getTime())||Utilities.formatDate(parsed,Session.getScriptTimeZone(),"yyyy-MM-dd")!==date)throw new Error("Tanggal presensi tidak valid.");
     var employees=readEmployees_(),byId={};employees.forEach(function(p){byId[simanjaEmployeeId_(p)]=p});
     var sh=simanjaSheet_(kind),last=sh.getLastRow(),existing={};if(last>1)sh.getRange(2,1,last-1,7).getValues().forEach(function(r,i){var d=r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[0]||"");if(d===date)existing[String(r[1])]=i+2});
+    if(kind==="apel"&&simanjaIsAppealValidated_(date))throw new Error("Presensi tanggal ini sudah divalidasi. Buka kembali validasi tanggal sebelum mengubah data.");
+    if(simanjaIsJapelLocked_(date))throw new Error("Tanggal ini termasuk periode Japel yang sudah divalidasi dan dikunci. Buka kembali periode Japel sebelum mengubah presensi.");
     var now=new Date(),updates=[],adds=[];
     rows.forEach(function(item){var id=String(item.id||""),employee=byId[id],category=String(item.kategori||"");if(!employee)throw new Error("Ada pegawai yang tidak ditemukan pada DATA PEGAWAI TERPADU.");if(categories.indexOf(category)<0)throw new Error("Kategori kehadiran tidak valid untuk "+employee.nama+".");var values=[parsed,id,String(employee.nip||""),String(employee.nama||""),category,now,String(payload.operator||"Admin RUANG TU")];if(existing[id])updates.push({row:existing[id],values:values});else adds.push(values)});
     updates.forEach(function(x){sh.getRange(x.row,1,1,7).setValues([x.values])});if(adds.length)sh.getRange(sh.getLastRow()+1,1,adds.length,7).setValues(adds);
