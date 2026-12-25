@@ -291,7 +291,7 @@ function simanjaSheet_(kind){
   return sh;
 }
 function simanjaEmployeeId_(p){return String(p.nip||"").trim()||("NAMA:"+normalizeName_(p.nama||""))}
-function simanjaContactEligible_(p){var status=String(p&&p.status||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim(),name=normalizeName_(p&&p.nama||"");if(name.indexOf("BAGYO")!==-1)return false;return status.indexOf("BLUD")!==-1||status.indexOf("PPPK PARUH WAKTU")!==-1;}
+function simanjaContactEligible_(p){var status=String(p&&p.status||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim(),compact=status.replace(/[^A-Z0-9]/g,""),name=normalizeName_(p&&p.nama||"");if(name.indexOf("BAGYO")!==-1)return false;return status.indexOf("BLUD")!==-1||compact.indexOf("PPPKPARUHWAKTU")!==-1||compact.indexOf("PPPKPW")!==-1;}
 function simanjaRead_(date,month,rangeStart,rangeEnd,session){
  var employees=simanjaUnitEmployees_(session).map(function(p){return {id:simanjaEmployeeId_(p),nip:String(p.nip||""),nama:p.nama,status:p.status,jabatan:p.jabatan,unit:p.unit}});
  var tz=Session.getScriptTimeZone(),today=Utilities.formatDate(new Date(),tz,"yyyy-MM-dd"),target=date||today,targetMonth=month||target.slice(0,7),periodStart=rangeStart||targetMonth+"-01",periodEnd=rangeEnd||Utilities.formatDate(new Date(Number(targetMonth.slice(0,4)),Number(targetMonth.slice(5,7)),0),tz,"yyyy-MM-dd");
