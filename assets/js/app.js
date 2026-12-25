@@ -590,8 +590,9 @@ function renderKepegawaian(){
  main.querySelectorAll("[data-cuti-edit]").forEach(btn=>btn.addEventListener("click",()=>{cutiEditingId=btn.dataset.cutiEdit;renderKepegawaian()}));
  main.querySelectorAll("[data-cuti-delete]").forEach(btn=>btn.addEventListener("click",()=>deleteLeaveRecord(btn.dataset.cutiDelete)));
  if(section.id==="cuti"&&employeeRowsLoaded&&!cutiRowsLoaded&&!cutiRowsLoading)loadLeaveRecords();
- if(section.id==="simanja"&&!employeeRowsLoaded&&!employeeRowsLoading)requestEmployeeRows();
- if(section.id==="simanja"&&employeeRowsLoaded&&!simanjaData&&!simanjaLoading)loadSimanjaData();
+ if(section.id==="simanja"&&portalAccount.role==="ADMIN_PJ"&&!simanjaData&&!simanjaLoading)loadSimanjaData();
+ if(section.id==="simanja"&&portalAccount.role!=="ADMIN_PJ"&&!employeeRowsLoaded&&!employeeRowsLoading)requestEmployeeRows();
+ if(section.id==="simanja"&&portalAccount.role!=="ADMIN_PJ"&&employeeRowsLoaded&&!simanjaData&&!simanjaLoading)loadSimanjaData();
 
  if(section.id==="cuti"&&!employeeRowsLoaded&&!employeeRowsLoading)requestEmployeeRows();
  if(section.id==="data-pegawai"){
