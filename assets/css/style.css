@@ -1666,3 +1666,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .simanja-kind-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .simanja-kind-tabs button{justify-content:flex-start;width:100%;padding:8px}
 }
+
+/* SIMANJA calendar monitoring */
+.simanja-calendar-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.75fr);gap:12px;margin:12px 0}
+.simanja-calendar-main,.simanja-calendar-side,.simanja-calendar-admin{min-width:0;padding:13px;border:1px solid #dce8eb;border-radius:11px;background:#fff}
+.simanja-calendar-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.simanja-calendar-heading h4,.simanja-calendar-side h4,.simanja-calendar-admin h4{margin:0 0 4px;color:#123b4b;font-size:13px}
+.simanja-calendar-heading p,.simanja-calendar-admin p{margin:0;color:#17212b;font-size:10px;line-height:1.5}
+.simanja-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.simanja-calendar-weekday{padding:5px 0;text-align:center;color:#263842;font-size:9px}
+.simanja-calendar-empty{min-height:52px}
+.simanja-calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;min-height:52px;padding:7px 3px;border:1px solid #e1e9eb;border-radius:7px;background:#f9fbfc;color:#17212b;cursor:pointer;transition:none!important;transform:none!important}
+.simanja-calendar-day strong{font-size:11px}
+.simanja-calendar-day.active{border:2px solid #138e8d;background:#eaf7f5;color:#075e60}
+.simanja-calendar-day.holiday{background:#fff1ed;border-color:#f3c9bd;color:#9b3d26}
+.simanja-calendar-day.lokmin{background:#eef3ff;border-color:#c7d7f8;color:#2455a3}
+.simanja-calendar-dots{display:flex;gap:4px;min-height:6px}
+.simanja-calendar-dots i,.simanja-calendar-legend i{display:inline-block;width:6px;height:6px;border-radius:50%}
+.simanja-calendar-dots i.done,.simanja-calendar-legend .is-done{background:#159b69}
+.simanja-calendar-dots i.pending,.simanja-calendar-legend .is-pending{background:#dc922a}
+.simanja-calendar-dots i.lokmin-dot,.simanja-calendar-legend .is-lokmin{background:#3976c8}
+.simanja-calendar-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px;color:#17212b;font-size:9px}
+.simanja-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
+.simanja-calendar-legend .is-holiday{background:#d76b4d}
+.simanja-calendar-side{background:#f8fbfc}
+.simanja-calendar-selected-date{display:block;margin:9px 0;color:#123b4b;font-size:16px}
+.simanja-calendar-status{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:9px;border-radius:8px;border-left:3px solid #aab8bf;background:#fff;color:#17212b}
+.simanja-calendar-status b{font-size:10px}
+.simanja-calendar-status span{font-size:9px;line-height:1.45}
+.simanja-calendar-status.done{border-color:#159b69;background:#eef8f2}
+.simanja-calendar-status.pending{border-color:#d58c25;background:#fff8e9}
+.simanja-calendar-status.holiday{border-color:#d76b4d;background:#fff1ed}
+.simanja-calendar-status.lokmin{border-color:#3976c8;background:#eef3ff}
+.simanja-calendar-admin{margin-top:12px;background:#f9fbfc}
+.simanja-calendar-admin-fields{display:grid;grid-template-columns:minmax(180px,.6fr) minmax(260px,1.4fr) auto;align-items:end;gap:10px;margin-top:12px}
+.simanja-calendar-admin-fields>label,.simanja-holiday-editor{display:flex;flex-direction:column;gap:6px;color:#17212b;font-size:10px;font-weight:750}
+.simanja-calendar-admin-fields input{height:34px;padding:0 9px;border:1px solid #cbdde0;border-radius:7px;background:#fff;color:#111827;font:600 10px var(--font-primary)}
+.simanja-holiday-editor{min-width:0}
+.simanja-holiday-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(120px,1fr) 30px;gap:6px;margin-bottom:6px}
+.simanja-holiday-row button{display:grid;place-items:center;border:1px solid #e4c9c2;border-radius:7px;background:#fff4f1;color:#a64c35}
+.simanja-holiday-row button svg{width:14px;height:14px}
+.simanja-holiday-add{align-self:flex-start;padding:5px 0;border:0;background:transparent;color:#087f83;font-size:10px;font-weight:800}
+.simanja-holiday-add svg{width:13px;height:13px;vertical-align:middle}
+.simanja-calendar-admin-fields>.archive-submit{white-space:nowrap}
+@media(max-width:760px){.simanja-calendar-layout{grid-template-columns:1fr}.simanja-calendar-admin-fields{grid-template-columns:1fr}.simanja-calendar-admin-fields>.archive-submit{width:100%}.simanja-calendar-day{min-height:45px}.simanja-calendar-empty{min-height:45px}.simanja-calendar-legend{gap:8px}}
