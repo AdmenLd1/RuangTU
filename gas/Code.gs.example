@@ -13,7 +13,7 @@ function doGet(e) {
     catch(err){ return output_({success:false,error:err.code||"REQUEST_FAILED",message:err.message||"Permintaan tidak dapat diproses."},callback); }
   }
   if(action==="simanja_data"){
-    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""),String(p.month||""),String(p.rangeStart||""),String(p.rangeEnd||""))},callback); }
+    try { verifySession_(p.session_token); return suratkuOutput_({ok:true,...simanjaRead_(String(p.date||""),String(p.month||""),String(p.rangeStart||""),String(p.rangeEnd||"")),calendar:simanjaCalendarRead_(String(p.month||"").match(/^\\d{4}-\\d{2}$/)?String(p.month):String(p.date||"").slice(0,7))},callback); }
     catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data SIMANJA gagal dibaca."},callback); }
   }
   if(action==="archive_list"){
@@ -202,6 +202,33 @@ function simanjaContactSheet_(){
   var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),name="SIMANJA_KONTAK",sh=ss.getSheetByName(name),headers=["BULAN","ID PEGAWAI","NAMA PEGAWAI","KONTAK SEHAT","KONTAK SAKIT","WAKTU INPUT","PENGINPUT","KETERANGAN"];
   if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}return sh;
 }
+function simanjaCalendarSheet_(){
+ var ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID")),sh=ss.getSheetByName("SIMANJA_KALENDER"),headers=["JENIS","TANGGAL","KETERANGAN","WAKTU INPUT","PENGINPUT"];
+ if(!sh){sh=ss.insertSheet("SIMANJA_KALENDER");sh.getRange(1,1,1,headers.length).setValues([headers]);sh.getRange(1,1,1,headers.length).setFontWeight("bold").setBackground("#EAF8F7");sh.setFrozenRows(1)}
+ return sh;
+}
+function simanjaCalendarRead_(month){
+ var sh=simanjaCalendarSheet_(),last=sh.getLastRow(),holidays={},lokminDate="",notes={};
+ if(last>1)sh.getRange(2,1,last-1,5).getValues().forEach(function(r){var kind=String(r[0]||""),d=r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"yyyy-MM-dd"):String(r[1]||"");if(kind==="LIBUR"&&d.slice(0,7)===month){holidays[d]=String(r[2]||"Hari libur");notes[d]=String(r[2]||"Hari libur")}if(kind==="LOKMIN"&&d.slice(0,7)===month){lokminDate=d;notes[d]=String(r[2]||"Lokakarya Mini")}});
+ var start=month+"-01",end=Utilities.formatDate(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0),Session.getScriptTimeZone(),"yyyy-MM-dd"),apel={},tz=Session.getScriptTimeZone(),ash=simanjaSheet_("apel"),al=ash.getLastRow();
+ if(al>1)ash.getRange(2,1,al-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d>=start&&d<=end){apel[d]=(apel[d]||0)+1}});
+ var contact=simanjaContactSheet_(),cl=contact.getLastRow(),contactEntered=false;if(cl>1)contact.getRange(2,1,cl-1,8).getValues().forEach(function(r){if(String(r[0])===month)contactEntered=true});
+ var days=[],first=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1),count=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+ for(var n=1;n<=count;n++){var dt=new Date(first.getFullYear(),first.getMonth(),n),key=Utilities.formatDate(dt,tz,"yyyy-MM-dd"),weekday=dt.getDay(),isApel=[1,2,3,4].indexOf(weekday)>=0&&!holidays[key],isLokmin=key===lokminDate;days.push({date:key,day:n,weekday:weekday,apelScheduled:isApel,holiday:!!holidays[key],holidayNote:holidays[key]||"",apelCount:apel[key]||0,apelComplete:isApel&&(apel[key]||0)>0,lokmin:isLokmin,contactEntered:contactEntered})}
+ return {month:month,days:days,lokminDate:lokminDate,holidays:Object.keys(holidays).map(function(d){return {date:d,note:holidays[d]}}),contactEntered:contactEntered};
+}
+function simanjaCalendarSave_(payload){
+ var month=String(payload.month||""),lokminDate=String(payload.lokminDate||""),holidays=payload.holidays||[],tz=Session.getScriptTimeZone();
+ if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error("Bulan kalender tidak valid.");
+ if(lokminDate&&(lokminDate.slice(0,7)!==month||!/^\\d{4}-\\d{2}-\\d{2}$/.test(lokminDate)))throw new Error("Tanggal Lokmin harus berada pada bulan yang dipilih.");
+ var sh=simanjaCalendarSheet_(),last=sh.getLastRow(),old=last>1?sh.getRange(2,1,last-1,5).getValues():[],keep=[];
+ old.forEach(function(r){var d=r[1] instanceof Date?Utilities.formatDate(r[1],tz,"yyyy-MM-dd"):String(r[1]||"");if(d.slice(0,7)!==month)keep.push(r)});
+ var now=new Date(),operator=String(payload.operator||"Admin RUANG TU");
+ if(lokminDate)keep.push(["LOKMIN",lokminDate,"Lokakarya Mini",now,operator]);
+ holidays.forEach(function(h){var d=String(h.date||""),note=String(h.note||"Hari libur").slice(0,150);if(d.slice(0,7)!==month||!/^\\d{4}-\\d{2}-\\d{2}$/.test(d))throw new Error("Tanggal libur tidak valid.");keep.push(["LIBUR",d,note,now,operator])});
+ if(last>1)sh.getRange(2,1,last-1,5).clearContent();if(keep.length)sh.getRange(2,1,keep.length,5).setValues(keep);
+ return suratkuPostResponse_(true,"Pengaturan kalender SIMANJA berhasil disimpan.",payload.requestId);
+}
 function simanjaContactSettings_(){var s=simanjaSettingsSheet_();return {targetSehat:s.TARGET_KONTAK_SEHAT||170,rewardSehat:s.REWARD_KONTAK_SEHAT||100000,targetSakit:s.TARGET_KONTAK_SAKIT||85,rewardSakit:s.REWARD_KONTAK_SAKIT||100000}}
 function simanjaContactReward_(value,target,reward){value=Math.max(0,Number(value)||0);target=Math.max(0,Number(target)||0);reward=Math.max(0,Number(reward)||0);return target>0?Math.round(reward*Math.min(value/target,1)):0}
 function simanjaSaveContacts_(payload){
@@ -241,6 +268,7 @@ function simanjaRead_(date,month,rangeStart,rangeEnd){
 }
 function simanjaPost_(payload){
   if(String(payload.action||"")==="save_contacts")return simanjaSaveContacts_(payload);
+  if(String(payload.action||"")==="save_calendar")return simanjaCalendarSave_(payload);
   if(String(payload.action||"")==="save_settings"){try{return simanjaSaveSettings_(payload.settings||{})}catch(e){return suratkuPostResponse_(false,e.message||String(e),payload.requestId)}}
   if(String(payload.action||"")==="save_japel"){try{return simanjaSaveJapel_(payload.rows||[])}catch(e){return suratkuPostResponse_(false,e.message||String(e),payload.requestId)}}
   try{
