@@ -217,7 +217,7 @@ function simanjaCalendarRead_(month){
  if(al>1)ash.getRange(2,1,al-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d>=start&&d<=end){apel[d]=(apel[d]||0)+1}});
  var days=[],employeeCount=readEmployees_().filter(function(p){return String(p.status||"").trim()&&String(p.nama||"").trim()}).length,first=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1),count=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
  for(var n=1;n<=count;n++){var dt=new Date(first.getFullYear(),first.getMonth(),n),key=Utilities.formatDate(dt,tz,"yyyy-MM-dd"),weekday=dt.getDay(),isApel=[1,2,3,4].indexOf(weekday)>=0&&!holidays[key],isLokmin=key===lokminDate;days.push({date:key,day:n,weekday:weekday,apelScheduled:isApel,holiday:!!holidays[key],holidayNote:holidays[key]||"",apelCount:apel[key]||0,employeeCount:employeeCount,apelComplete:isApel&&(apel[key]||0)>=employeeCount,lokmin:isLokmin})}
- return {month:month,days:days,lokminDate:lokminDate,holidays:Object.keys(holidays).map(function(d){return {date:d,note:holidays[d]}}),contactEntered:contactEntered};
+ return {month:month,days:days,lokminDate:lokminDate,holidays:Object.keys(holidays).map(function(d){return {date:d,note:holidays[d]}})};
 }
 function simanjaCalendarSave_(payload){
  var month=String(payload.month||""),lokminDate=String(payload.lokminDate||""),holidays=payload.holidays||[],tz=Session.getScriptTimeZone();
