@@ -213,14 +213,14 @@ function simanjaCalendarRead_(month){
  var start=month+"-01",end=Utilities.formatDate(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0),Session.getScriptTimeZone(),"yyyy-MM-dd"),apel={},tz=Session.getScriptTimeZone(),ash=simanjaSheet_("apel"),al=ash.getLastRow();
  if(al>1)ash.getRange(2,1,al-1,7).getValues().forEach(function(r){var d=r[0] instanceof Date?Utilities.formatDate(r[0],tz,"yyyy-MM-dd"):String(r[0]||"");if(d>=start&&d<=end){apel[d]=(apel[d]||0)+1}});
  var contact=simanjaContactSheet_(),cl=contact.getLastRow(),contactEntered=false;if(cl>1)contact.getRange(2,1,cl-1,8).getValues().forEach(function(r){if(String(r[0])===month)contactEntered=true});
- var days=[],first=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1),count=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
- for(var n=1;n<=count;n++){var dt=new Date(first.getFullYear(),first.getMonth(),n),key=Utilities.formatDate(dt,tz,"yyyy-MM-dd"),weekday=dt.getDay(),isApel=[1,2,3,4].indexOf(weekday)>=0&&!holidays[key],isLokmin=key===lokminDate;days.push({date:key,day:n,weekday:weekday,apelScheduled:isApel,holiday:!!holidays[key],holidayNote:holidays[key]||"",apelCount:apel[key]||0,apelComplete:isApel&&(apel[key]||0)>0,lokmin:isLokmin,contactEntered:contactEntered})}
+ var days=[],employeeCount=readEmployees_().filter(function(p){return String(p.status||"").trim()&&String(p.nama||"").trim()}).length,first=new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,1),count=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+ for(var n=1;n<=count;n++){var dt=new Date(first.getFullYear(),first.getMonth(),n),key=Utilities.formatDate(dt,tz,"yyyy-MM-dd"),weekday=dt.getDay(),isApel=[1,2,3,4].indexOf(weekday)>=0&&!holidays[key],isLokmin=key===lokminDate;days.push({date:key,day:n,weekday:weekday,apelScheduled:isApel,holiday:!!holidays[key],holidayNote:holidays[key]||"",apelCount:apel[key]||0,employeeCount:employeeCount,apelComplete:isApel&&(apel[key]||0)>=employeeCount,lokmin:isLokmin,contactEntered:contactEntered})}
  return {month:month,days:days,lokminDate:lokminDate,holidays:Object.keys(holidays).map(function(d){return {date:d,note:holidays[d]}}),contactEntered:contactEntered};
 }
 function simanjaCalendarSave_(payload){
  var month=String(payload.month||""),lokminDate=String(payload.lokminDate||""),holidays=payload.holidays||[],tz=Session.getScriptTimeZone();
  if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new Error("Bulan kalender tidak valid.");
- if(lokminDate&&(lokminDate.slice(0,7)!==month||!/^\\d{4}-\\d{2}-\\d{2}$/.test(lokminDate)))throw new Error("Tanggal Lokmin harus berada pada bulan yang dipilih.");
+ if(lokminDate){var ld=new Date(lokminDate+"T00:00:00");if(lokminDate.slice(0,7)!==month||!/^\\d{4}-\\d{2}-\\d{2}$/.test(lokminDate)||isNaN(ld.getTime())||Utilities.formatDate(ld,tz,"yyyy-MM-dd")!==lokminDate)throw new Error("Tanggal Lokmin harus berada pada bulan yang dipilih.");}
  var sh=simanjaCalendarSheet_(),last=sh.getLastRow(),old=last>1?sh.getRange(2,1,last-1,5).getValues():[],keep=[];
  old.forEach(function(r){var d=r[1] instanceof Date?Utilities.formatDate(r[1],tz,"yyyy-MM-dd"):String(r[1]||"");if(d.slice(0,7)!==month)keep.push(r)});
  var now=new Date(),operator=String(payload.operator||"Admin RUANG TU");
