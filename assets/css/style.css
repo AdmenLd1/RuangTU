@@ -1710,3 +1710,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .simanja-holiday-add svg{width:13px;height:13px;vertical-align:middle}
 .simanja-calendar-admin-fields>.archive-submit{white-space:nowrap}
 @media(max-width:760px){.simanja-calendar-layout{grid-template-columns:1fr}.simanja-calendar-admin-fields{grid-template-columns:1fr}.simanja-calendar-admin-fields>.archive-submit{width:100%}.simanja-calendar-day{min-height:45px}.simanja-calendar-empty{min-height:45px}.simanja-calendar-legend{gap:8px}}
+
+/* SIMANJA two-stage validation */
+.simanja-validation-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #d9e8e8;border-radius:10px;background:#f4faf9}
+.simanja-validation-head h4,.simanja-japel-validation h4{margin:3px 0 4px;color:#123b4b;font-size:13px}
+.simanja-validation-head p,.simanja-japel-validation p{margin:0;color:#17212b;font-size:10px;line-height:1.5}
+.simanja-validation-progress{flex:none;padding:6px 9px;border-radius:20px;background:#e0f2ec;color:#176747;font-size:10px;font-weight:800}
+.simanja-validation-table{min-width:850px}
+.simanja-validation-table select,.simanja-validation-table input{width:100%;min-width:130px;height:32px;padding:0 8px;border:1px solid #ccdadd;border-radius:7px;background:#fff;color:#111827;font:500 10px var(--font-primary)}
+.simanja-status-pill{display:inline-flex;padding:5px 7px;border-radius:6px;background:#edf2f4;color:#1d3540;font-size:9px;font-weight:750}
+.simanja-validation-approved{display:inline-flex;align-items:center;gap:4px;color:#168052;font-size:9px;font-weight:800;white-space:nowrap}
+.simanja-validation-approved svg{width:14px;height:14px}
+.simanja-validation-pending{color:#a76513;font-size:9px;font-weight:750;white-space:nowrap}
+.simanja-validation-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:11px;padding:10px 12px;border:1px solid #e0e9eb;border-radius:9px;background:#f8fafb}
+.simanja-validation-actions>span{max-width:570px;color:#17212b;font-size:9px;line-height:1.5}
+.simanja-validation-empty{display:flex;flex-direction:column;align-items:center;gap:7px;margin:14px 0;padding:28px 16px;border:1px dashed #cbdadd;border-radius:10px;background:#f8fbfc;color:#173b4b;text-align:center}
+.simanja-validation-empty svg{width:26px;height:26px;color:#9a6a22}
+.simanja-validation-empty b{font-size:11px}
+.simanja-validation-empty span{font-size:10px;color:#17212b}
+.simanja-japel-validation{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.8fr);gap:12px;align-items:end;margin:12px 0;padding:13px;border:1px solid #e3d9b8;border-radius:10px;background:#fffbef}
+.simanja-japel-validation.is-locked{border-color:#b8dfc9;background:#f0faf4}
+.simanja-japel-validation label{display:flex;flex-direction:column;gap:5px;color:#17212b;font-size:10px;font-weight:750}
+.simanja-japel-validation textarea{width:100%;padding:8px;border:1px solid #d5dfe1;border-radius:7px;background:#fff;color:#111827;font:500 10px var(--font-primary);resize:vertical}
+.simanja-japel-validation .simanja-validation-actions{grid-column:1/-1;margin:0}
+@media(max-width:700px){.simanja-validation-head{flex-direction:column}.simanja-japel-validation{grid-template-columns:1fr}.simanja-japel-validation .simanja-validation-actions{grid-column:auto}.simanja-validation-actions{align-items:stretch;flex-direction:column}.simanja-validation-actions button{width:100%}}
