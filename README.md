@@ -73,7 +73,7 @@ Direktori default menampilkan nomor urut, nama, NIP, jabatan, unit, status beker
 - Ada lima kelompok akun PJ UNIT: TU / ADMEN; UKM; KIA; FARMASI–LAB–PENDAFTARAN–GIGI (satu akun untuk empat unit); dan BP UMUM.
 - Penugasan pegawai mengikuti kolom UNIT / UNIT KERJA pada `DATA PEGAWAI TERPADU`. PJ hanya dapat membaca dan memvalidasi pegawai yang unitnya masuk ke kelompok tanggung jawab akun tersebut.
 - Akun PJ UNIT hanya dapat memvalidasi apel pegawai dalam kelompoknya dan menyimpan validasi Japel kelompoknya.
-- Validasi Japel unit menjadi prasyarat finalisasi. Admin Utama hanya dapat mengesahkan dan mengunci periode Japel setelah kelima kelompok memiliki akun aktif dan sudah menyimpan validasi.
+- Validasi Japel unit menjadi prasyarat finalisasi. Admin Utama hanya dapat mengesahkan dan mengunci periode Japel setelah setiap kelompok memiliki tepat satu akun aktif dan sudah menyimpan validasi.
 - Pastikan nomenklatur pada kolom UNIT / UNIT KERJA dapat dipetakan ke lima kelompok di atas. Pegawai aktif yang tidak terpetakan akan ditampilkan sebagai kendala saat finalisasi.
 - Sheet `SIMANJA_VALIDASI_JAPEL_UNIT` dibuat otomatis untuk mencatat persetujuan per unit dan periode.
 - Setelah memperbarui `gas/Code.gs.example`, salin seluruh isinya ke project Apps Script yang aktif, lalu buat deployment versi baru. Frontend GitHub Pages tidak dapat memperbarui deployment Apps Script secara otomatis.
