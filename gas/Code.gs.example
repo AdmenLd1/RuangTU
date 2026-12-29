@@ -461,7 +461,7 @@ function regulasiPost_(payload){
     }
     if(action==="delete"){
       if(!Number.isInteger(row)||row<2||row>last)throw new Error("Baris data regulasi tidak valid.");
-      sh.getRange(row,1,1,category==="MOU"?8:5).clearContent();
+      sh.getRange(row,1,1,category==="MOU"?8:6).clearContent();
       return suratkuPostResponse_(true,"Data regulasi berhasil dihapus.",payload.requestId);
     }
     throw new Error("Aksi penomoran regulasi tidak dikenal.");
