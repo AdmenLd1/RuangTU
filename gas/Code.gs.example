@@ -452,7 +452,7 @@ function regulasiPost_(payload){
         if(!sequence)sequence=regulasiNextSequence_(sh);
         sh.getRange(row,1,1,2).setValues([[r.code,sequence]]);
         sh.getRange(row,3).setFormula('=IF(B'+row+'="", "", SUBSTITUTE(A'+row+', "/000/", "/" & TEXT(B'+row+', "000") & "/"))');
-        sh.getRange(row,4,1,1,5).setValues([[r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.status,r.description,r.revision]]);
+        sh.getRange(row,4,1,5).setValues([[r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.status,r.description,r.revision]]);
       }else{
         sh.getRange(row,1,1,5).setValues([[r.number,r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.description,r.revision]]);
       }
