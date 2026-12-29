@@ -20,6 +20,10 @@ function doGet(e) {
     try { simanjaRequireRole_(verifySession_(p.session_token),["ADMIN_UT"]); return suratkuOutput_({ok:true,rows:archiveReadAll_()},callback); }
     catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data arsip gagal dibaca."},callback); }
   }
+  if(action==="regulasi_list"){
+    try { simanjaRequireRole_(verifySession_(p.session_token),["ADMIN_UT"]); var category=String(p.category||"SK").toUpperCase(); return suratkuOutput_({ok:true,category:category,rows:regulasiRead_(category)},callback); }
+    catch(err) { return suratkuOutput_({ok:false,message:err.message||"Data regulasi gagal dibaca."},callback); }
+  }
   if(action==="cuti_list"){
     try { simanjaRequireRole_(verifySession_(p.session_token),["ADMIN_UT"]); return suratkuOutput_({ok:true,rows:cutiReadAll_()},callback); }
     catch(err){ return suratkuOutput_({ok:false,message:err.message||"Data cuti gagal dibaca."},callback); }
@@ -163,6 +167,7 @@ function doPost(e) {
     if(channel!=="simanja")simanjaRequireRole_(session,["ADMIN_UT"]);
     if(channel==="cuti") return cutiPost_(payload);
     if(channel==="archive") return archivePost_(payload);
+    if(channel==="regulasi") return regulasiPost_(payload);
     if(channel==="simanja") return simanjaPost_(payload,session);
     if(channel==="srikandi"||channel==="konvensional") return otherChannelPost_(payload,channel);
     var year=Number(payload.year||2026),sheetName=suratkuQuarterSheetName_(payload.quarter);
@@ -377,6 +382,91 @@ function simanjaPost_(payload,session){
  * File asli disimpan di Google Drive. ARCHIVE_FOLDER_ID opsional;
  * jika kosong, folder RUANG TU - ARSIP DOKUMEN dibuat otomatis.
  */
+
+/* ========================= PENOMORAN REGULASI =========================
+ * Script Property REGULASI_SPREADSHEET_ID dapat diisi dengan ID spreadsheet.
+ * Fallback ID adalah buku induk regulasi UPT Puskesmas Lendah I.
+ */
+var REGULASI_SPREADSHEET_ID_="1-F6zB4wtTKfQHopQVZICKeG0ey54MRDHgL9bI37BsS4";
+var REGULASI_CATEGORIES_=["SK","SOP","MOU","KAK","PEDOMAN"];
+function regulasiSpreadsheet_(){
+  var id=PropertiesService.getScriptProperties().getProperty("REGULASI_SPREADSHEET_ID")||REGULASI_SPREADSHEET_ID_;
+  return SpreadsheetApp.openById(id);
+}
+function regulasiSheet_(category){
+  category=String(category||"").toUpperCase();
+  if(REGULASI_CATEGORIES_.indexOf(category)<0)throw new Error("Kategori regulasi tidak valid.");
+  var sh=regulasiSpreadsheet_().getSheetByName(category);
+  if(!sh)throw new Error("Sheet "+category+" tidak ditemukan pada buku induk.");
+  return sh;
+}
+function regulasiDateIso_(value){
+  if(!value)return "";
+  if(value instanceof Date&&!isNaN(value.getTime()))return Utilities.formatDate(value,Session.getScriptTimeZone(),"yyyy-MM-dd");
+  var d=new Date(value);return !isNaN(d.getTime())?Utilities.formatDate(d,Session.getScriptTimeZone(),"yyyy-MM-dd"):String(value);
+}
+function regulasiRead_(category){
+  var sh=regulasiSheet_(category),last=sh.getLastRow(),out=[];
+  if(last<2)return out;
+  if(category==="MOU"){
+    sh.getRange(2,1,last-1,8).getValues().forEach(function(r,i){
+      if(!r[0]&&!r[4])return;
+      out.push({rowNumber:i+2,code:String(r[0]||""),sequence:String(r[1]||""),issuedNumber:String(r[2]||""),date:regulasiDateIso_(r[3]),subject:String(r[4]||""),status:String(r[5]||"PROSES DOKUMEN"),description:String(r[6]||""),revision:String(r[7]||"")});
+    });
+  }else{
+    sh.getRange(2,1,last-1,5).getValues().forEach(function(r,i){
+      if(!r[0]&&!r[2])return;
+      out.push({rowNumber:i+2,number:String(r[0]||""),date:regulasiDateIso_(r[1]),subject:String(r[2]||""),description:String(r[3]||""),revision:String(r[4]||"")});
+    });
+  }
+  return out;
+}
+function regulasiValidate_(record,category){
+  var subject=String(record.subject||"").trim(),date=String(record.date||"").trim(),description=String(record.description||"").trim(),revision=String(record.revision||"").trim();
+  if(!subject||subject.length>1000)throw new Error("Hal/perihal wajib diisi (maksimal 1.000 karakter).");
+  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error("Format tanggal tidak valid.");
+  if(category==="MOU"){
+    var code=String(record.code||"").trim(),status=String(record.status||"PROSES DOKUMEN").toUpperCase();
+    if(!code||code.length>250)throw new Error("Kode MOU wajib diisi.");
+    if(["TERBIT","PROSES DOKUMEN"].indexOf(status)<0)throw new Error("Status MOU tidak valid.");
+    return {code:code,date:date,subject:subject,status:status,description:description,revision:revision,sequence:String(record.sequence||"")};
+  }
+  var number=String(record.number||"").trim();
+  if(!number||number.length>250)throw new Error("Nomor dokumen wajib diisi.");
+  return {number:number,date:date,subject:subject,description:description,revision:revision};
+}
+function regulasiNextSequence_(sh){
+  var last=sh.getLastRow(),max=0;
+  if(last>=2)sh.getRange(2,2,last-1,1).getDisplayValues().forEach(function(r){var n=parseInt(String(r[0]||"").replace(/\D/g,""),10);if(isFinite(n)&&n>max)max=n});
+  return String(max+1).padStart(3,"0");
+}
+function regulasiPost_(payload){
+  try{
+    var record=payload.record||{},category=String(record.category||"").toUpperCase(),action=String(payload.action||""),sh=regulasiSheet_(category),last=sh.getLastRow(),row=Number(record.rowNumber||0);
+    if(action==="add"||action==="update"){
+      var r=regulasiValidate_(record,category);
+      if(action==="add")row=Math.max(2,last+1);
+      else if(!Number.isInteger(row)||row<2||row>last)throw new Error("Baris data regulasi tidak valid.");
+      if(category==="MOU"){
+        var sequence=action==="add"?regulasiNextSequence_(sh):(r.sequence||String(sh.getRange(row,2).getDisplayValue()||""));
+        if(!sequence)sequence=regulasiNextSequence_(sh);
+        sh.getRange(row,1,1,2).setValues([[r.code,sequence]]);
+        sh.getRange(row,3).setFormula('=IF(B'+row+'="", "", SUBSTITUTE(A'+row+', "/000/", "/" & TEXT(B'+row+', "000") & "/"))');
+        sh.getRange(row,4,1,1,5).setValues([[r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.status,r.description,r.revision]]);
+      }else{
+        sh.getRange(row,1,1,5).setValues([[r.number,r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.description,r.revision]]);
+      }
+      return suratkuPostResponse_(true,action==="add"?"Data regulasi berhasil ditambahkan.":"Data regulasi berhasil diperbarui.",payload.requestId);
+    }
+    if(action==="delete"){
+      if(!Number.isInteger(row)||row<2||row>last)throw new Error("Baris data regulasi tidak valid.");
+      sh.getRange(row,1,1,category==="MOU"?8:5).clearContent();
+      return suratkuPostResponse_(true,"Data regulasi berhasil dihapus.",payload.requestId);
+    }
+    throw new Error("Aksi penomoran regulasi tidak dikenal.");
+  }catch(err){return suratkuPostResponse_(false,err.message||String(err),payload.requestId)}
+}
+
 function archiveSheet_(){
   var id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
   if(!id)throw new Error("Script Property SPREADSHEET_ID belum diatur.");
