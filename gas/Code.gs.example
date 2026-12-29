@@ -390,9 +390,8 @@ function simanjaPost_(payload,session){
  */
 var REGULASI_CATEGORIES_=["SK","SOP","MOU","KAK","PEDOMAN"];
 function regulasiSpreadsheet_(){
-  var id=PropertiesService.getScriptProperties().getProperty("REGULASI_SPREADSHEET_ID");
-  if(!id)throw new Error("Script Property REGULASI_SPREADSHEET_ID belum diatur.");
-  return SpreadsheetApp.openById(REGULASI_SPREADSHEET_ID_);
+  var id=PropertiesService.getScriptProperties().getProperty("REGULASI_SPREADSHEET_ID")||"1-F6zB4wtTKfQHopQVZICKeG0ey54MRDHgL9bI37BsS4";
+  return SpreadsheetApp.openById(id);
 }
 function regulasiSheet_(category){
   category=String(category||"").toUpperCase();
