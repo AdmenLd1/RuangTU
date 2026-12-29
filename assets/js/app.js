@@ -779,7 +779,7 @@ toggle.addEventListener("click",()=>{if(mobile()){sidebar.classList.toggle("mobi
 overlay.addEventListener("click",closeNav);
 document.addEventListener("click",e=>{const target=e.target&&e.target.nodeType===1?e.target:e.target?.parentElement;const link=target?.closest?.("[data-page-link],[data-page]");if(!link)return;e.preventDefault();const page=link.dataset.pageLink||link.dataset.page;if(!page)return;if(location.hash!=="#"+page)history.pushState({page},"","#"+page);navigate(page)},true);
 window.addEventListener("popstate",()=>{const parts=location.hash.slice(1).split("/"),page=parts[0]||"dashboard";navigate(page,parts[1]||null)});
-ensurePortalSession().catch(()=>{});dates();setInterval(dates,1000);const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
+const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";ensurePortalSession().then(()=>{if(initial==="dashboard")loadDashboardData()}).catch(e=>dashFailAll(e?.message||"Login diperlukan"));dates();setInterval(dates,1000);if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
 })();
 // Central loading and alert UI for SURATKU
 function suratkuEnsureFeedbackUI(){
