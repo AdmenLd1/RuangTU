@@ -1923,3 +1923,40 @@ body.simanja-standalone .portal-login-page .portal-login-showcase-foot{color:#d9
 @media(max-width:760px){.regulasi-overview{align-items:flex-start;flex-direction:column;padding:17px}.regulasi-source-link{width:100%}.regulasi-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.regulasi-form-grid{grid-template-columns:1fr}.regulasi-form-wide{grid-column:auto}}
 @media(max-width:520px){.regulasi-category-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.regulasi-category-tab{min-width:0;padding:8px 6px}.regulasi-stat-grid{grid-template-columns:1fr 1fr}.regulasi-stat-card{padding:12px}.regulasi-toolbar{align-items:stretch;flex-direction:column}.regulasi-search{min-height:44px}.regulasi-add-button{width:100%}.regulasi-table-panel{padding:12px}.regulasi-form{padding:13px}.regulasi-form-heading{align-items:flex-start;flex-direction:column}.regulasi-form-actions>*{flex:1}}
 @media(prefers-reduced-motion:reduce){.regulasi-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* PENOMORAN REGULASI — visual refinement */
+.regulasi-workspace{gap:14px}
+.regulasi-overview{padding:18px 21px;border:1px solid #d4e3e4;border-radius:10px;background:#fff;box-shadow:0 3px 12px rgba(15,54,66,.035)}
+.regulasi-overview h2{font-size:25px;letter-spacing:-.035em}
+.regulasi-overview p{color:#24495a;font-weight:550}
+.regulasi-kicker{letter-spacing:.13em}
+.regulasi-category-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #d8e4e5;border-radius:10px;background:#fff;overflow:hidden}
+.regulasi-category-tab{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:60px;padding:10px 14px;border:0;border-right:1px solid #e5eded;border-radius:0;background:#fff;color:#193b4c;text-align:left}
+.regulasi-category-tab:last-child{border-right:0}
+.regulasi-category-tab.active{background:#e9f6f5;color:#006f75;box-shadow:inset 0 -3px #008f91}
+.regulasi-category-tab:hover{background:#f1f8f7}
+.regulasi-table-panel{padding:0;border:1px solid #dce7e8;border-radius:10px;box-shadow:0 3px 12px rgba(15,54,66,.035);overflow:hidden}
+.regulasi-toolbar{padding:16px 18px;border-bottom:1px solid #e6eeee}
+.regulasi-search{height:40px;border-radius:7px;border-color:#cbdcde}
+.regulasi-search input{font-weight:600;color:#102f40}
+.regulasi-search input::placeholder{color:#496676;opacity:1}
+.regulasi-add-button,.regulasi-submit-button{min-height:40px;border-radius:7px;background:#087f83;font-weight:800}
+.regulasi-add-button:hover,.regulasi-submit-button:hover{background:#066b70}
+.regulasi-form{padding:18px 20px;border:1px solid #c9e1df;border-radius:9px;background:#f7fbfb}
+.regulasi-form-heading strong{font-size:16px;font-weight:850}
+.regulasi-form-heading span{color:#315365;font-size:11px}
+.regulasi-form-grid{gap:13px}
+.regulasi-form-grid label{color:#193b4c;font-size:11px;font-weight:800}
+.regulasi-form-grid input,.regulasi-form-grid select,.regulasi-form-grid textarea{border-radius:7px;border-color:#cbdcde;color:#102f40;font-weight:600}
+.regulasi-form-grid label small{color:#315365}
+.regulasi-table-heading{padding:0 18px;margin:16px 0 10px}
+.regulasi-table-heading h3{font-size:15px;font-weight:850}
+.regulasi-table-heading p{color:#315365}
+.regulasi-table{min-width:850px}
+.regulasi-table th{padding:12px 13px;background:#f2f7f7;color:#244858;font-weight:850}
+.regulasi-table td{padding:12px 13px;color:#193b4c;font-weight:550}
+.regulasi-table tbody tr:hover{background:#f8fbfb}
+.regulasi-table td b{color:#102f40;font-weight:850}
+.regulasi-footnote{color:#315365;font-weight:600}
+@media(max-width:760px){.regulasi-overview{flex-direction:row;align-items:center}.regulasi-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.regulasi-category-tab{border-bottom:1px solid #e5eded}.regulasi-category-tab:nth-child(3){border-right:0}}
+@media(max-width:520px){.regulasi-overview{align-items:flex-start;flex-direction:column}.regulasi-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.regulasi-category-tab{min-height:54px;padding:8px 10px}.regulasi-category-tab span{font-size:12px}.regulasi-category-tab small{font-size:9px}.regulasi-toolbar{padding:13px}.regulasi-table-heading{padding:0 13px}}
