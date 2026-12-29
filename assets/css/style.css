@@ -1989,3 +1989,30 @@ body.simanja-standalone .portal-login-page .portal-login-showcase-foot{color:#d9
 .regulasi-status.processing{background:#f1e9ff;color:#6b35a5}
 .regulasi-status.unset{background:#edf1f2;color:#405865}
 @media(max-width:650px){.regulasi-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.regulasi-category-tab{min-height:42px;padding:7px 6px;font-size:11px}.regulasi-overview{align-items:flex-start;flex-direction:column}.regulasi-source-link{width:100%}.regulasi-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* PENOMORAN REGULASI — penyelarasan UX dengan modul Persuratan & Kepegawaian */
+.regulasi-workspace{color:#17384a}
+.regulasi-workspace p,.regulasi-workspace small,.regulasi-workspace .regulasi-kicker{color:#294b5d}
+.regulasi-overview h2,.regulasi-table-heading h3,.regulasi-form-heading strong{color:#102f43}
+.regulasi-category-tab{color:#17384a;font-weight:800}
+.regulasi-category-tab.active{color:#006b70}
+.regulasi-stat-card span,.regulasi-stat-card small{color:#294b5d;font-weight:700}
+.regulasi-form{padding:14px 16px;margin:0 0 12px;background:#f5fbfa;border-color:#c8e0de;box-shadow:0 4px 14px rgba(16,55,69,.05)}
+.regulasi-form-heading{margin-bottom:10px}
+.regulasi-form-heading strong{font-size:14px}
+.regulasi-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.regulasi-form-grid label{gap:5px;color:#17384a;font-size:11px}
+.regulasi-form-grid input,.regulasi-form-grid select{min-height:37px;padding:7px 10px;font-size:12px}
+.regulasi-form-grid textarea{min-height:54px;padding:7px 10px;font-size:12px}
+.regulasi-form-wide{grid-column:span 3}
+.regulasi-form-actions{margin-top:10px}
+.regulasi-cancel-button,.regulasi-submit-button{min-height:37px}
+.regulasi-cancel-button{color:#17384a;font-weight:800}
+.regulasi-submit-button:disabled{opacity:.78;cursor:wait}
+.regulasi-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;vertical-align:-2px;animation:regulasi-spin .7s linear infinite}
+@keyframes regulasi-spin{to{transform:rotate(360deg)}}
+.regulasi-table td,.regulasi-table th{color:#17384a}
+.regulasi-table td small{color:#294b5d}
+.regulasi-footnote{color:#294b5d}
+@media(max-width:900px){.regulasi-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.regulasi-form-wide{grid-column:span 2}}
+@media(max-width:600px){.regulasi-form-grid{grid-template-columns:1fr}.regulasi-form-wide{grid-column:auto}.regulasi-form{padding:12px}.regulasi-form-actions{gap:7px}.regulasi-form-actions>*{flex:1}}
