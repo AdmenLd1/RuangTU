@@ -2052,3 +2052,24 @@ body.simanja-standalone .portal-login-page .portal-login-showcase-foot{color:#d9
 .dash-progress{height:6px;margin:10px 0 6px}
 .dash-chart-note{font-size:9px}
 @media(min-width:901px){.dash-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+/* RUANG TU UI refinement — consistent spacing, readable contrast and keyboard states */
+:root{--lensa-muted:#526b78;--lensa-border:#d9e5e9;--shadow-card:0 5px 18px rgba(16,70,77,.07)}
+body{line-height:1.55}
+button,input,select,textarea{font:inherit}
+input,select,textarea{color:#17384a}
+input::placeholder,textarea::placeholder{color:#637985;opacity:1}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid rgba(0,164,169,.38);outline-offset:2px}
+:where(button,a){-webkit-tap-highlight-color:transparent}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.65}
+:where(.panel,.dash-panel,.module-card,.module-placeholder,.regulasi-form,.regulasi-table-wrap){border-color:#d9e5e9}
+:where(.panel,.dash-panel){box-shadow:0 3px 13px rgba(16,70,77,.045)}
+:where(.page-heading p,.section-heading p,.module-meta small,.panel p,.panel small){color:#526b78}
+:where(table) th{color:#17384a;font-weight:700}
+:where(table) td{color:#294b5d}
+:where(input,select,textarea){border-color:#cbdde2;border-radius:8px}
+:where(input,select,textarea):hover{border-color:#8bbfc0}
+:where(.nav-link,.module-card,.quick-links>a,.icon-button,.portal-logout-button){transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+@media(max-width:760px){.content{padding-left:16px;padding-right:16px}.topbar{padding-left:15px;padding-right:15px}.page-heading{gap:10px;align-items:flex-start}.heading-date{font-size:9px}.page-footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
