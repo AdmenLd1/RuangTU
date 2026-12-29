@@ -391,7 +391,7 @@ var REGULASI_SPREADSHEET_ID_="1-F6zB4wtTKfQHopQVZICKeG0ey54MRDHgL9bI37BsS4";
 var REGULASI_CATEGORIES_=["SK","SOP","MOU","KAK","PEDOMAN"];
 function regulasiSpreadsheet_(){
   var id=PropertiesService.getScriptProperties().getProperty("REGULASI_SPREADSHEET_ID")||REGULASI_SPREADSHEET_ID_;
-  return SpreadsheetApp.openById(id);
+  return SpreadsheetApp.openById(REGULASI_SPREADSHEET_ID_);
 }
 function regulasiSheet_(category){
   category=String(category||"").toUpperCase();
@@ -411,12 +411,12 @@ function regulasiRead_(category){
   if(category==="MOU"){
     sh.getRange(2,1,last-1,8).getValues().forEach(function(r,i){
       if(!r[0]&&!r[4])return;
-      out.push({rowNumber:i+2,code:String(r[0]||""),sequence:String(r[1]||""),issuedNumber:String(r[2]||""),date:regulasiDateIso_(r[3]),subject:String(r[4]||""),status:String(r[5]||"PROSES DOKUMEN"),description:String(r[6]||""),revision:String(r[7]||"")});
+      out.push({rowNumber:i+2,code:String(r[0]||""),sequence:String(r[1]||""),issuedNumber:String(r[2]||""),date:regulasiDateIso_(r[3]),subject:String(r[4]||""),status:String(r[5]||"SEDANG DIPROSES"),description:String(r[6]||""),revision:String(r[7]||"")});
     });
   }else{
-    sh.getRange(2,1,last-1,5).getValues().forEach(function(r,i){
+    sh.getRange(2,1,last-1,6).getValues().forEach(function(r,i){
       if(!r[0]&&!r[2])return;
-      out.push({rowNumber:i+2,number:String(r[0]||""),date:regulasiDateIso_(r[1]),subject:String(r[2]||""),description:String(r[3]||""),revision:String(r[4]||"")});
+      out.push({rowNumber:i+2,number:String(r[0]||""),date:regulasiDateIso_(r[1]),subject:String(r[2]||""),description:String(r[3]||""),revision:String(r[4]||""),status:String(r[5]||"")});
     });
   }
   return out;
@@ -428,12 +428,13 @@ function regulasiValidate_(record,category){
   if(category==="MOU"){
     var code=String(record.code||"").trim(),status=String(record.status||"PROSES DOKUMEN").toUpperCase();
     if(!code||code.length>250)throw new Error("Kode MOU wajib diisi.");
-    if(["TERBIT","PROSES DOKUMEN"].indexOf(status)<0)throw new Error("Status MOU tidak valid.");
+    if(status==="PROSES DOKUMEN")status="SEDANG DIPROSES";if(["TERBIT","DRAFT","REVISI/PERUBAHAN","TIDAK BERLAKU","SEDANG DIPROSES"].indexOf(status)<0)throw new Error("Status MOU tidak valid.");
     return {code:code,date:date,subject:subject,status:status,description:description,revision:revision,sequence:String(record.sequence||"")};
   }
-  var number=String(record.number||"").trim();
+  var number=String(record.number||"").trim(),status=String(record.status||"TERBIT").toUpperCase();
   if(!number||number.length>250)throw new Error("Nomor dokumen wajib diisi.");
-  return {number:number,date:date,subject:subject,description:description,revision:revision};
+  if(["TERBIT","DRAFT","REVISI/PERUBAHAN","TIDAK BERLAKU","SEDANG DIPROSES"].indexOf(status)<0)throw new Error("Status regulasi tidak valid.");
+  return {number:number,date:date,subject:subject,description:description,revision:revision,status:status};
 }
 function regulasiNextSequence_(sh){
   var last=sh.getLastRow(),max=0;
@@ -454,7 +455,7 @@ function regulasiPost_(payload){
         sh.getRange(row,3).setFormula('=IF(B'+row+'="", "", SUBSTITUTE(A'+row+', "/000/", "/" & TEXT(B'+row+', "000") & "/"))');
         sh.getRange(row,4,1,5).setValues([[r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.status,r.description,r.revision]]);
       }else{
-        sh.getRange(row,1,1,5).setValues([[r.number,r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.description,r.revision]]);
+        sh.getRange(1,6).setValue(sh.getRange(1,6).getValue()||"STATUS");sh.getRange(row,1,1,6).setValues([[r.number,r.date?new Date(r.date+"T00:00:00"):"",r.subject,r.description,r.revision,r.status]]);
       }
       return suratkuPostResponse_(true,action==="add"?"Data regulasi berhasil ditambahkan.":"Data regulasi berhasil diperbarui.",payload.requestId);
     }
