@@ -1861,3 +1861,65 @@ body.simanja-standalone .portal-login-page .portal-login-showcase-foot{color:#d9
   .portal-login-feature small{font-size:10px}
   .portal-login-panel{padding:26px 20px 34px}
 }
+
+/* PENOMORAN REGULASI */
+.regulasi-category-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}
+.regulasi-category-tab{min-width:76px;min-height:42px;justify-content:center;font-size:12px;font-weight:700}
+.regulasi-workspace{display:grid;gap:15px}
+.regulasi-overview{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border:1px solid #cfe9e7;border-radius:14px;background:linear-gradient(115deg,#e9fbfa 0%,#f4fbff 58%,#f5fff0 100%)}
+.regulasi-kicker{display:inline-block;color:#007f84;font-size:11px;font-weight:800;letter-spacing:.09em}
+.regulasi-overview h2{margin:5px 0 4px;color:#10364b;font-size:22px;font-weight:800}
+.regulasi-overview h2 span{font-size:14px;font-weight:650}
+.regulasi-overview p{margin:0;color:#234e5e;font-size:13px;line-height:1.5}
+.regulasi-source-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid #a8d8d4;border-radius:9px;background:#fff;color:#007f84;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.regulasi-source-link:hover{background:#e8f8f6;border-color:#008f91}
+.regulasi-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.regulasi-stat-card{display:grid;gap:4px;padding:14px 16px;border:1px solid var(--lensa-border);border-radius:11px;background:#fff}
+.regulasi-stat-card span{color:#315365;font-size:12px;font-weight:700}
+.regulasi-stat-card strong{color:#10364b;font-size:25px;font-weight:850;line-height:1.15}
+.regulasi-stat-card small{color:#315365;font-size:11px;line-height:1.4}
+.regulasi-stat-card.issued{border-color:#b9e4cf;background:#f2fbf5}
+.regulasi-stat-card.pending{border-color:#f0d9a8;background:#fffaf0}
+.regulasi-table-panel{padding:16px;border:1px solid var(--lensa-border);border-radius:13px;background:#fff}
+.regulasi-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.regulasi-search{display:flex;align-items:center;gap:9px;flex:1;min-width:180px;height:44px;padding:0 12px;border:1px solid var(--lensa-border);border-radius:9px;background:#fff;color:#315365}
+.regulasi-search svg{width:17px;height:17px;flex:none}
+.regulasi-search input{width:100%;min-width:0;border:0;outline:0;color:#173d50;font:500 13px var(--font-primary);background:transparent}
+.regulasi-search input::placeholder{color:#607987}
+.regulasi-add-button,.regulasi-submit-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:9px;background:#008f91;color:#fff;font:750 12px var(--font-primary);cursor:pointer;white-space:nowrap}
+.regulasi-add-button:hover,.regulasi-submit-button:hover{background:#007a80}
+.regulasi-add-button svg,.regulasi-submit-button svg{width:16px;height:16px}
+.regulasi-form{margin:0 0 16px;padding:17px;border:1px solid #bfe3df;border-radius:12px;background:#f6fcfb}
+.regulasi-form[hidden]{display:none}
+.regulasi-form-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.regulasi-form-heading strong{display:block;color:#10364b;font-size:15px}
+.regulasi-form-heading span{display:block;color:#315365;font-size:11px;margin-top:3px}
+.regulasi-form-heading .regulasi-required-note{margin:0;color:#a04c20;white-space:nowrap}
+.regulasi-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.regulasi-form-grid label{display:grid;gap:6px;min-width:0;color:#173d50;font-size:12px;font-weight:750}
+.regulasi-form-grid input,.regulasi-form-grid select,.regulasi-form-grid textarea{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #c7d9dc;border-radius:8px;background:#fff;color:#173d50;font:500 13px var(--font-primary);outline:none}
+.regulasi-form-grid textarea{min-height:76px;resize:vertical;line-height:1.5}
+.regulasi-form-grid input:focus,.regulasi-form-grid select:focus,.regulasi-form-grid textarea:focus{border-color:#009da0;box-shadow:0 0 0 3px #00a4a91a}
+.regulasi-form-grid input[readonly]{background:#edf4f4;color:#315365}
+.regulasi-form-grid label small{font-size:10px;color:#315365;font-weight:550;line-height:1.4}
+.regulasi-form-wide{grid-column:1/-1}
+.regulasi-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.regulasi-cancel-button{min-height:42px;padding:0 15px;border:1px solid #c7d9dc;border-radius:8px;background:#fff;color:#234e5e;font:700 12px var(--font-primary);cursor:pointer}
+.regulasi-submit-button{min-height:42px}
+.regulasi-table-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 10px}
+.regulasi-table-heading h3{margin:0;color:#10364b;font-size:15px;font-weight:850}
+.regulasi-table-heading p{margin:3px 0 0;color:#315365;font-size:11px}
+.regulasi-table{min-width:780px}
+.regulasi-table th{font-size:11px;color:#234e5e}
+.regulasi-table td{font-size:12px;color:#173d50;line-height:1.45}
+.regulasi-table td b{color:#10364b;font-weight:800}
+.regulasi-code{display:block;margin-top:3px;color:#315365;font-size:10px;white-space:normal}
+.regulasi-status{display:inline-flex;align-items:center;min-height:26px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}
+.regulasi-status.issued{background:#e5f7ec;color:#17683c}
+.regulasi-status.pending{background:#fff3d8;color:#85520c}
+.regulasi-state{padding:24px!important;text-align:center;color:#315365!important;font-size:12px!important}
+.regulasi-footnote{display:flex;align-items:center;gap:8px;margin:0;color:#315365;font-size:11px;line-height:1.5}
+.regulasi-footnote svg{width:15px;height:15px;flex:none;color:#008f91}
+@media(max-width:760px){.regulasi-overview{align-items:flex-start;flex-direction:column;padding:17px}.regulasi-source-link{width:100%}.regulasi-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.regulasi-form-grid{grid-template-columns:1fr}.regulasi-form-wide{grid-column:auto}}
+@media(max-width:520px){.regulasi-category-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.regulasi-category-tab{min-width:0;padding:8px 6px}.regulasi-stat-grid{grid-template-columns:1fr 1fr}.regulasi-stat-card{padding:12px}.regulasi-toolbar{align-items:stretch;flex-direction:column}.regulasi-search{min-height:44px}.regulasi-add-button{width:100%}.regulasi-table-panel{padding:12px}.regulasi-form{padding:13px}.regulasi-form-heading{align-items:flex-start;flex-direction:column}.regulasi-form-actions>*{flex:1}}
+@media(prefers-reduced-motion:reduce){.regulasi-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
