@@ -2,7 +2,7 @@
 "use strict";
 const body=document.body,sidebar=document.getElementById("sidebar"),overlay=document.getElementById("mobileOverlay"),toggle=document.getElementById("sidebarToggle"),breadcrumb=document.getElementById("breadcrumbCurrent");
 const dashboardMarkup=document.getElementById("mainContent").innerHTML;
-window.addEventListener("error",function(event){try{let box=document.getElementById("ruangtu-runtime-error");if(!box){box=document.createElement("div");box.id="ruangtu-runtime-error";box.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:12px 14px;background:#fff1f0;border:1px solid #e5a09a;border-radius:10px;color:#842b24;font:12px/1.5 Arial,sans-serif;box-shadow:0 6px 24px #0002";document.body.appendChild(box)}box.textContent="RUANG TU mengalami kesalahan saat menjalankan aplikasi: "+(event.message||"Kesalahan JavaScript")+". Muat ulang halaman dan kirimkan pesan ini kepada pengelola."}catch(_){}});
+window.addEventListener("error",function(event){try{let box=document.getElementById("ruangtu-runtime-error");if(!box){box=document.createElement("div");box.id="ruangtu-runtime-error";box.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:12px 14px;background:#fff1f0;border:1px solid #e5a09a;border-radius:10px;color:#842b24;font:12px/1.5 Arial,sans-serif;box-shadow:0 6px 24px #0002";document.body.appendChild(box)}const detail=(event.message&&event.message!=="Script error."?event.message:"Kesalahan pada skrip eksternal atau pemuatan sumber daya")+(event.filename?" ["+event.filename.split("/").pop()+":"+event.lineno+"]":"");box.textContent="RUANG TU mengalami kesalahan saat menjalankan aplikasi: "+detail+". Muat ulang halaman dan kirimkan pesan ini kepada pengelola."}catch(_){}});
 const names={dashboard:"Dashboard",umum:"Umum",persuratan:"Persuratan",blud:"Keuangan BLUD",bok:"Keuangan BOK",kepegawaian:"Kepegawaian",arsip:"Arsip Dokumen"};
 const numberingItems=[{id:"surat-keluar",title:"Penomoran Surat Keluar"},{id:"pb-blud",title:"Penomoran Pemindahbukuan BLUD"},{id:"pb-bok",title:"Penomoran Pemindahbukuan BOK"},{id:"regulasi",title:"Penomoran Regulasi"}];
 const REGULASI_SHEET_URL="https://docs.google.com/spreadsheets/d/1-F6zB4wtTKfQHopQVZICKeG0ey54MRDHgL9bI37BsS4/edit?gid=673814610#gid=673814610";
@@ -770,7 +770,7 @@ async function preloadPortalData(){
    ["arsip",()=>archiveJsonp({action:"archive_list"})],
    ...regulasiCategories.map(category=>["regulasi "+category,()=>regGet({action:"regulasi_list",category})])
   ];
-  const results=await Promise.allSettled(tasks.map(([,run])=>run()));
+  const results=new Array(tasks.length);let cursor=0;async function worker(){while(true){const index=cursor++;if(index>=tasks.length)return;try{results[index]={status:"fulfilled",value:await tasks[index][1]()}}catch(error){results[index]={status:"rejected",reason:error}}}}await Promise.all(Array.from({length:Math.min(3,tasks.length)},()=>worker()));
   const failed=[];
   results.forEach((result,index)=>{
    const key=tasks[index][0];
