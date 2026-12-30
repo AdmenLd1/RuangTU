@@ -755,6 +755,42 @@ async function deleteLeaveRecord(id){if(!confirm("Hapus catatan cuti ini?"))retu
 
 
 let dashboardLoadPromise=null,dashboardDataCache=null,dashboardDataCacheAt=0;const DASHBOARD_CACHE_TTL=5*60*1000;
+let portalPreloadPromise=null,portalPreloadComplete=false;
+async function preloadPortalData(){
+ if(portalPreloadComplete)return true;
+ if(portalPreloadPromise)return portalPreloadPromise;
+ portalPreloadPromise=(async()=>{
+  const now=new Date(),month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),year=String(now.getFullYear());
+  const tasks=[
+   ["pegawai",()=>dashJsonp({action:"employees"})],
+   ["cuti",()=>dashJsonp({action:"cuti_list"})],
+   ["simanja",()=>dashJsonp({action:"simanja_data",date:month+"-01",month})],
+   ["agenda",()=>dashJsonp({action:"list",year})],
+   ["suratku",()=>suratkuJsonp({action:"list",year:currentSuratkuYear})],
+   ["arsip",()=>archiveJsonp({action:"archive_list"})],
+   ...regulasiCategories.map(category=>["regulasi "+category,()=>regGet({action:"regulasi_list",category})])
+  ];
+  const results=await Promise.allSettled(tasks.map(([,run])=>run()));
+  const failed=[];
+  results.forEach((result,index)=>{
+   const key=tasks[index][0];
+   if(result.status!=="fulfilled"){failed.push(key);return}
+   const data=result.value;
+   if(key==="pegawai"){employeeRows=Array.isArray(data.rows)?data.rows:[];employeeRowsLoaded=true}
+   else if(key==="cuti"){cutiRows=Array.isArray(data.rows)?data.rows:[];cutiRowsLoaded=true}
+   else if(key==="simanja"){simanjaData=data}
+   else if(key==="agenda"){dashboardDataCache=[{status:"fulfilled",value:{rows:employeeRows}},{status:"fulfilled",value:{rows:cutiRows}},{status:"fulfilled",value:simanjaData},{status:"fulfilled",value:data}];dashboardDataCacheAt=Date.now()}
+   else if(key==="suratku"){if(data&&["tb1","tb2","tb3","tb4"].every(k=>Array.isArray(data[k]))){suratkuDataCache=data;suratkuLiveMode=true;suratkuSpreadsheetUrl=data.spreadsheetUrl||""}else failed.push(key+" (format)")}
+   else if(key==="arsip"){archiveRows=Array.isArray(data.rows)?data.rows:[];archiveRowsLoaded=true}
+   else if(key.startsWith("regulasi ")){const category=key.slice(9);regulasiCategoryCache[category]=Array.isArray(data.rows)?data.rows:[]}
+  });
+  if(!dashboardDataCache&&results[3].status==="fulfilled")dashboardDataCacheAt=Date.now();
+  portalPreloadComplete=true;
+  return {failed};
+ })().finally(()=>{portalPreloadPromise=null});
+ return portalPreloadPromise;
+}
+
 function dashJsonp(params){return new Promise(async(resolve,reject)=>{try{await ensurePortalSession();const base=(employeeConfig().GAS_WEB_APP_URL||"").trim();if(!base)throw new Error("URL backend belum dikonfigurasi.");const cb="__dash"+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement("script");let timer;const clean=()=>{clearTimeout(timer);delete window[cb];sc.remove()};window[cb]=d=>{clean();if(d&&(d.success||d.ok))resolve(d);else reject(new Error(d?.message||"Data dashboard gagal dimuat."))};sc.onerror=()=>{clean();reject(new Error("Tidak dapat menghubungi backend."))};timer=setTimeout(()=>{clean();reject(new Error("Koneksi dashboard melewati batas waktu."))},25000);sc.src=base+(base.includes("?")?"&":"?")+new URLSearchParams({...params,session_token:portalSessionToken,callback:cb});document.head.appendChild(sc)}catch(e){reject(e)}})}
 function dashDate(v){if(!v)return "Tanggal belum ditentukan";let s=String(v);if(/^\d{4}-\d\d-\d\d$/.test(s)){let [y,m,d]=s.split("-");return d+"/"+m+"/"+y}return s}
 function dashEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -777,7 +813,7 @@ function navigate(page,sub){
  if(!names[page])page="dashboard";
  document.querySelectorAll("[data-page]").forEach(a=>{const active=a.dataset.page===page;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  breadcrumb.textContent=names[page];const main=document.getElementById("mainContent");
- if(page==="dashboard"){location.hash="dashboard";main.innerHTML=dashboardMarkup;breadcrumb.textContent=names.dashboard;icons();dates();if(dashboardDataCache&&Date.now()-dashboardDataCacheAt<DASHBOARD_CACHE_TTL){loadDashboardData()}else{showAppLoading("Memperbarui dashboard","Memuat ringkasan data terbaru…");loadDashboardData().finally(hideAppLoading)}if(mobile())closeNav();return}
+ if(page==="dashboard"){location.hash="dashboard";main.innerHTML=dashboardMarkup;breadcrumb.textContent=names.dashboard;icons();dates();if(dashboardDataCache&&Date.now()-dashboardDataCacheAt<DASHBOARD_CACHE_TTL){loadDashboardData()}else{loadDashboardData()}if(mobile())closeNav();return}
  if(page==="umum"){if(sub&&umumSections.some(x=>x.id===sub))currentUmumSection=sub;if(sub&&numberingItems.some(x=>x.id===sub)){currentUmumSection="penomoran";currentNumbering=sub}if(currentUmumSection==="penomoran")loadRows();renderUmum()}
  else if(page==="arsip"){renderArsip()}else if(page==="kepegawaian"){renderKepegawaian()}else if(page==="persuratan"){renderPersuratan()}else{const ic={persuratan:"mail",blud:"wallet",bok:"landmark",kepegawaian:"users",arsip:"archive"};main.innerHTML='<section class="page-heading"><div><span class="eyebrow">MODUL ADMINISTRASI</span><h1>'+names[page]+'</h1><p>Ruang kerja '+names[page]+' Manajemen Klaster 1.</p></div><div class="heading-date"><i data-lucide="calendar-days"></i><span id="fullDate"></span></div></section><section class="module-placeholder"><div class="placeholder-icon"><i data-lucide="'+ic[page]+'"></i></div><span class="placeholder-label">MODUL DALAM TAHAP PENGEMBANGAN</span><h2>'+names[page]+'</h2><p>Kerangka modul sudah disiapkan. Fitur dan alur kerja akan dibangun setelah kebutuhan operasional modul ini ditetapkan.</p><a href="#dashboard" class="back-dashboard" data-page-link="dashboard"><i data-lucide="arrow-left"></i>Kembali ke dashboard</a></section>';icons();dates()}
  if(mobile())closeNav();
@@ -790,7 +826,7 @@ const parts=location.hash.slice(1).split("/"),initial=parts[0]||"dashboard";
 const appLoading=document.createElement("div");appLoading.id="ruangTuAppLoading";appLoading.setAttribute("aria-hidden","true");appLoading.innerHTML='<div class="ruangtu-loading-card" role="status" aria-live="polite"><div class="ruangtu-loading-mark">L</div><div class="ruangtu-loading-spinner"></div><strong id="ruangTuLoadingTitle">Menyiapkan RUANG TU</strong><p id="ruangTuLoadingText">Menghubungkan layanan dan memuat data…</p></div>';document.body.appendChild(appLoading);
 function showAppLoading(title,detail){const t=document.getElementById("ruangTuLoadingTitle"),d=document.getElementById("ruangTuLoadingText");if(t)t.textContent=title||"Memuat data";if(d)d.textContent=detail||"Mohon tunggu sebentar…";appLoading.classList.add("show");appLoading.setAttribute("aria-hidden","false")}
 function hideAppLoading(){appLoading.classList.remove("show");appLoading.setAttribute("aria-hidden","true")}
-ensurePortalSession().then(async()=>{if(initial==="dashboard"){showAppLoading("Menyiapkan RUANG TU","Memuat data pegawai, cuti, kehadiran apel, agenda, dan layanan administrasi…");try{await loadDashboardData()}finally{hideAppLoading()}}else{hideAppLoading()}}).catch(e=>{hideAppLoading();dashFailAll(e?.message||"Login diperlukan")});dates();setInterval(dates,1000);if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
+ensurePortalSession().then(async()=>{if(portalAccount.role==="ADMIN_PJ"){hideAppLoading();return}showAppLoading("Menyiapkan RUANG TU","Mengambil data awal seluruh modul administrasi…");try{const result=await preloadPortalData();if(initial==="dashboard")await loadDashboardData();if(result.failed.length)console.warn("Sebagian data awal belum termuat:",result.failed)}catch(e){console.error("Pemuatan awal RUANG TU gagal:",e);dashFailAll(e?.message||"Data awal belum dapat dimuat.")}finally{hideAppLoading()}}).catch(e=>{hideAppLoading();dashFailAll(e?.message||"Login diperlukan")});dates();setInterval(dates,1000);if(initial!=="dashboard")navigate(initial,parts[1]||null);icons();
 })();
 // Central loading and alert UI for SURATKU
 function suratkuEnsureFeedbackUI(){
