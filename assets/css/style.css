@@ -2099,3 +2099,53 @@ h1,h2,h3,h4,h5,h6,strong,b,label,.page-heading h1,.breadcrumb strong,.brand-copy
 .hero-compact>*{display:none!important}
 @media(max-width:700px){.hero-compact{aspect-ratio:2.25/1;min-height:132px;background-position:center}}
 @media(max-width:420px){.hero-compact{aspect-ratio:1.9/1;min-height:118px}}
+
+
+/* RUANG TU palette tuned to the approved hero artwork */
+:root{
+ --lensa-teal:#08AEEA;
+ --lensa-teal-dark:#087FB8;
+ --lensa-green:#168C91;
+ --lensa-lime:#B7E83D;
+ --lensa-navy:#092B68;
+ --lensa-ink:#111827;
+ --lensa-muted:#334155;
+ --lensa-bg:#F1F8FC;
+ --lensa-surface:#FFFFFF;
+ --lensa-border:#D5E8F2;
+ --shadow-card:0 7px 24px rgba(8,74,125,.07);
+}
+body{background:#F1F8FC;color:#111827}
+.sidebar{background:#FFFFFF;border-right-color:#D5E8F2}
+.topbar{background:rgba(255,255,255,.96);border-bottom-color:#D5E8F2}
+.brand-mark{background:linear-gradient(135deg,#087FB8 0%,#08AEEA 62%,#168C91 100%)}
+.brand-copy strong,.breadcrumb strong,.profile-chip strong,.sidebar-note strong{color:#092B68}
+.brand-copy small,.sidebar-version,.sidebar-note p,.profile-chip small,.today-label,.breadcrumb{color:#334155}
+.nav-link{color:#26384B}
+.nav-link:hover{background:#E8F6FC;color:#087FB8}
+.nav-link.active{background:#DDF3FC;color:#075F91}
+.nav-link.active:before{background:#08AEEA}
+.sidebar-note{background:#EFF8FC;border-color:#D5EAF3}
+.note-icon,.profile-avatar{background:#DDF3FC;color:#075F91}
+.page-heading h1{color:#092B68}
+.page-heading p{color:#334155}
+.eyebrow,.panel-overline,.heading-date svg{color:#087FB8}
+.icon-button{color:#26384B}
+.icon-button:hover{background:#E8F6FC;color:#075F91}
+.hero{background:linear-gradient(112deg,#087FB8 0%,#08AEEA 54%,#168C91 100%)}
+.hero h2 em,.pulse-dot{color:#B7E83D}
+.hero-action{color:#075F91}
+.dash-stat,.dash-panel,.module-card,.content-card,.data-card{border-color:#D5E8F2}
+.dash-total{background:#E5F5FC}
+button.primary,.btn-primary,.button-primary,.action-primary{background:linear-gradient(110deg,#087FB8,#08AEEA);border-color:#087FB8;color:#fff}
+button.primary:hover,.btn-primary:hover,.button-primary:hover,.action-primary:hover{background:#076FA5}
+input:focus,select:focus,textarea:focus{border-color:#08AEEA!important;box-shadow:0 0 0 3px rgba(8,174,234,.14)!important}
+table thead th{background:#EAF6FB;color:#092B68}
+table tbody tr:hover{background:#F2FAFD}
+.ruangtu-loading-card{border-color:#D5E8F2}
+.ruangtu-loading-mark{background:#DDF3FC;color:#075F91}
+.ruangtu-loading-spinner{border-color:#D5E8F2;border-top-color:#08AEEA}
+.ruangtu-loading-card strong{color:#092B68}
+.ruangtu-loading-card p{color:#26384B}
+h1,h2,h3,h4,h5,h6,strong,b,label{color:#111827}
+@media(max-width:700px){.hero-compact{background-position:center}}
