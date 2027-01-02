@@ -2156,3 +2156,21 @@ h1,h2,h3,h4,h5,h6,strong,b,label{color:#111827}
 .hero.hero-compact>.hero-pattern,.hero.hero-compact>.hero-content,.hero.hero-compact>.hero-illustration,.hero.hero-compact>.hero-caption{display:none!important}
 @media(max-width:700px){.hero.hero-compact{aspect-ratio:2.25/1;min-height:132px!important}.hero.hero-compact .hero-bg-image{object-position:center}}
 @media(max-width:420px){.hero.hero-compact{aspect-ratio:1.9/1;min-height:118px!important}}
+
+/* Friendly RUANG TU startup loader — compact Tetromino animation */
+#ruangTuAppLoading{background:rgba(239,248,252,.96);backdrop-filter:blur(9px)}
+.ruangtu-loading-card{width:min(360px,calc(100vw - 36px));padding:25px 22px 23px;border:1px solid #cfe7f2;border-radius:20px;background:linear-gradient(155deg,#fff 0%,#f5fbff 100%);box-shadow:0 18px 55px rgba(9,43,104,.13);display:flex;flex-direction:column;align-items:center}
+.ruangtu-loading-logo{display:block;width:66px;height:66px;object-fit:contain;margin:0 auto 9px;border-radius:14px}
+.tetrominos{position:relative;width:112px;height:88px;margin:0 auto 12px;transform:none;left:auto;top:auto}
+.tetromino{width:44px;height:51px;position:absolute;left:0;top:0;transition:all ease .3s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 612 684'%3E%3Cpath fill='%23092B68' d='M305.7 0L0 170.9v342.3L305.7 684 612 513.2V170.9L305.7 0z'/%3E%3Cpath fill='%23B7E83D' d='M305.7 80.1l-233.6 131 233.6 131 234.2-131-234.2-131'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:top center;background-size:contain}
+.box1{animation:tetromino1 1.5s ease-out infinite}
+.box2{animation:tetromino2 1.5s ease-out infinite}
+.box3{animation:tetromino3 1.5s ease-out infinite;z-index:2}
+.box4{animation:tetromino4 1.5s ease-out infinite}
+@keyframes tetromino1{0%,40%{transform:translate(0,0)}50%{transform:translate(22px,-21px)}60%,100%{transform:translate(44px,0)}}
+@keyframes tetromino2{0%,20%{transform:translate(44px,0)}40%,100%{transform:translate(66px,21px)}}
+@keyframes tetromino3{0%{transform:translate(66px,21px)}20%,60%{transform:translate(44px,42px)}90%,100%{transform:translate(22px,21px)}}
+@keyframes tetromino4{0%,60%{transform:translate(22px,21px)}90%,100%{transform:translate(0,0)}}
+.ruangtu-loading-card strong{color:#092B68;font-size:16px;font-weight:800;letter-spacing:.01em}
+.ruangtu-loading-card p{margin:7px 0 0;color:#111827;font-size:12px;font-weight:600;line-height:1.65}
+@media(prefers-reduced-motion:reduce){.tetromino{animation:none!important}.tetrominos{opacity:.75}}
